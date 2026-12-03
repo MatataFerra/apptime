@@ -31,7 +31,7 @@ import { usePreferencesDraft } from "@/store/usePreferencesDraft";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { renderWithIntl } from "#/__test__/utils/intl";
 
-let observe: (visible: boolean) => void = () => {};
+let observe: ((visible: boolean) => void) | undefined;
 
 beforeEach(() => {
   mocks.updatePreferences.mockClear();
@@ -116,14 +116,14 @@ describe("Settings save bar", () => {
     await user.click(screen.getByRole("radio", { name: "Month" }));
     expect(screen.getByRole("region", { name: "Unsaved changes" })).toBeInTheDocument();
 
-    act(() => observe(true));
+    act(() => observe?.(true));
     expect(screen.queryByRole("region", { name: "Unsaved changes" })).toBeNull();
     expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled();
   });
 
   test("your details are saved with the same button", async () => {
     const { user } = setup();
-    act(() => observe(true)); // scrolled down to the page's button
+    act(() => observe?.(true)); // scrolled down to the page's button
     act(() =>
       useSettingsStore
         .getState()
