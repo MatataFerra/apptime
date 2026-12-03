@@ -1,7 +1,7 @@
 import React from "react";
 
 import { render, screen } from "@testing-library/react";
-import { describe,expect, test } from 'vitest'
+import { describe, expect, test } from "vitest";
 
 import Text from "@/components/ui/Text";
 
@@ -11,9 +11,10 @@ describe("Text", () => {
     expect(screen.getByText("Text")).toBeInTheDocument();
   });
 
+  // jsdom doesn't load Tailwind's CSS, so check the class reaches the element.
   test("should render with the correct color", () => {
     render(<Text classes="text-red-600">Text</Text>);
-    expect(screen.getByText("Text")).toHaveStyle({ color: "rgb(220 38 38 / 1" });
+    expect(screen.getByText("Text")).toHaveClass("text-red-600");
   });
 
   test("should work as a span", () => {

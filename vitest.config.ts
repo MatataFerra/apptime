@@ -10,6 +10,11 @@ export default defineConfig({
     exclude: ["src/e2e/**/*", "node_modules/**/*", "dist/**/*", "coverage/**/*", ".next/**/*"],
     globals: true,
     setupFiles: "__test__/vitest.setup.ts",
+    // Read by __test__/services/env.test.ts; set here so the suite doesn't need .env.local.
+    env: {
+      TEST_BOOLEAN_TO_BE_TRUE: "true",
+      TEST_BOOLEAN_TO_BE_FALSE: "false",
+    },
   },
   resolve: {
     alias: [

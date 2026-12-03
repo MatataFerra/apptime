@@ -34,9 +34,16 @@ describe("Pay Class with UserType Data", () => {
         b) 12% -> 25.8336
         TOTAL: $189.4464
     */
-    const hourlyShift = userTestData.shifts?.hourly[0];
+    // Fixed 8 h within one day and 30 unpaid minutes; the shared mock starts at Date.now().
+    const hourlyShift = {
+      ...userTestData.shifts!.hourly[0],
+      startDate: new Date(2024, 0, 10, 9, 0).toString(),
+      endDate: new Date(2024, 0, 10, 17, 0).toString(),
+      amount: 480,
+      unpaidBreaks: 30,
+    };
 
-    const pay = new Pay(hourlyShift!);
+    const pay = new Pay(hourlyShift);
     const gross = pay.gross();
 
     const netPay = pay.netPay();

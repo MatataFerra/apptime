@@ -299,7 +299,14 @@ describe("employers on a real database", () => {
     test("someone else's employer is refused and nothing is saved", async () => {
       env.headers = ana.cookies;
       const before = await prisma.hourly.count();
-      expect(await onCreateHourlyShift(fastShift(bobsEmployer))).toBeNull();
+      // A free day for Ana (her open shift on the 22nd runs until now): an overlap is answered before the employer check.
+      expect(
+        await onCreateHourlyShift({
+          ...fastShift(bobsEmployer),
+          startDate: new Date("2026-10-19T08:00:00").toString(),
+          endDate: new Date("2026-10-19T16:00:00").toString(),
+        })
+      ).toBeNull();
       expect(
         await onCreateTrackJob({
           startDate: new Date("2026-10-23T08:00:00").toString(),

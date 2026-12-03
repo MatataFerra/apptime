@@ -556,10 +556,8 @@ describe("Dashboard Service", () => {
   });
 
   test("6. Should return the last day registered", () => {
-    const dashboard = new DashboardService(
-      userMocked.shifts!.hourly,
-      userMocked.shifts!.production
-    );
+    // Same shifts the expectation below is computed from.
+    const dashboard = new DashboardService(user.shifts.hourly, user.shifts.production);
 
     if (isEmpty(user.shifts?.production)) {
       const expectedLastHourlyShift = max(
