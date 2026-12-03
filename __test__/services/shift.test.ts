@@ -10,6 +10,8 @@ import { now } from "@/utils/constants";
 import shiftMock from "#/mocks/shift.prisma.json";
 
 const DIFFERENCE_SHIFT = 300;
+/** Leaves room for an 8 h shift before midnight, whatever time the suite runs. */
+const DAY_START = new Date(2024, 0, 10, 9, 0);
 
 describe("ShiftService", () => {
   describe("Check if shift builds correctly", () => {
@@ -145,23 +147,41 @@ describe("ShiftService", () => {
         shiftId: 1,
         currency: null,
         employerId: null,
-        startDate: now.toString(),
+        startDate: DAY_START.toString(),
         unpaidBreaks: 30,
-        endDate: addMinutes(now, DIFFERENCE_SHIFT).toString(),
+        endDate: addMinutes(DAY_START, DIFFERENCE_SHIFT).toString(),
       };
 
       const shift = new ShiftService({ ...mock }).differenceInMinsBetweenStartAndEnd().build();
 
       const earnings = new ShiftService(shift).calculateEarnings();
 
-      expect(earnings).toBeCloseTo(44.83, 2);
+      // (300 - 30) min at $10/h
+      expect(earnings).toBeCloseTo(45, 2);
+    });
+
+    test("Should not lose a minute when the shift runs past midnight", () => {
+      const start = new Date(2024, 0, 10, 22, 0);
+      const mock = {
+        ...shiftMock.shift,
+        shiftId: 1,
+        currency: null,
+        employerId: null,
+        startDate: start.toString(),
+        unpaidBreaks: 30,
+        endDate: addMinutes(start, DIFFERENCE_SHIFT).toString(),
+      };
+
+      const shift = new ShiftService({ ...mock }).differenceInMinsBetweenStartAndEnd().build();
+
+      expect(new ShiftService(shift).calculateEarnings()).toBeCloseTo(45, 2);
     });
 
     test("Should calculate the earnings of a shift with 2 unpaid breaks", () => {
       const mock = {
         ...shiftMock.shift,
-        startDate: now.toString(),
-        endDate: addMinutes(now, 480).toString(),
+        startDate: DAY_START.toString(),
+        endDate: addMinutes(DAY_START, 480).toString(),
         unpaidBreaks: 60,
         shiftId: 1,
         currency: null,
@@ -172,7 +192,8 @@ describe("ShiftService", () => {
 
       const earnings = new ShiftService(shift).calculateEarnings();
 
-      expect(earnings).toBeCloseTo(69.83, 2);
+      // (480 - 60) min at $10/h
+      expect(earnings).toBeCloseTo(70, 2);
     });
 
     test("Should calculate the earnings when user pass start and end dates instead shift", () => {
@@ -276,13 +297,12 @@ describe("ShiftService", () => {
       // Duration: 8 hours (480 minutes)
       // Unpaid Breaks: 30 minutes
       // Net Worked Time: 450 minutes
-      // 120 min holiday pay -> * 1.5 * 0.333 = 59.94
-      // 360 min regular pay - 30 min -> * 0.333 = 109.89
-      // |__> $169.82
-      // Hourly Rate: $20 / 60 = $0.333 per minute
+      // 120 min holiday pay (22:00 -> 00:00) * 1.5 = 180 min
+      // 360 min regular pay - 30 min = 330 min
+      // |__> 510 min * $20 / 60 = $170
       // Holiday Pay Rate: 50% extra (1.5 multiplier)
 
-      expect(earnings).toBeCloseTo(169.5, 0); // Use toBeCloseTo for floating point precision
+      expect(earnings).toBeCloseTo(170, 2);
     });
   });
 });

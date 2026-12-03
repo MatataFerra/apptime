@@ -1,5 +1,5 @@
 import type { Contribution, Hourly, Tax } from "@prisma/client";
-import { differenceInMinutes, endOfDay, isSameDay, startOfDay } from "date-fns";
+import { addDays, differenceInMinutes, isSameDay, startOfDay } from "date-fns";
 
 import type { HourlyType, SalaryItemInput } from "@/types";
 
@@ -71,7 +71,8 @@ class HourlyService implements HourlyInterface {
           : (amount = differenceInMinutes(end, start));
       } else {
         amount = differenceInMinutes(end, startOfDay(end));
-        amountHolidayPayable = differenceInMinutes(endOfDay(start), start);
+        // Up to the next midnight: endOfDay (23:59:59.999) dropped the last minute.
+        amountHolidayPayable = differenceInMinutes(addDays(startOfDay(start), 1), start);
       }
     }
 
