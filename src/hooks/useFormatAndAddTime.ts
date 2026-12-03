@@ -1,10 +1,14 @@
 import { useMemo } from "react";
 
+import { parseISO } from "date-fns";
+
 import DateHumanizer from "@/services/Date";
 
 function useFormatAndAddTime({ date, time }: { date: string; time: string | undefined }) {
   const result = useMemo(() => {
-    const formatDate = new DateHumanizer("formatAndAddTime").humanizeDate(new Date(date ?? ""), {
+    // `date` is "YYYY-MM-DD" from the form: parseISO reads it as a local day,
+    // `new Date()` would read it as UTC midnight.
+    const formatDate = new DateHumanizer("formatAndAddTime").humanizeDate(parseISO(date ?? ""), {
       time: time ?? "",
     });
 

@@ -69,9 +69,12 @@ export default class DateHumanizer {
 
   /* Private methods */
   private formatAndAddTime({ date, time }: { date: Date | undefined | null; time?: string }) {
-    const dateFomated = this.formatDate(date ?? new Date());
+    // Keep the local calendar day. Going through a "YYYY-MM-DD" string made
+    // `new Date()` read it as UTC, which moved the day back west of UTC.
+    const day = date ?? new Date();
+    const localDay = new Date(day.getFullYear(), day.getMonth(), day.getDate());
 
-    return this.addHoursAndMinutes(new Date(dateFomated), time ?? "").toString();
+    return this.addHoursAndMinutes(localDay, time ?? "").toString();
   }
 
   private formatDate(date = new Date()) {
