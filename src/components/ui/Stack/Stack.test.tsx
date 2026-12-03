@@ -44,7 +44,7 @@ describe("Stack component", () => {
 
     expect(stackElement).toHaveClass("my-stack");
     expect(stackElement).toHaveClass("grid");
-    expect(stackElement).toHaveStyle("gap: 1rem");
+    expect(stackElement).toHaveStyle("gap: 16px");
     expect(stackElement).toHaveStyle("grid-template-columns: 1fr 2fr");
     expect(stackElement).toHaveStyle("grid-template-rows: repeat(2, minmax(0, 1fr))");
   });
