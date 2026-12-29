@@ -23,6 +23,11 @@ export const USER_ROLES = {
 
 export const SUPPORTED_LOCALES = ["en", "es"] as const;
 export const DEFAULT_LOCALE = SUPPORTED_LOCALES[0];
+/** Each language in its own words, for language pickers. */
+export const LANGUAGE_NAMES: Record<(typeof SUPPORTED_LOCALES)[number], string> = {
+  en: "English",
+  es: "Español",
+};
 
 export const PASSWORD = {
   PASSWORD_CODE_ERRORS: {

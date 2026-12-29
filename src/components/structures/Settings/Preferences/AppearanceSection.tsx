@@ -5,7 +5,7 @@ import { useState } from "react";
 import { format } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 
-import { SUPPORTED_LOCALES } from "@/utils/constants";
+import { LANGUAGE_NAMES, SUPPORTED_LOCALES } from "@/utils/constants";
 import { type DateOrder, datePattern, type TimeFormat } from "@/utils/helpers/dateFormats";
 import { isLocale } from "@/utils/helpers/locale";
 import {
@@ -21,11 +21,6 @@ import { Row, Section } from "./Section";
 import Segmented from "./Segmented";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { usePreferencesDraft } from "@/store/usePreferencesDraft";
-
-const LANGUAGES: Record<(typeof SUPPORTED_LOCALES)[number], string> = {
-  en: "English",
-  es: "Español",
-};
 
 /**
  * Theme (applies at once and follows you to other devices), language, and
@@ -81,7 +76,7 @@ function AppearanceSection() {
           label={t("language")}
           value={locale}
           onChange={onLanguage}
-          options={SUPPORTED_LOCALES.map((l) => ({ value: l, label: LANGUAGES[l] }))}
+          options={SUPPORTED_LOCALES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }))}
         />
       </Row>
       <Row

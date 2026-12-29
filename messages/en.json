@@ -400,10 +400,9 @@
     }
   },
   "no_mobile": {
-    "badge": "Mobile only, for now",
-    "eyebrow": "Made for your phone",
+    "language": "Language",
     "title": "Your season, tracked from your pocket.",
-    "body": "CasualApp is meant to be used on the job: start a shift, log your pieces and see what you've earned. Open it on your phone to get going.",
+    "body": "For now, CasualApp only works on your phone. Start a shift, log your pieces and see what you've earned, right on the job.",
     "scan": "Scan to open on your phone",
     "scan_hint": "Point your phone's camera at the code.",
     "or_visit": "Or visit",
@@ -415,7 +414,7 @@
     "feature_pay_hint": "Taxes taken off",
     "subscription": {
       "title": "Desktop is on the way",
-      "notify_message": "Do you want to get notice when the app is available for desktop?",
+      "notify_message": "Do you want us to let you know when the desktop version is available?",
       "success_message": "Thank you for subscribing!",
       "email_label": "Email",
       "placeholder": "username@email.com",
@@ -426,8 +425,7 @@
       "date": "Sunday, October",
       "greeting": "Hi Sam, this is week 42.",
       "since": "On the clock since 8:00 AM",
-      "open": "Open",
-      "this_week": "This week"
+      "range": "Oct 12 to 18"
     }
   },
   "track": {
