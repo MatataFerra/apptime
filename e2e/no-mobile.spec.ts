@@ -14,8 +14,8 @@ test.use({
 test("should signin in desktop and goes to /no-mobile", async ({ page }) => {
   await page.goto("http://localhost:3000/");
 
-  const text = page.getByText("This app is only available for mobile devices");
-  const input = page.getByRole("textbox", { name: /email/ });
+  const text = page.getByText("CasualApp only works on your phone");
+  const input = page.getByRole("textbox", { name: /email/i });
 
   await expect(text).toBeVisible();
   await expect(input).toBeVisible();

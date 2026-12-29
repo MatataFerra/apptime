@@ -400,10 +400,9 @@
     }
   },
   "no_mobile": {
-    "badge": "Solo móvil, por ahora",
-    "eyebrow": "Hecha para tu teléfono",
+    "language": "Idioma",
     "title": "Tu temporada, en tu bolsillo.",
-    "body": "CasualApp está pensada para usarla en el trabajo: empieza un turno, registra tus piezas y mira cuánto ganaste. Ábrela en tu teléfono para empezar.",
+    "body": "Por ahora, CasualApp solo funciona en tu teléfono. Empieza un turno, registra tus piezas y mira cuánto ganaste, ahí mismo en el trabajo.",
     "scan": "Escanea para abrirla en tu teléfono",
     "scan_hint": "Apunta la cámara de tu teléfono al código.",
     "or_visit": "O entra a",
@@ -411,7 +410,7 @@
     "feature_track_hint": "Horas y descansos, en vivo",
     "feature_pieces": "Registra trabajo por pieza",
     "feature_pieces_hint": "Bins, bandejas, hileras",
-    "feature_pay": "Sabe cuánto cobras",
+    "feature_pay": "Mira cuánto cobras",
     "feature_pay_hint": "Con impuestos descontados",
     "subscription": {
       "title": "La versión de escritorio está en camino",
@@ -426,8 +425,7 @@
       "date": "Domingo, octubre",
       "greeting": "Hola Sam, esta es la semana 42.",
       "since": "Trabajando desde las 8:00",
-      "open": "Abrir",
-      "this_week": "Esta semana"
+      "range": "12 a 18 oct"
     }
   },
   "track": {

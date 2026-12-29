@@ -49,7 +49,7 @@ describe("Suscribe Component", () => {
 
     // Assert
     const notifyMessage = screen.getByText(
-      "Do you want to get notice when the app is available for desktop?"
+      "Do you want us to let you know when the desktop version is available?"
     );
     expect(notifyMessage).toBeInTheDocument();
   });
@@ -142,6 +142,42 @@ describe("Suscribe Component", () => {
     fireEvent.click(button);
 
     expect(await screen.findByText("Email is not valid")).toBeInTheDocument();
+  });
+
+  test("thanks only once the server has saved the email", async () => {
+    fetchMocker.mockResponseOnce(JSON.stringify({ message: "success", response: true }));
+    render(
+      <Providers locale="en">
+        <Suscribe />
+      </Providers>
+    );
+
+    fireEvent.input(screen.getByPlaceholderText("username@email.com"), {
+      target: { value: "test@example.com" },
+    });
+    fireEvent.click(screen.getByText("Notify Me"));
+
+    expect(await screen.findByText("Thank you for subscribing!")).toBeInTheDocument();
+  });
+
+  test("a server error shows as an error and keeps the email", async () => {
+    fetchMocker.mockResponseOnce(JSON.stringify({ error: {}, response: false }), { status: 500 });
+    render(
+      <Providers locale="en">
+        <Suscribe />
+      </Providers>
+    );
+
+    const emailInput = screen.getByPlaceholderText("username@email.com");
+    fireEvent.input(emailInput, { target: { value: "test@example.com" } });
+    fireEvent.click(screen.getByText("Notify Me"));
+
+    expect(
+      await screen.findByText("Something went wrong, please try again later.")
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Thank you for subscribing!")).not.toBeInTheDocument();
+    expect(emailInput).toHaveValue("test@example.com");
+    expect(emailInput).toHaveAccessibleDescription("Something went wrong, please try again later.");
   });
 
   // test("Show loader when submitting", async () => {
