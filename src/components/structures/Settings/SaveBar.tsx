@@ -75,7 +75,9 @@ function SaveBar() {
           )}
         >
           <div className="mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-surface-inverse p-2 pl-4 text-ink-inverse shadow-lg">
-            <span className="min-w-0 flex-1 truncate text-sm font-medium">{t("unsaved")}</span>
+            <span className="min-w-0 flex-1 text-sm leading-tight font-medium text-balance">
+              {t("unsaved")}
+            </span>
             <button
               type="button"
               onClick={discard}
@@ -88,10 +90,11 @@ function SaveBar() {
               type="button"
               onClick={save}
               disabled={saving}
+              aria-label={saving ? undefined : t("save")}
               className="flex shrink-0 items-center gap-1.5 rounded-xl bg-live px-4 py-2.5 text-sm font-semibold text-on-live disabled:opacity-70"
             >
               {saving ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
-              {saving ? t("saving") : t("save")}
+              {saving ? t("saving") : t("save_short")}
             </button>
           </div>
         </div>

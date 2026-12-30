@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import type { Hourly, Production } from "@prisma/client";
 import { format } from "date-fns";
 import { ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import {
   countByEmployer,
@@ -53,10 +53,15 @@ const FILTERS: Filter[] = ["all", "hourly", "production"];
 
 type Translate = ReturnType<typeof useTranslations<"dashboard.history">>;
 
-function detail(entry: HistoryEntry, money: (value: number) => string, t: Translate) {
+function detail(
+  entry: HistoryEntry,
+  money: (value: number) => string,
+  t: Translate,
+  language: string
+) {
   if (entry.kind === "hourly") {
     const rate = (entry.shift as Hourly).hourValue;
-    return t("hourly_detail", { hours: formatHours(entry.minutes), rate: money(rate) });
+    return t("hourly_detail", { hours: formatHours(entry.minutes, language), rate: money(rate) });
   }
   const { itemQuantity, itemValue } = entry.shift as Production;
   return t("pieces_detail", { count: itemQuantity ?? 0, value: money(itemValue ?? 0) });
@@ -67,6 +72,7 @@ function SelectableRow({ entry }: { entry: HistoryEntry }) {
   const format$ = useMoney();
   const t = useTranslations("dashboard.history");
   const locale = useDateLocale();
+  const language = useLocale();
   const { byId } = useEmployers();
   const checked = useHistorySelection((state) => state.keys.has(keyOf(entry)));
   const toggle = useHistorySelection((state) => state.toggle);
@@ -110,6 +116,7 @@ function HistoryRow({ entry }: { entry: HistoryEntry }) {
   const format$ = useMoney();
   const t = useTranslations("dashboard.history");
   const locale = useDateLocale();
+  const language = useLocale();
   const { byId } = useEmployers();
   const employer = entry.employerId !== null ? byId.get(entry.employerId) : undefined;
   // Each shift in its own currency.
@@ -156,7 +163,7 @@ function HistoryRow({ entry }: { entry: HistoryEntry }) {
           </span>
           <span className="truncate text-[0.8125rem] text-ink-muted">
             {employer?.name ?? (isHourly ? t("filters.hourly") : t("filters.production"))} ·{" "}
-            {detail(entry, money, t)}
+            {detail(entry, money, t, language)}
           </span>
           {entry.holiday ? (
             <span className="mt-0.5 w-fit rounded-full bg-fast-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-fast-ink">

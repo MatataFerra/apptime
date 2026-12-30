@@ -2,7 +2,7 @@
 
 import { type PropsWithChildren, useEffect, useMemo } from "react";
 
-import { differenceInMinutes } from "date-fns";
+import { differenceInMinutes, isPast } from "date-fns";
 import { useTranslations } from "next-intl";
 
 import { withContributions } from "@/services/Contribution/math";
@@ -112,6 +112,7 @@ function DialogHourly({ children }: PropsWithChildren) {
       onOpenChange={setDialogState}
       formId="fast-charge"
       theme="fast"
+      ended={isPast(new Date(formatEnd))}
       gross={calculateEarn.sharp}
       currency={currency}
       afterTaxes={calculateEarn.afterTaxes}

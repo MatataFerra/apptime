@@ -127,7 +127,9 @@ export function RulePicker({
             onClick={() => onChange(rule)}
             className={cn(
               "h-10 rounded-lg px-2 text-sm font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-accent/15 focus-visible:outline-hidden",
-              rule === value ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+              rule === value
+                ? "bg-surface-raised text-ink shadow-sm"
+                : "text-ink-muted hover:text-ink"
             )}
           >
             {t(`rules.${rule}.label`)}
@@ -172,7 +174,9 @@ export function SubclassPicker({
             onClick={() => onChange(subclass)}
             className={cn(
               "flex h-11 flex-col items-center justify-center rounded-lg px-2 leading-tight transition-colors focus-visible:ring-3 focus-visible:ring-accent/15 focus-visible:outline-hidden",
-              subclass === value ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+              subclass === value
+                ? "bg-surface-raised text-ink shadow-sm"
+                : "text-ink-muted hover:text-ink"
             )}
           >
             <span className="text-sm font-semibold">{subclass}</span>

@@ -27,12 +27,12 @@ function MoneySection() {
 
   return (
     <Section title={t("title")} description={t("description")}>
-      <Row label={t("currency")} hint={t("currency_hint")} htmlFor={currencyId}>
+      <Row label={t("currency")} hint={t("currency_hint")} htmlFor={currencyId} stacked>
         <ChoicePopover
           id={currencyId}
           label={t("currency")}
           value={currency}
-          className="h-10 shrink-0 rounded-xl text-[0.9375rem]"
+          variant="field"
           options={CURRENCIES.map((c) => ({
             value: c.code as string,
             label: `${c.code} · ${currencyName(c.code)}`,

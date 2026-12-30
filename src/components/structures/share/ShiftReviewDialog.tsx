@@ -30,6 +30,8 @@ type Props = {
   /** id of the <form> the save button submits */
   formId: string;
   theme: ModuleTheme;
+  /** Already worked ("You earned"), or still ahead ("You'll earn"). */
+  ended: boolean;
   gross: number;
   /** The shift's currency; defaults to the one in Settings. */
   currency?: string | null;
@@ -56,6 +58,7 @@ function ShiftReviewDialog({
   onOpenChange,
   formId,
   theme,
+  ended,
   gross,
   currency,
   afterTaxes,
@@ -99,7 +102,9 @@ function ShiftReviewDialog({
           className="flex flex-col gap-3 rounded-xl bg-surface-inverse p-4 text-ink-inverse"
         >
           <div className="flex flex-col gap-1">
-            <span className="text-[0.8125rem] text-ink-inverse/70">{t("earn")}</span>
+            <span className="text-[0.8125rem] text-ink-inverse/70">
+              {t(ended ? "earned" : "earn")}
+            </span>
             <span className="figure text-[2.75rem] leading-none text-live">{money(gross)}</span>
           </div>
           {hasTaxes ? (

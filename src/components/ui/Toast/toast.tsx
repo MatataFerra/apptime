@@ -4,6 +4,8 @@ import { Cross2Icon } from "@radix-ui/react-icons";
 import * as ToastPrimitives from "@radix-ui/react-toast";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import CloseLabel from "@/components/ui/CloseLabel";
+
 import { cn } from "@/utils/helpers/styleMerger";
 
 const ToastProvider = ToastPrimitives.Provider;
@@ -96,7 +98,7 @@ const ToastClose = React.forwardRef<
     {...props}
   >
     <Cross2Icon className="size-4" />
-    <span className="sr-only">Dismiss</span>
+    <CloseLabel />
   </ToastPrimitives.Close>
 ));
 ToastClose.displayName = ToastPrimitives.Close.displayName;

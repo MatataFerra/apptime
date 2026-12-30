@@ -1,9 +1,9 @@
 import { format } from "date-fns";
 import isEmpty from "lodash/isEmpty";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import Pay from "@/services/Pay";
-import ShiftService from "@/services/Shift";
+import { formatHours } from "@/services/Summary";
 
 import type { ShiftType } from "@/types";
 
@@ -24,6 +24,7 @@ function TableDialogContent({ shift }: Props) {
   const format$ = useMoney();
   const t = useTranslations("shift");
   const locale = useDateLocale();
+  const language = useLocale();
   function when(date?: string | null) {
     if (!date) return "–";
     const d = new Date(date);
@@ -55,7 +56,7 @@ function TableDialogContent({ shift }: Props) {
         }
       : {
           label: t("fields.time_worked"),
-          value: shift.amount ? `${ShiftService.convertAmountInDecimal(shift.amount)}h` : "–",
+          value: shift.amount ? formatHours(shift.amount, language, 2) : "–",
         },
     ...(!production
       ? [{ label: t("fields.hourly_rate"), value: money(Number(shift.hourValue ?? 0)) }]

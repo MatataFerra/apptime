@@ -69,7 +69,7 @@ function ShiftTrackInfo() {
           <div className="flex flex-col gap-0.5">
             <dt className="text-xs text-ink-inverse/60">{t("usual")}</dt>
             <dd className="figure text-[1.625rem] leading-tight">
-              {usual ? formatHours(usual) : "–"}
+              {usual ? formatHours(usual, locale) : "–"}
             </dd>
           </div>
         </dl>
@@ -85,7 +85,9 @@ function ShiftTrackInfo() {
       </div>
       <div className="flex flex-col gap-0.5">
         <dt className="text-xs text-ink-inverse/60">{t("usual")}</dt>
-        <dd className="text-sm font-medium">{usual ? formatHours(usual) : t("after_three")}</dd>
+        <dd className="text-sm font-medium">
+          {usual ? formatHours(usual, locale) : t("after_three")}
+        </dd>
       </div>
     </dl>
   );

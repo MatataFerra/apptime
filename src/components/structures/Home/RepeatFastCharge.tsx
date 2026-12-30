@@ -3,9 +3,9 @@
 import { useState } from "react";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { format, isPast } from "date-fns";
 import { Repeat, Zap } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { repeatableFastCharge } from "@/services/Repeat";
 import ShiftService from "@/services/Shift";
@@ -36,6 +36,7 @@ function RepeatFastCharge() {
   const t = useTranslations("home.repeat");
   const ts = useTranslations("shift");
   const locale = useDateLocale();
+  const language = useLocale();
   function time(date: Date) {
     return format(date, "p", { locale });
   }
@@ -138,7 +139,7 @@ function RepeatFastCharge() {
             {t("summary", {
               start: time(start),
               end: time(end),
-              hours: formatHours(Math.max(0, minutes)),
+              hours: formatHours(Math.max(0, minutes), language),
               rate: money(last.hourValue),
             })}
           </span>
@@ -152,6 +153,7 @@ function RepeatFastCharge() {
           formId={FORM_ID}
           theme="fast"
           currency={last.currency}
+          ended={isPast(end)}
           gross={gross}
           afterTaxes={afterTaxes}
           taxes={taxes}

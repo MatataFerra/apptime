@@ -2,6 +2,7 @@
 
 import { type PropsWithChildren, useEffect } from "react";
 
+import { isPast } from "date-fns";
 import { useTranslations } from "next-intl";
 
 import { withContributions } from "@/services/Contribution/math";
@@ -67,6 +68,7 @@ function DialogProduction({ children }: PropsWithChildren) {
       formId="production-job"
       theme="production"
       currency={currency}
+      ended={!!values.finishDate && isPast(new Date(values.finishDate))}
       gross={earnings.gross}
       afterTaxes={earnings.afterTaxes}
       taxes={taxes}

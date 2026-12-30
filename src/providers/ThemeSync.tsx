@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 
-import { applyTheme, isThemePreference, readThemeCookie } from "@/utils/theme";
+import { applyTheme, isThemePreference, readThemeCookie, showTheme } from "@/utils/theme";
 import useUser from "@/hooks/useUser";
 
 /**
@@ -12,6 +12,9 @@ import useUser from "@/hooks/useUser";
 function ThemeSync() {
   const { data: user } = useUser();
   const saved = user?.config?.theme;
+
+  // Next draws the 404 page in the browser, where THEME_SCRIPT doesn't run.
+  useLayoutEffect(() => showTheme(readThemeCookie()), []);
 
   useEffect(() => {
     if (isThemePreference(saved) && saved !== readThemeCookie()) applyTheme(saved);

@@ -1,9 +1,10 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
 
 import Toaster from "@/components/ui/Toast/toaster";
 
 import showToast, { type ToastOptions } from "../../src/services/Toast";
+import { renderWithIntl } from "../utils/intl";
 
 function MockComponent({ options }: { options: ToastOptions }) {
   return (
@@ -15,7 +16,7 @@ function MockComponent({ options }: { options: ToastOptions }) {
 }
 
 function show(options: ToastOptions) {
-  render(<MockComponent options={options} />);
+  renderWithIntl(<MockComponent options={options} />);
   act(() => {
     screen.getByTestId("trigger").click();
   });
@@ -56,6 +57,6 @@ describe("Toast", () => {
 
   test("can be dismissed", () => {
     show({ type: "info", message: "Test message" });
-    expect(screen.getByRole("button", { name: "Dismiss" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 });

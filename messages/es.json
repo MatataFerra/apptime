@@ -63,7 +63,8 @@
       "your_money": "Tu dinero",
       "account": "Cuenta",
       "reports": "Informes"
-    }
+    },
+    "close": "Cerrar"
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -273,7 +274,8 @@
       "after_taxes": "Después de impuestos",
       "taxes": "Impuestos",
       "edit": "Editar",
-      "save": "Guardar turno"
+      "save": "Guardar turno",
+      "earned": "Ganaste"
     },
     "draft": {
       "restored": "Recuperamos lo que estabas cargando.",
@@ -792,7 +794,8 @@
       "discard": "Descartar",
       "saved": "Cambios guardados",
       "failed": "No se pudieron guardar los cambios",
-      "failed_hint": "Revisa tu conexión e intenta de nuevo; tus cambios siguen acá."
+      "failed_hint": "Revisa tu conexión e intenta de nuevo; tus cambios siguen aquí.",
+      "save_short": "Guardar"
     },
     "preferences": {
       "saved": "Guardado",
@@ -809,7 +812,7 @@
       "language": "Idioma",
       "time_format": "Hora",
       "date_format": "Fecha",
-      "auto": "Idioma",
+      "auto": "Automático",
       "hours_12": "12 h",
       "hours_24": "24 h",
       "example": "Ahora: {example}"
@@ -1161,7 +1164,7 @@
       "reached": "Objetivo cumplido",
       "confirmed": "Confirmados",
       "assumed": "Por confirmar",
-      "hours": "{hours} h trabajadas",
+      "hours": "{hours}h trabajadas",
       "progress": "Días contados para llegar a {target}",
       "not_eligible": "{count, plural, one {# día trabajado no cuenta: el trabajo no califica para esta visa o en ese lugar.} other {# días trabajados no cuentan: el trabajo no califica para esta visa o en ese lugar.}}"
     },
@@ -1184,7 +1187,7 @@
       "assumed_badge": "Por confirmar",
       "days": "{count, plural, one {# día} other {# días}}",
       "shifts": "{count, plural, one {# turno} other {# turnos}}",
-      "hours": "{hours} h",
+      "hours": "{hours}h",
       "dates": "Fechas",
       "tax_id": "ABN / NZBN",
       "address": "Dirección",
@@ -1233,5 +1236,10 @@
       "417": "Working Holiday",
       "462": "Work and Holiday"
     }
+  },
+  "not_found": {
+    "title": "No encontramos esta página",
+    "body": "La dirección no existe o cambió de lugar.",
+    "home": "Ir al inicio"
   }
 }

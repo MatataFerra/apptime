@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { formatHours, hasTaxes } from "@/services/Summary";
 
@@ -115,6 +115,7 @@ export function WeekLegend() {
  */
 export function WeekTotals() {
   const { shiftsReady, ready, worked, convertedFrom, otherEarnings, headline, money } = useWeek();
+  const language = useLocale();
   const t = useTranslations("home.week");
 
   return (
@@ -125,7 +126,7 @@ export function WeekTotals() {
             <div className="flex flex-row-reverse items-baseline gap-1.5">
               <dt>{t("worked")}</dt>
               <dd className="figure text-lg leading-none text-ink-inverse">
-                {formatHours(worked.minutes)}
+                {formatHours(worked.minutes, language)}
               </dd>
             </div>
             <div className="flex flex-row-reverse items-baseline gap-1.5">

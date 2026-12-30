@@ -17,6 +17,7 @@
   --background: #f4f6f5; /* paper */
   --surface: #ffffff; /* cards, sheets, inputs */
   --surface-sunken: #eaeeec; /* wells, secondary buttons, skeletons */
+  --surface-raised: #ffffff; /* the picked option inside a well */
   --surface-inverse: #14211c; /* the tracker monitor */
 
   /* text */
@@ -88,6 +89,7 @@
   --background: #0f1714;
   --surface: #17221e;
   --surface-sunken: #1f2c27;
+  --surface-raised: #3a4c44;
   --surface-inverse: #22332c;
 
   --foreground: #e8eeeb;
@@ -147,6 +149,7 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
   --color-surface-inverse: var(--surface-inverse);
   --color-ink: var(--foreground);
   --color-ink-muted: var(--foreground-muted);

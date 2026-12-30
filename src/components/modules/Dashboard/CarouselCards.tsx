@@ -21,6 +21,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import { MODULE_THEMES, type ModuleTheme } from "@/utils/constants/modules";
 import { cn } from "@/utils/helpers/styleMerger";
 import useDateLocale from "@/hooks/useDateLocale";
+import useHydrated from "@/hooks/useHydrated";
 import useMoney from "@/hooks/useMoney";
 import useShiftsInCurrency from "@/hooks/useShiftsInCurrency";
 
@@ -81,6 +82,8 @@ function DashboardStats() {
     shiftsIn,
     isLoading,
   } = useShiftsInCurrency();
+  // The server has no shifts: draw its skeleton first, even if they're cached.
+  const hydrated = useHydrated();
 
   // Money per currency this month; the headline is the usual currency
   // unless only another one earned something this month.
@@ -116,7 +119,7 @@ function DashboardStats() {
     [hourlies, productions]
   );
 
-  if (isLoading) {
+  if (isLoading || !hydrated) {
     return (
       <div className="grid w-full grid-cols-2 gap-2.5">
         <Skeleton classes="col-span-2 h-28 rounded-xl" />
@@ -222,9 +225,9 @@ function DashboardStats() {
       <Stat
         icon={Clock3}
         theme="track"
-        value={formatHours(stats.month.minutes)}
+        value={formatHours(stats.month.minutes, locale)}
         label={t("hours_in", { month: thisMonth })}
-        detail={t("in_total", { value: formatHours(stats.total.minutes) })}
+        detail={t("in_total", { value: formatHours(stats.total.minutes, locale) })}
       />
       <Stat
         icon={Layers}
@@ -236,7 +239,7 @@ function DashboardStats() {
       <Stat
         icon={TrendingUp}
         theme="insight"
-        value={formatHours(stats.minutesPerDay)}
+        value={formatHours(stats.minutesPerDay, locale)}
         label={t("average_per_day")}
         detail={t("in_month", { month: thisMonth })}
       />

@@ -32,7 +32,7 @@ function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             className={cn(
               "hit-y relative h-9 rounded-lg text-sm font-medium transition-colors",
-              checked ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+              checked ? "bg-surface-raised text-ink shadow-sm" : "text-ink-muted hover:text-ink"
             )}
           >
             {option.label}

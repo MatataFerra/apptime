@@ -63,7 +63,8 @@
       "your_money": "Your money",
       "account": "Account",
       "reports": "Reports"
-    }
+    },
+    "close": "Close"
   },
   "validation": {
     "required": "This field is required",
@@ -273,7 +274,8 @@
       "after_taxes": "After taxes",
       "taxes": "Taxes",
       "edit": "Edit",
-      "save": "Save shift"
+      "save": "Save shift",
+      "earned": "You earned"
     },
     "draft": {
       "restored": "We kept what you were entering.",
@@ -792,7 +794,8 @@
       "discard": "Discard",
       "saved": "Changes saved",
       "failed": "Couldn't save the changes",
-      "failed_hint": "Check your connection and try again; your changes are still here."
+      "failed_hint": "Check your connection and try again; your changes are still here.",
+      "save_short": "Save"
     },
     "preferences": {
       "saved": "Saved",
@@ -809,7 +812,7 @@
       "language": "Language",
       "time_format": "Time",
       "date_format": "Date",
-      "auto": "Language",
+      "auto": "Automatic",
       "hours_12": "12 h",
       "hours_24": "24 h",
       "example": "Now: {example}"
@@ -1161,7 +1164,7 @@
       "reached": "Target reached",
       "confirmed": "Confirmed",
       "assumed": "To confirm",
-      "hours": "{hours} h worked",
+      "hours": "{hours}h worked",
       "progress": "Days counted towards {target}",
       "not_eligible": "{count, plural, one {# day worked doesn't count: the work doesn't qualify for this visa or there.} other {# days worked don't count: the work doesn't qualify for this visa or there.}}"
     },
@@ -1184,7 +1187,7 @@
       "assumed_badge": "To confirm",
       "days": "{count, plural, one {# day} other {# days}}",
       "shifts": "{count, plural, one {# shift} other {# shifts}}",
-      "hours": "{hours} h",
+      "hours": "{hours}h",
       "dates": "Dates",
       "tax_id": "ABN / NZBN",
       "address": "Address",
@@ -1233,5 +1236,10 @@
       "417": "Working Holiday",
       "462": "Work and Holiday"
     }
+  },
+  "not_found": {
+    "title": "We can't find this page",
+    "body": "The address doesn't exist or has moved.",
+    "home": "Go to Home"
   }
 }

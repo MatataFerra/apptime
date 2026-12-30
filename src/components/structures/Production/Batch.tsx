@@ -2,7 +2,7 @@
 
 import { type FormEvent, useId, useMemo, useState } from "react";
 
-import { format } from "date-fns";
+import { format, isPast } from "date-fns";
 import { LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -268,6 +268,7 @@ function Batch() {
           onOpenChange={setReview}
           formId={FORM_ID}
           theme="production"
+          ended={chosen.every((day) => isPast(day.end))}
           gross={totals.gross}
           currency={currency}
           afterTaxes={totals.afterTaxes}

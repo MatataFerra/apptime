@@ -294,9 +294,14 @@ export function moneyAxisWidth(max: number, currency = "USD", locale = "en-US") 
   return Math.max(40, Math.ceil(label.length * 6.5) + 14);
 }
 
-export function formatHours(minutes: number) {
-  const hours = minutes / 60;
-  return `${Number.isInteger(hours) ? hours : hours.toFixed(1)}h`;
+/** "8.5h", "8,5h": decimals as the app's language writes them. */
+export function formatHours(minutes: number, locale = "en", decimals = 1) {
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: "hour",
+    unitDisplay: "narrow",
+    maximumFractionDigits: decimals,
+  }).format(minutes / 60);
 }
 
 export type GoalPeriod = "week" | "month";
