@@ -10,6 +10,7 @@ import Pay from "@/services/Pay";
 import ShiftService from "@/services/Shift";
 
 import ShiftReviewDialog from "@/components/structures/share/ShiftReviewDialog";
+import useJobRows from "@/components/structures/share/useJobRows";
 
 import useMoney from "@/hooks/useMoney";
 import useShortDateTime from "@/hooks/useShortDateTime";
@@ -56,6 +57,7 @@ function DialogProduction({ children }: PropsWithChildren) {
     afterTaxes: isNaN(afterTaxes) ? 0 : afterTaxes,
   };
 
+  const jobRows = useJobRows(values.name, values.employerId);
   const tags = [
     values.isPublicHoliday ? t("tags.public_holiday") : null,
     values.isPublicHoliday && values.publicHolidayWorked ? t("tags.worked_holiday") : null,
@@ -74,7 +76,7 @@ function DialogProduction({ children }: PropsWithChildren) {
       taxes={taxes}
       tags={tags}
       rows={[
-        ...(values.name ? [{ label: t("fields.job"), value: values.name }] : []),
+        ...jobRows,
         { label: t("fields.start"), value: humanize(values.startDate) },
         { label: t("fields.finish"), value: humanize(values.finishDate) },
         {

@@ -20,6 +20,7 @@ import { useTrackTaxesOrContributionsStore } from "@/store/useTaxOrContributionS
  * Closes the running tracked shift: the Finish button in Track and the
  * live-shift card on Home both use it, so they save exactly the same thing
  * (name, taxes added during the shift, end time set on the server).
+ * `end` is for a shift that finished before the button was tapped.
  * `discard` is for one started by mistake: nothing is saved.
  */
 function useFinishShift() {
@@ -43,7 +44,7 @@ function useFinishShift() {
   } = useTrack();
   const [finishing, setFinishing] = useState(false);
 
-  async function finish(shift: Partial<Hourly> | null | undefined) {
+  async function finish(shift: Partial<Hourly> | null | undefined, end?: Date) {
     if (!shift?.id || finishing) return false;
 
     setFinishing(true);
@@ -55,7 +56,11 @@ function useFinishShift() {
       name: editedName || shift.name || null,
       shiftId: shift.shiftId ?? user?.shifts?.id ?? null,
     };
-    const closed = new ShiftService({ ...prepared, isClosed: true })
+    const closed = new ShiftService({
+      ...prepared,
+      ...(end && { endDate: end.toString() }),
+      isClosed: true,
+    })
       .closeShift()
       .differenceInMinsBetweenStartAndEnd()
       .checkPublicHoliday()
@@ -85,7 +90,7 @@ function useFinishShift() {
       return true;
     }
 
-    updateShift({ ...prepared });
+    updateShift({ ...prepared, endDate: prepared.endDate ?? null });
     updateShiftStatus(true);
     setIsClosing(false);
     Toast({

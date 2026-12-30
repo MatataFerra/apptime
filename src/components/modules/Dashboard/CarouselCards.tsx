@@ -225,7 +225,8 @@ function DashboardStats() {
                 {t("change", {
                   change: `${change >= 0 ? "+" : ""}${change}`,
                   month: previousMonth,
-                  day: new Date().getDate(),
+                  // The 28th when February is compared from a March 31.
+                  day: month.previous.to.getDate(),
                 })}
               </span>
             ) : null}

@@ -18,7 +18,7 @@ export default async function Table() {
       <Text as="h2" classes="shrink-0 text-[0.9375rem] font-semibold">
         {t("title")}
       </Text>
-      <Stack alignItems="center" classes="ml-auto gap-1">
+      <Stack alignItems="center" classes="ml-auto flex-wrap justify-end gap-1">
         <SelectToggle />
         <PickupDate />
       </Stack>

@@ -1,4 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react";
+import { format } from "date-fns";
 import { beforeEach, expect, test, vi } from "vitest";
 
 const finish = vi.fn();
@@ -49,4 +50,30 @@ test("one started by mistake is discarded, not saved", () => {
   fireEvent.click(screen.getByRole("button", { name: "Discard shift" }));
   expect(discard).toHaveBeenCalledExactlyOnceWith(shift);
   expect(finish).not.toHaveBeenCalled();
+});
+
+function typeFinish(date: Date) {
+  fireEvent.click(screen.getByRole("button", { name: "I finished earlier" }));
+  fireEvent.change(screen.getByLabelText("Finish"), {
+    target: { value: format(date, "yyyy-MM-dd'T'HH:mm") },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Finish shift" }));
+}
+
+test("one left running can finish earlier than now", () => {
+  askToFinish();
+  const end = new Date(Date.now() - 3600_000);
+  end.setSeconds(0, 0);
+  typeFinish(end);
+  expect(finish).toHaveBeenCalledExactlyOnceWith(shift, end);
+});
+
+test.each([
+  ["before it started", -4 * 3600_000, "after start"],
+  ["in the future", 3600_000, "hasn't come yet"],
+])("a finish %s is refused next to the field", (_case, offset, message) => {
+  askToFinish();
+  typeFinish(new Date(Date.now() + offset));
+  expect(finish).not.toHaveBeenCalled();
+  expect(screen.getByText(new RegExp(message))).toBeInTheDocument();
 });

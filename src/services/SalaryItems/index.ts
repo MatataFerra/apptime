@@ -57,6 +57,15 @@ const SalaryItems = {
     });
   },
 
+  /** Puts items on one shift, next to the ones it has. Not awaited, like `relink`. */
+  link(kind: SalaryItemKind, shiftKind: ShiftKind, shiftId: number, ids: number[]) {
+    return shifts(shiftKind).update({
+      where: { id: shiftId },
+      data: { [relation(kind)]: { connect: ids.map((id) => ({ id })) } },
+      select: { id: true },
+    });
+  },
+
   /** Takes items off one shift; the rows stay for the others. Not awaited, like `relink`. */
   unlink(kind: SalaryItemKind, shiftKind: ShiftKind, shiftId: number, ids: number[]) {
     return shifts(shiftKind).update({

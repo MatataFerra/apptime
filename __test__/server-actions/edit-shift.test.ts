@@ -125,6 +125,30 @@ describe("onEditShift", () => {
     expect(db.contribution.update).not.toHaveBeenCalled();
   });
 
+  test("a tax can be added, reusing the saved one with that name and rate", async () => {
+    db.hourly.findFirst.mockResolvedValue({ id: 11, taxes: [], contributions: [] });
+    db.tax.findFirst.mockResolvedValueOnce({ id: 5, archived: false }).mockResolvedValueOnce(null);
+    db.tax.create.mockResolvedValue({ id: 6 });
+
+    await onEditShift(shift, {
+      taxes: {
+        remove: [],
+        rateChanges: [],
+        add: [
+          { name: "Working holiday", value: 15, description: null },
+          { name: "Levy", value: 2, description: null },
+        ],
+      },
+    });
+
+    expect(db.tax.create).toHaveBeenCalledExactlyOnceWith({
+      data: { userId: "u1", name: "Levy", value: 2, description: null },
+    });
+    expect(db.hourly.update.mock.calls.at(-1)![0].data).toEqual({
+      taxes: { connect: [{ id: 5 }, { id: 6 }] },
+    });
+  });
+
   test("the unpaid break can be changed", async () => {
     db.hourly.findFirst.mockResolvedValue({ id: 11, taxes: [], contributions: [] });
     await onEditShift({ ...shift, unpaidBreaks: 45 });

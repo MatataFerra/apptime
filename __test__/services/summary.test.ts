@@ -170,6 +170,11 @@ describe("Summary service", () => {
     expect(result.shareOfPrevious).toBe(50);
   });
 
+  test("a shorter last month is compared up to its real last day", () => {
+    const { previous } = compareWithPreviousMonth([], [], new Date(2026, 11, 31, 12));
+    expect([previous.to.getMonth(), previous.to.getDate()]).toEqual([10, 30]);
+  });
+
   test("has no change when last month had no earnings", () => {
     const result = compareWithPreviousMonth(
       [hourly("2026-10-02T09:00:00", 1)],

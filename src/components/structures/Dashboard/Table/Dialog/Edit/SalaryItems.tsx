@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import Toast from "@/services/Toast";
@@ -12,9 +13,12 @@ import {
   useContributionEdits,
   useTaxEdits,
 } from "@/components/structures/Dashboard/Table/Dialog/store/salaryItemEdits";
+import TaxPicker from "@/components/structures/SalaryItems/TaxPicker";
 import Button from "@/components/ui/Button";
 
 import { cn } from "@/utils/helpers/styleMerger";
+
+import { sameSalaryItem } from "@/store/useTaxOrContributionStore";
 
 type Kind = "tax" | "contribution";
 
@@ -78,24 +82,75 @@ function RateEditor({ item, kind, onDone }: { item: Item; kind: Kind; onDone: ()
   );
 }
 
-/** The shift's taxes or contributions, to change a rate or take one off. Nothing without any. */
+/**
+ * The picker from the shift forms over this shift's items: tapping one it
+ * already has takes it off, any other goes on, all once the edit is saved.
+ */
+function ItemPicker({ items, kind, onDone }: { items: Item[]; kind: Kind; onDone: () => void }) {
+  const { remove, rateChanges, add, markToRemove, restore, addNew, dropNew } = EDITS[kind]();
+  const t = useTranslations("dashboard.taxes");
+  const kept = items
+    .filter((item) => !remove.includes(item.id))
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      value: rateChanges.find((c) => c.id === item.id)?.value ?? Number(item.value),
+      description: item.description,
+    }));
+
+  return (
+    <div
+      className="flex w-full flex-col gap-3 rounded-xl border border-border p-3.5"
+      // Enter in "New tax" would save the whole edit.
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.target instanceof HTMLInputElement) e.preventDefault();
+      }}
+    >
+      <TaxPicker
+        bare
+        kind={kind === "tax" ? "taxes" : "contributions"}
+        store={{
+          salaryElement: [...kept, ...add],
+          add: (picked) => {
+            const removed = items.find((i) => remove.includes(i.id) && sameSalaryItem(i, picked));
+            if (removed) restore(removed.id);
+            else addNew(picked);
+          },
+          remove: (picked) => {
+            const own = kept.find((item) => sameSalaryItem(item, picked));
+            if (own) markToRemove(own.id);
+            else dropNew(picked);
+          },
+        }}
+      />
+      <Button type="button" variant="secondary" size="md" classes="w-full" onClick={onDone}>
+        {t("done")}
+      </Button>
+    </div>
+  );
+}
+
+/** The shift's taxes or contributions: add one, change a rate or take one off. */
 function SalaryItems({ shift, kind }: Props) {
   const useEdits = EDITS[kind];
-  const { remove, rateChanges, markToRemove, restore, clearRate } = useEdits();
+  const { remove, rateChanges, add, markToRemove, restore, clearRate, dropNew } = useEdits();
+  const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
   const t = useTranslations("dashboard.taxes");
   const ts = useTranslations("shift");
+  const tTax = useTranslations("tax_picker");
+  const tContribution = useTranslations("contribution_picker");
   const isTax = kind === "tax";
   const items: Item[] = (isTax ? shift.taxes : shift.contributions) ?? [];
 
-  if (items.length === 0) return null;
+  if (picking) return <ItemPicker items={items} kind={kind} onDone={() => setPicking(false)} />;
 
   return (
     <div className="flex w-full flex-col gap-2">
       <h3 className="text-sm font-medium text-ink">
         {isTax ? ts("review.taxes") : ts("fields.contributions")}
       </h3>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2 empty:hidden">
         {items.map((item) => {
           const removing = remove.includes(item.id);
           const newRate = rateChanges.find((c) => c.id === item.id)?.value;
@@ -198,7 +253,39 @@ function SalaryItems({ shift, kind }: Props) {
             </li>
           );
         })}
+        {add.map((item) => (
+          <li
+            key={`${item.name}-${item.value}`}
+            className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent-soft px-3.5 py-2"
+          >
+            <span className="flex min-w-0 flex-col">
+              <span className="text-sm font-medium">
+                {item.name} <span className="tabular-nums">{item.value}%</span>
+              </span>
+              <span className="text-xs text-ink-muted">{t("will_add")}</span>
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              classes="w-auto"
+              onClick={() => dropNew(item)}
+            >
+              {t("undo")}
+            </Button>
+          </li>
+        ))}
       </ul>
+      <Button
+        type="button"
+        variant="outline"
+        size="md"
+        classes="w-full border-dashed"
+        onClick={() => setPicking(true)}
+      >
+        <Plus className="size-4" aria-hidden="true" />
+        {(isTax ? tTax : tContribution)("add")}
+      </Button>
     </div>
   );
 }
