@@ -126,7 +126,7 @@
       "submit": "Register",
       "login_link": "Login",
       "invalid_body": "Something went wrong while registering, please try again",
-      "user_already_exist": "This user already exists",
+      "user_already_exist": "This email already has an account.",
       "successful": "Account created. Confirm your email: we sent you a link.",
       "max_attempts": "Too many attempts, please wait before trying again",
       "disposable_email": "Temporary email addresses can't be used. Sign up with an email you'll keep."
@@ -423,6 +423,13 @@
         "fast_charge": "A shift you've finished",
         "production": "Per bin, box or piece"
       }
+    },
+    "signed_out": {
+      "title": "Your shifts and your pay, in one place",
+      "description": "Log hours or pieces and see what you earn, before and after tax, and the days that count for your visa.",
+      "register": "Create account",
+      "log_in": "Log in",
+      "no_account": "Estimate and Compare work without an account."
     }
   },
   "no_mobile": {
@@ -670,7 +677,7 @@
       "planned": "Planned: {amounts} in {count, plural, one {# shift} other {# shifts}}"
     },
     "charts": {
-      "empty": "Your charts show up after your first saved shift.",
+      "empty": "Your charts show up after the first shift you work.",
       "legend": "Legend",
       "weekly_title": "Earned per week",
       "last_weeks": "Last {count} weeks",

@@ -19,7 +19,7 @@ import { useRouter } from "@/i18n/navigation";
 import onSendEmailToResetPassword from "@/server-actions/send-email-reset-password";
 
 const RegisterSchema = z.object({
-  email: z.string().email(),
+  email: z.string().min(1).email(),
 });
 
 type ResetInputs = {
@@ -71,6 +71,7 @@ function ResetForm() {
         classes="mb-4 flex flex-col justify-center gap-4"
         onSubmit={handleSubmit(onSubmit)}
         id="emailReset"
+        noValidate
       >
         <header className="mb-2 flex flex-col gap-1">
           <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">

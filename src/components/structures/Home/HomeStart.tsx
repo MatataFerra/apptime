@@ -4,26 +4,25 @@ import type { ReactNode } from "react";
 
 import dynamic from "next/dynamic";
 
-import useHourlyShifts from "@/hooks/useHourlyShifts";
-import useHydrated from "@/hooks/useHydrated";
-import useProductionShifts from "@/hooks/useProductionShifts";
+import SignedOut from "@/components/structures/Home/SignedOut";
+
+import { useAuthSession } from "@/providers/Session";
+
+import useNoShifts from "@/hooks/useNoShifts";
 
 const FirstShift = dynamic(() => import("@/components/structures/Home/FirstShift"), {
   ssr: false,
 });
 
 /**
- * The week and the ways to log work, or a first step for someone who has
- * no shifts yet instead of a week of zeros. Only once both lists are in:
- * signed out, loading or offline, the
- * usual Home shows. Never while hydrating, since the server sent the week.
+ * The week and the ways to log work. Someone with no shifts yet gets a
+ * first step instead of a week of zeros, and someone signed out, the way in.
  */
 function HomeStart({ children }: { children: ReactNode }) {
-  const hydrated = useHydrated();
-  const { data: hourly } = useHourlyShifts();
-  const { data: production } = useProductionShifts();
-  const noShifts = hydrated && hourly?.length === 0 && production?.length === 0;
+  const { isSignedIn } = useAuthSession();
+  const noShifts = useNoShifts();
 
+  if (!isSignedIn) return <SignedOut />;
   if (noShifts) return <FirstShift />;
   return <div className="flex flex-col gap-6">{children}</div>;
 }

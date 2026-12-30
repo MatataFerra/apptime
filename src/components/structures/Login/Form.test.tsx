@@ -12,6 +12,7 @@ vi.mock("@/i18n/navigation", () => ({
 
 import FormLogin from "@/components/structures/Login/Form";
 
+import { useSignInEmail } from "@/store/useSignInEmail";
 import { renderWithIntl } from "#/__test__/utils/intl";
 
 const WRONG = "User or password are not valid";
@@ -57,5 +58,16 @@ describe("login errors", () => {
     await signIn();
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(screen.queryByText(WRONG)).toBeNull();
+  });
+
+  test("an email that isn't one never reaches the server", async () => {
+    useSignInEmail.setState({ email: "ana@" });
+    const { container } = renderWithIntl(<FormLogin />);
+    // It starts with the email that came from Sign up.
+    expect(screen.getByLabelText("Email")).toHaveValue("ana@");
+    fireEvent.submit(container.querySelector("form")!);
+    expect(await screen.findByText("Email is not valid")).toBeInTheDocument();
+    expect(mocks.signIn).not.toHaveBeenCalled();
+    useSignInEmail.setState({ email: "" });
   });
 });

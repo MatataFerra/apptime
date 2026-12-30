@@ -126,7 +126,7 @@
       "submit": "Registrarme",
       "login_link": "Iniciar sesión",
       "invalid_body": "Ocurrió un error durante el registro, por favor intenta de nuevo",
-      "user_already_exist": "El usuario ya existe",
+      "user_already_exist": "Este email ya tiene una cuenta.",
       "successful": "Cuenta creada. Confirma tu email: te enviamos un enlace.",
       "max_attempts": "Demasiados intentos, espera un momento antes de volver a intentar",
       "disposable_email": "No se pueden usar emails temporales. Regístrate con un email que vayas a conservar."
@@ -423,6 +423,13 @@
         "fast_charge": "Un turno ya terminado",
         "production": "Por bin, caja o pieza"
       }
+    },
+    "signed_out": {
+      "title": "Tus turnos y tu paga, en un solo lugar",
+      "description": "Registra horas o piezas y mira cuánto ganas, antes y después de impuestos, y los días que cuentan para tu visa.",
+      "register": "Crear cuenta",
+      "log_in": "Iniciar sesión",
+      "no_account": "Estimar y Comparar funcionan sin cuenta."
     }
   },
   "no_mobile": {
@@ -670,7 +677,7 @@
       "planned": "Planeado: {amounts} en {count, plural, one {# turno} other {# turnos}}"
     },
     "charts": {
-      "empty": "Tus gráficos aparecen después de tu primer turno guardado.",
+      "empty": "Tus gráficos aparecen después del primer turno que trabajes.",
       "legend": "Leyenda",
       "weekly_title": "Ganado por semana",
       "last_weeks": "Últimas {count} semanas",

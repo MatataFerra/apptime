@@ -6,10 +6,14 @@ const mocks = vi.hoisted(() => ({
   hourly: undefined as unknown[] | undefined,
   production: undefined as unknown[] | undefined,
   save: vi.fn(),
+  signedIn: true,
 }));
 
 vi.mock("@/hooks/useHourlyShifts", () => ({ default: () => ({ data: mocks.hourly }) }));
 vi.mock("@/hooks/useProductionShifts", () => ({ default: () => ({ data: mocks.production }) }));
+vi.mock("@/providers/Session", () => ({
+  useAuthSession: () => ({ isSignedIn: mocks.signedIn }),
+}));
 vi.mock("@/hooks/useMoney", () => ({ useCurrency: () => "USD" }));
 vi.mock("@/hooks/usePreferences", () => ({ default: () => ({ save: mocks.save }) }));
 vi.mock("@/i18n/navigation", () => ({
@@ -24,6 +28,7 @@ beforeEach(() => {
   mocks.hourly = [];
   mocks.production = [];
   mocks.save.mockReset();
+  mocks.signedIn = true;
 });
 
 describe("HomeStart", () => {
@@ -48,9 +53,23 @@ describe("HomeStart", () => {
     expect(mocks.save).toHaveBeenCalledWith({ currency: "AUD" });
   });
 
+  test("signed out, the way in replaces the week", () => {
+    mocks.signedIn = false;
+    mocks.hourly = undefined;
+    mocks.production = undefined;
+    renderWithIntl(<HomeStart>the week</HomeStart>);
+
+    expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute(
+      "href",
+      "/register"
+    );
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+    expect(screen.queryByText("the week")).toBeNull();
+  });
+
   test.each([
     ["one shift of either kind", [], [{ id: 1 }]],
-    ["lists that didn't load, or signed out", undefined, undefined],
+    ["lists that didn't load", undefined, undefined],
     ["only one list in", [], undefined],
   ])("%s: the usual Home", (_, hourly, production) => {
     mocks.hourly = hourly;

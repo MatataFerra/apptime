@@ -17,9 +17,15 @@ import { PATH_NAMES } from "@/utils/constants/pathnames";
 import { safeRedirectPath } from "@/utils/helpers/safeRedirect";
 
 import { Link } from "@/i18n/navigation";
+import { useSignInEmail } from "@/store/useSignInEmail";
+
+/** Something@something.something; whether it exists is the server's to say. */
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function FormLogin() {
   const searchParams = useSearchParams();
+  // Coming from Sign up with an email that already has an account.
+  const signUpEmail = useSignInEmail((state) => state.email);
 
   const {
     handleSubmit,
@@ -27,16 +33,23 @@ export default function FormLogin() {
     setFocus,
     setError,
     formState: { errors },
-  } = useForm<LoginInputs>();
+  } = useForm<LoginInputs>({ defaultValues: { email: signUpEmail, password: "" } });
   const [loading, setLoading] = useState(false);
   const t = useTranslations("auth.login");
   const tf = useTranslations("auth.fields");
   const te = useTranslations("errors");
+  const tv = useTranslations("validation");
 
   function onSubmit({ email, password }: LoginInputs) {
     setLoading(true);
     if (email.trim().length === 0) {
       setFocus("email");
+      setLoading(false);
+
+      return;
+    }
+    if (!EMAIL_SHAPE.test(email.trim())) {
+      setError("email", { message: tv("invalid_email") }, { shouldFocus: true });
       setLoading(false);
 
       return;
@@ -88,6 +101,7 @@ export default function FormLogin() {
         classes="grid h-full grid-rows-[1fr_auto]"
         onSubmit={handleSubmit(onSubmit)}
         id="formLogin"
+        noValidate
       >
         <section className="flex flex-col gap-6 self-center">
           <header className="flex flex-col gap-1">
@@ -103,7 +117,8 @@ export default function FormLogin() {
               label={tf("email")}
               basis="basis-0"
               autoComplete="username"
-              isError={!!errors.password?.message?.trim()}
+              isError={!!errors.email || !!errors.password?.message?.trim()}
+              description={errors.email?.message}
               {...register("email")}
             />
             <Input
