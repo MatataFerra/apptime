@@ -26,6 +26,7 @@ function entry(date: string, hours: number, employerId: number | null): HistoryE
     holidayRate: 1.5,
     currency: null,
     employerId,
+    planned: false,
   };
 }
 

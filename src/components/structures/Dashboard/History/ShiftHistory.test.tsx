@@ -154,6 +154,19 @@ describe("Dashboard history", () => {
     expect(screen.getAllByTestId("history-row")).toHaveLength(1);
   });
 
+  test("a shift still ahead is marked and kept out of the month's total", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 9, 18));
+    renderHistory();
+
+    // Hourly 16 and 14 (8h × 24) and 100 pieces on the 17th; the 20th is ahead.
+    const month = screen.getByRole("region", { name: "October 2026" });
+    expect(within(month).getByText("$434.00")).toBeInTheDocument();
+    expect(within(month).getByText("1 planned · $192.00")).toBeInTheDocument();
+    expect(within(month).getAllByText("Planned")).toHaveLength(1);
+    vi.useRealTimers();
+  });
+
   test("selects a month, edits the selection and leaves selection mode", async () => {
     const user = userEvent.setup();
     renderHistory();

@@ -17,9 +17,23 @@ export const SOURCE_COLOR: Record<DayShift["source"], string> = {
   production: "bg-week-bar-production",
 };
 
-/** The module's hue (Track green, Fast charge yellow, Production plum); holidays hatched. */
+const SOURCE_OUTLINE: Record<DayShift["source"], string> = {
+  track: "border-week-bar-track",
+  fast: "border-week-bar-fast",
+  production: "border-week-bar-production",
+};
+
+/**
+ * The module's hue (Track green, Fast charge yellow, Production plum);
+ * holidays hatched. Planned shifts are only outlined: that money isn't in yet.
+ */
 export function segmentColor(shift: DayShift) {
-  return cn(SOURCE_COLOR[shift.source], shift.publicHoliday && "holiday-hatch");
+  return cn(
+    shift.planned
+      ? cn("border border-dashed", SOURCE_OUTLINE[shift.source])
+      : SOURCE_COLOR[shift.source],
+    shift.publicHoliday && "holiday-hatch"
+  );
 }
 
 /** "26 to 31 Oct" / "Oct 26 to 31": the month once when both days share it. */

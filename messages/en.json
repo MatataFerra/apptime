@@ -348,7 +348,8 @@
         "range_too_long": "Up to {max} days at a time",
         "no_weekdays": "Choose at least one day of the week"
       }
-    }
+    },
+    "minutes_not_deducted": "{count} min, not deducted"
   },
   "home": {
     "popover": "When state is offline it means that the user doesn't start any shift yet",
@@ -381,7 +382,9 @@
       "other_currency": "shifts in another currency",
       "no_shifts": "no shifts",
       "converted": "Includes shifts in {currencies} converted at each day's rate.",
-      "also_earned": "Earned in {currency}. Also this week: {others}."
+      "also_earned": "Earned in {currency}. Also this week: {others}.",
+      "planned": "Planned: {amounts} in {count, plural, one {# shift} other {# shifts}}",
+      "planned_tag": "Planned"
     },
     "live": {
       "in_progress": "Shift in progress",
@@ -663,7 +666,8 @@
       "in_month": "in {month}",
       "average_per_day": "per day worked",
       "last_shift": "last shift",
-      "none_yet": "None yet"
+      "none_yet": "None yet",
+      "planned": "Planned: {amounts} in {count, plural, one {# shift} other {# shifts}}"
     },
     "charts": {
       "empty": "Your charts show up after your first saved shift.",
@@ -707,7 +711,9 @@
       "empty_employer": "No shifts match those filters.",
       "shifts": "{count, plural, one {# shift} other {# shifts}}",
       "show_more": "Show more ({count, plural, one {# shift} other {# shifts}})",
-      "show_less": "Show less"
+      "show_less": "Show less",
+      "planned": "{count} planned",
+      "planned_tag": "Planned"
     },
     "selection": {
       "select": "Select",
@@ -775,7 +781,9 @@
       "change_rate": "Change %",
       "will_remove": "Tax will be removed",
       "save_to_apply": "Save changes to apply it.",
-      "remove": "Remove"
+      "remove": "Remove",
+      "kept_contribution": "Contribution kept",
+      "will_remove_contribution": "Contribution will be removed"
     }
   },
   "admin": {

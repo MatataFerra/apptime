@@ -15,8 +15,8 @@ import ut from "@/services/Utilities/client";
 import type { HourlyType, UserType } from "@/types";
 
 import Footer from "@/components/structures/Dashboard/Table/Dialog/Edit/Footer";
-import Taxes from "@/components/structures/Dashboard/Table/Dialog/Edit/Taxes";
-import { useTaxesHandlerDelete } from "@/components/structures/Dashboard/Table/Dialog/store/taxesHandlerDelete";
+import SalaryItems from "@/components/structures/Dashboard/Table/Dialog/Edit/SalaryItems";
+import { useSalaryItemEdits } from "@/components/structures/Dashboard/Table/Dialog/store/salaryItemEdits";
 import EmployerSelect from "@/components/structures/ShiftForms/EmployerSelect";
 import HolidayChoice, {
   fromHolidayValue,
@@ -36,6 +36,7 @@ type EditShiftHourlyForm = {
   startDate: string;
   endDate: string;
   hourValue: number;
+  unpaidBreaks: string;
   isPublicHoliday: boolean;
   publicHolidayWorked: boolean;
   name: string;
@@ -66,10 +67,11 @@ function TableDialogEditHourly({ shift, user }: Props) {
   const queryClient = useQueryClient();
   const { setStep } = useTableStore((state) => state);
   const [employerId, setEmployerId] = useState(shift.employerId ?? null);
-  const { taxesToDelete, rateChanges, reset } = useTaxesHandlerDelete((state) => state);
+  const { taxes, contributions, changed, reset } = useSalaryItemEdits();
 
   function onHandleEdit(data: EditShiftHourlyForm) {
     const { startDate, endDate, hourValue, isPublicHoliday, publicHolidayWorked, name } = data;
+    const breaks = Number(data.unpaidBreaks) || 0;
 
     if (isBefore(new Date(endDate), new Date(startDate))) {
       setError("endDate", {
@@ -90,6 +92,8 @@ function TableDialogEditHourly({ shift, user }: Props) {
       startDate: new Date(startDate).toString(),
       endDate: new Date(endDate).toString(),
       hourValue: Number(hourValue),
+      // An empty field and no breaks are the same: not a change.
+      unpaidBreaks: breaks === (shift.unpaidBreaks ?? 0) ? shift.unpaidBreaks : breaks,
       isPublicHoliday,
       publicHolidayWorked,
       name,
@@ -99,7 +103,7 @@ function TableDialogEditHourly({ shift, user }: Props) {
     // Check if user made any changes
     const isShiftEqual = isEqual(shiftUpdated, shift);
 
-    if (isShiftEqual && taxesToDelete.length <= 0 && rateChanges.length <= 0) {
+    if (isShiftEqual && !changed) {
       Toast({
         type: "error",
         message: t("no_changes"),
@@ -109,7 +113,7 @@ function TableDialogEditHourly({ shift, user }: Props) {
       return;
     }
 
-    const saving = onEditShift(shiftUpdated, taxesToDelete, rateChanges).catch(() => null);
+    const saving = onEditShift(shiftUpdated, { taxes, contributions }).catch(() => null);
 
     saving.then(async (res) => {
       Toast({
@@ -179,6 +183,16 @@ function TableDialogEditHourly({ shift, user }: Props) {
           value: shift.hourValue,
         })}
       />
+      <Input
+        type="number"
+        inputMode="numeric"
+        label={ts("fields.unpaid_breaks")}
+        measure={ts("minutes_unit")}
+        step="1"
+        min={0}
+        placeholder="0"
+        {...register("unpaidBreaks", { value: String(shift.unpaidBreaks ?? "") })}
+      />
       <input
         type="checkbox"
         hidden
@@ -206,12 +220,8 @@ function TableDialogEditHourly({ shift, user }: Props) {
           setValue("publicHolidayWorked", publicHolidayWorked, { shouldDirty: true });
         }}
       />
-      {shift.taxes?.length ? (
-        <div className="flex w-full flex-col gap-2">
-          <h3 className="text-sm font-medium text-ink">{ts("review.taxes")}</h3>
-          <Taxes shift={shift} />
-        </div>
-      ) : null}
+      <SalaryItems shift={shift} kind="contribution" />
+      <SalaryItems shift={shift} kind="tax" />
       <Footer />
     </form>
   );

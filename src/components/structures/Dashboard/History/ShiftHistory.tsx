@@ -172,6 +172,11 @@ function HistoryRow({ entry }: { entry: HistoryEntry }) {
                 : t("holiday_off")}
             </span>
           ) : null}
+          {entry.planned ? (
+            <span className="mt-0.5 w-fit rounded-full bg-surface-sunken px-2 py-0.5 text-[0.6875rem] font-semibold text-ink-muted">
+              {t("planned_tag")}
+            </span>
+          ) : null}
         </span>
 
         <span className="flex shrink-0 flex-col items-end gap-0.5">
@@ -206,6 +211,11 @@ function MonthSection({ month }: { month: MonthGroup }) {
   const totalDays = countDays(month.entries);
   const visible = entriesForDays(month.entries, days);
   const hidden = month.entries.length - visible.length;
+  const plannedCount = month.entries.filter((entry) => entry.planned).length;
+  const workedCount = month.entries.length - plannedCount;
+  function amounts(totals: MonthGroup["totals"]) {
+    return totals.map((total) => money(total.amount, { currency: total.currency })).join(" + ");
+  }
 
   return (
     <section aria-label={month.label} className="flex flex-col gap-2">
@@ -227,14 +237,19 @@ function MonthSection({ month }: { month: MonthGroup }) {
         ) : (
           <h3 className="text-sm font-semibold text-ink">{month.label}</h3>
         )}
-        <span className="text-sm text-ink-muted tabular-nums">
-          {t("shifts", { count: month.entries.length })} ·{" "}
-          {month.totals.map((total, i) => (
-            <span key={total.currency} className="font-semibold text-ink">
-              {i > 0 ? " + " : ""}
-              {money(total.amount, { currency: total.currency })}
+        <span className="flex flex-col items-end text-sm text-ink-muted tabular-nums">
+          {workedCount > 0 ? (
+            <span>
+              {t("shifts", { count: workedCount })} ·{" "}
+              <span className="font-semibold text-ink">{amounts(month.totals)}</span>
             </span>
-          ))}
+          ) : null}
+          {/* Still ahead: on its own line, so the month's total is only what's earned. */}
+          {plannedCount > 0 ? (
+            <span className="text-[0.8125rem]">
+              {t("planned", { count: plannedCount })} · {amounts(month.planned)}
+            </span>
+          ) : null}
         </span>
       </header>
       <div className="overflow-hidden rounded-xl border border-border bg-surface">

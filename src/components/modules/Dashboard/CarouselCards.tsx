@@ -13,6 +13,7 @@ import {
   countWorkedDays,
   formatHours,
   hasTaxes,
+  isPlanned,
   summarizePeriod,
 } from "@/services/Summary";
 
@@ -24,9 +25,6 @@ import useDateLocale from "@/hooks/useDateLocale";
 import useHydrated from "@/hooks/useHydrated";
 import useMoney from "@/hooks/useMoney";
 import useShiftsInCurrency from "@/hooks/useShiftsInCurrency";
-
-/** The latest date a Date can hold: "all time" also takes shifts dated ahead. */
-const LAST_DATE = new Date(8.64e15);
 
 function Stat({
   icon: Icon,
@@ -89,10 +87,11 @@ function DashboardStats() {
   // unless only another one earned something this month.
   const earnedThisMonth = [currency, ...otherCurrencies].map((code) => {
     const { hourly, production } = shiftsIn(code);
+    const month = [startOfMonth(new Date()), endOfMonth(new Date())] as const;
     return {
       code,
-      earned: summarizePeriod(hourly, production, startOfMonth(new Date()), endOfMonth(new Date()))
-        .earned,
+      earned: summarizePeriod(hourly, production, ...month).earned,
+      planned: summarizePeriod(hourly, production, ...month, { planned: true }),
     };
   });
   const headline =
@@ -109,8 +108,11 @@ function DashboardStats() {
     return {
       month: current,
       minutesPerDay: days ? current.minutes / days : 0,
-      total: summarizePeriod(allHourly, allProduction, new Date(0), LAST_DATE),
-      lastDay: new Dashboard(allHourly ?? [], allProduction ?? []).lastDayRegistered,
+      total: summarizePeriod(allHourly, allProduction, new Date(0), new Date()),
+      lastDay: new Dashboard(
+        (allHourly ?? []).filter((shift) => !isPlanned(shift)),
+        (allProduction ?? []).filter((shift) => !isPlanned(shift))
+      ).lastDayRegistered,
     };
   }, [allHourly, allProduction]);
 
@@ -137,6 +139,8 @@ function DashboardStats() {
   const previousMonth = format(subMonths(new Date(), 1), "LLLL", { locale: dateLocale });
   // Money in other currencies this month, listed apart (never added up).
   const otherThisMonth = earnedThisMonth.filter((c) => c.code !== headline && c.earned > 0);
+  // Shifts saved for later this month, apart from what's earned.
+  const planned = earnedThisMonth.filter((c) => c.planned.earned > 0);
   const change = month.change;
 
   return (
@@ -169,6 +173,16 @@ function DashboardStats() {
               others: otherThisMonth
                 .map((other) => `${money(other.earned, { currency: other.code })} (${other.code})`)
                 .join(", "),
+            })}
+          </span>
+        ) : null}
+        {planned.length > 0 ? (
+          <span className="text-[0.8125rem] text-ink-inverse/80 tabular-nums">
+            {t("planned", {
+              amounts: planned
+                .map((c) => money(c.planned.earned, { currency: c.code }))
+                .join(" + "),
+              count: planned.reduce((sum, c) => sum + c.planned.shifts, 0),
             })}
           </span>
         ) : null}

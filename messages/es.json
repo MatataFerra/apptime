@@ -348,7 +348,8 @@
         "range_too_long": "Hasta {max} días por vez",
         "no_weekdays": "Elige al menos un día de la semana"
       }
-    }
+    },
+    "minutes_not_deducted": "{count} min, sin descontar"
   },
   "home": {
     "popover": "Cuando el estado es offline, significa que el usuario todavía no inició ningún turno",
@@ -381,7 +382,9 @@
       "other_currency": "turnos en otra moneda",
       "no_shifts": "sin turnos",
       "converted": "Incluye turnos en {currencies} convertidos al tipo de cambio de cada día.",
-      "also_earned": "Ganado en {currency}. También esta semana: {others}."
+      "also_earned": "Ganado en {currency}. También esta semana: {others}.",
+      "planned": "Planeado: {amounts} en {count, plural, one {# turno} other {# turnos}}",
+      "planned_tag": "Planeado"
     },
     "live": {
       "in_progress": "Turno en curso",
@@ -663,7 +666,8 @@
       "in_month": "en {month}",
       "average_per_day": "por día trabajado",
       "last_shift": "último turno",
-      "none_yet": "Todavía ninguno"
+      "none_yet": "Todavía ninguno",
+      "planned": "Planeado: {amounts} en {count, plural, one {# turno} other {# turnos}}"
     },
     "charts": {
       "empty": "Tus gráficos aparecen después de tu primer turno guardado.",
@@ -707,7 +711,9 @@
       "empty_employer": "No hay turnos con esos filtros.",
       "shifts": "{count, plural, one {# turno} other {# turnos}}",
       "show_more": "Mostrar más ({count, plural, one {# turno} other {# turnos}})",
-      "show_less": "Mostrar menos"
+      "show_less": "Mostrar menos",
+      "planned": "{count, plural, one {# planeado} other {# planeados}}",
+      "planned_tag": "Planeado"
     },
     "selection": {
       "select": "Seleccionar",
@@ -775,7 +781,9 @@
       "change_rate": "Cambiar %",
       "will_remove": "Se quitará el impuesto",
       "save_to_apply": "Guarda los cambios para aplicarlo.",
-      "remove": "Quitar"
+      "remove": "Quitar",
+      "kept_contribution": "Contribución conservada",
+      "will_remove_contribution": "Se quitará la contribución"
     }
   },
   "admin": {

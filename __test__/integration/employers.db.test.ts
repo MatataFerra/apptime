@@ -336,12 +336,12 @@ describe("employers on a real database", () => {
         include: { taxes: true },
       });
 
-      expect(await onEditShift({ ...shift, employerId: bobsEmployer } as never, [])).toBeNull();
+      expect(await onEditShift({ ...shift, employerId: bobsEmployer } as never)).toBeNull();
       expect((await prisma.hourly.findUniqueOrThrow({ where: { id: shift.id } })).employerId).toBe(
         packhouse
       );
 
-      expect(await onEditShift({ ...shift, employerId: null } as never, [])).not.toBeNull();
+      expect(await onEditShift({ ...shift, employerId: null } as never)).not.toBeNull();
       expect(
         (await prisma.hourly.findUniqueOrThrow({ where: { id: shift.id } })).employerId
       ).toBeNull();

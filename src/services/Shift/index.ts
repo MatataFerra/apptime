@@ -21,7 +21,6 @@ type Shift =
 
 export type UpdateOptions = {
   createTaxes?: Tax[];
-  deleteTaxes?: Tax[];
 };
 
 interface ShiftServiceInterface {

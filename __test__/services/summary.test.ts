@@ -4,6 +4,7 @@ import {
   compareWithPreviousMonth,
   countWorkedDays,
   hasTaxes,
+  isPlanned,
   runningShiftEarnings,
   summarizePeriod,
   summarizeWeek,
@@ -98,6 +99,29 @@ describe("Summary service", () => {
     const untaxed = summarizePeriod([hourly("2026-10-12T09:00:00", 8)], [], from, to);
     expect(untaxed.net).toBe(untaxed.earned);
     expect(hasTaxes(untaxed)).toBe(false);
+  });
+
+  test("shifts still ahead are planned, never part of what's earned", () => {
+    const now = new Date(2026, 9, 14, 12, 0); // Wednesday noon
+    const shifts = [
+      hourly("2026-10-13T08:00:00", 8),
+      hourly("2026-10-14T08:00:00", 8), // under way until 16:00
+      hourly("2026-10-15T08:00:00", 8),
+    ];
+    const week = summarizeWeek(shifts, [], { now, weekStartsOn: 1 });
+
+    expect(week).toMatchObject({ earned: 160, minutes: 480, shifts: 1 });
+    expect(week.planned).toMatchObject({ earned: 320, minutes: 960, shifts: 2 });
+    // The days keep every shift, each one saying which it is.
+    expect(week.days.flatMap((d) => d.shifts.map((s) => s.planned))).toEqual([false, true, true]);
+    expect(compareWithPreviousMonth(shifts, [], now).current.earned).toBe(160);
+  });
+
+  test("a live shift rounded a few minutes ahead isn't planned", () => {
+    const now = new Date(2026, 9, 14, 15, 55);
+    const span = hourly("2026-10-14T08:00:00", 8, { source: "track" });
+    expect(isPlanned(span, now)).toBe(false);
+    expect(isPlanned({ ...span, source: "fast" }, now)).toBe(true);
   });
 
   test("two shifts the same day are one worked day", () => {

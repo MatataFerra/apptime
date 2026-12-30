@@ -15,8 +15,8 @@ import ut from "@/services/Utilities/client";
 import type { ProductionType, UserType } from "@/types";
 
 import Footer from "@/components/structures/Dashboard/Table/Dialog/Edit/Footer";
-import Taxes from "@/components/structures/Dashboard/Table/Dialog/Edit/Taxes";
-import { useTaxesHandlerDelete } from "@/components/structures/Dashboard/Table/Dialog/store/taxesHandlerDelete";
+import SalaryItems from "@/components/structures/Dashboard/Table/Dialog/Edit/SalaryItems";
+import { useSalaryItemEdits } from "@/components/structures/Dashboard/Table/Dialog/store/salaryItemEdits";
 import EmployerSelect from "@/components/structures/ShiftForms/EmployerSelect";
 import HolidayChoice, {
   fromHolidayValue,
@@ -67,7 +67,7 @@ function TableDialogEditProduction({ shift, user }: Props) {
   const queryClient = useQueryClient();
   const { setStep } = useTableStore((state) => state);
   const [employerId, setEmployerId] = useState(shift.employerId ?? null);
-  const { taxesToDelete, rateChanges, reset } = useTaxesHandlerDelete((state) => state);
+  const { taxes, contributions, changed, reset } = useSalaryItemEdits();
 
   function onHandleEdit(data: EditProductionShiftForm) {
     const {
@@ -95,7 +95,7 @@ function TableDialogEditProduction({ shift, user }: Props) {
     // Check if user made any changes
     const isShiftEqual = isEqual(shiftUpdated, shift);
 
-    if (isShiftEqual && taxesToDelete.length <= 0 && rateChanges.length <= 0) {
+    if (isShiftEqual && !changed) {
       Toast({
         type: "error",
         message: t("no_changes"),
@@ -119,7 +119,7 @@ function TableDialogEditProduction({ shift, user }: Props) {
       return;
     }
 
-    const saving = onEditShift(shiftUpdated, taxesToDelete, rateChanges).catch(() => null);
+    const saving = onEditShift(shiftUpdated, { taxes, contributions }).catch(() => null);
 
     saving.then(async (res) => {
       Toast({
@@ -221,12 +221,8 @@ function TableDialogEditProduction({ shift, user }: Props) {
           setValue("publicHolidayWorked", publicHolidayWorked, { shouldDirty: true });
         }}
       />
-      {shift.taxes?.length ? (
-        <div className="flex w-full flex-col gap-2">
-          <h3 className="text-sm font-medium text-ink">{ts("review.taxes")}</h3>
-          <Taxes shift={shift} />
-        </div>
-      ) : null}
+      <SalaryItems shift={shift} kind="contribution" />
+      <SalaryItems shift={shift} kind="tax" />
       <Footer />
     </form>
   );

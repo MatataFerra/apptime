@@ -12,7 +12,7 @@ import api from "@/services/Api/Shift";
 import Toast from "@/services/Toast";
 
 import TableDialogEditShift from "@/components/structures/Dashboard/Table/Dialog/Edit";
-import { useTaxesHandlerDelete } from "@/components/structures/Dashboard/Table/Dialog/store/taxesHandlerDelete";
+import { useSalaryItemEdits } from "@/components/structures/Dashboard/Table/Dialog/store/salaryItemEdits";
 import Button from "@/components/ui/Button";
 import {
   Dialog,
@@ -43,7 +43,7 @@ function TableDialog({ title, content, shift, type, children, delete: deleteShif
   const { setStep, step } = useTableStore((state) => state);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { user } = useDashboard();
-  const { reset } = useTaxesHandlerDelete((state) => state);
+  const { reset } = useSalaryItemEdits();
   const queryClient = useQueryClient();
   const router = useRouter();
   const t = useTranslations("dashboard.dialog");

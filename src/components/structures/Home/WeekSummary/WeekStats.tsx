@@ -83,7 +83,8 @@ export function WeekLegend() {
   const shifts = week.days.flatMap((day) => day.shifts);
   const shown = LEGEND.filter((item) => shifts.some((shift) => shift.source === item.source));
   const holiday = shifts.some((shift) => shift.publicHoliday);
-  if (shown.length < 2 && !holiday) return null;
+  const planned = shifts.some((shift) => shift.planned);
+  if (shown.length < 2 && !holiday && !planned) return null;
 
   return (
     <ul className="-mt-1 flex flex-wrap gap-x-3.5 gap-y-1 text-[0.6875rem] text-ink-inverse/65">
@@ -105,6 +106,15 @@ export function WeekLegend() {
           {t("holiday")}
         </li>
       ) : null}
+      {planned ? (
+        <li className="flex items-center gap-1.5">
+          <span
+            className="size-2 rounded-[2px] border border-dashed border-ink-inverse/70"
+            aria-hidden="true"
+          />
+          {t("planned_tag")}
+        </li>
+      ) : null}
     </ul>
   );
 }
@@ -114,7 +124,8 @@ export function WeekLegend() {
  * rates); the currency notes once the money is ready.
  */
 export function WeekTotals() {
-  const { shiftsReady, ready, worked, convertedFrom, otherEarnings, headline, money } = useWeek();
+  const { shiftsReady, ready, worked, convertedFrom, otherEarnings, planned, headline, money } =
+    useWeek();
   const language = useLocale();
   const t = useTranslations("home.week");
 
@@ -141,6 +152,14 @@ export function WeekTotals() {
           </>
         )}
       </dl>
+      {ready && planned.length > 0 ? (
+        <p className="text-[0.8125rem] text-ink-inverse/80 tabular-nums">
+          {t("planned", {
+            amounts: planned.map((p) => money(p.earned, { currency: p.code })).join(" + "),
+            count: planned.reduce((sum, p) => sum + p.shifts, 0),
+          })}
+        </p>
+      ) : null}
       {ready && convertedFrom.length > 0 ? (
         <p className="text-xs text-ink-inverse/55">
           {t("converted", { currencies: convertedFrom.join(", ") })}

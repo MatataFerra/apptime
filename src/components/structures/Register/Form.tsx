@@ -42,7 +42,15 @@ function RegisterForm() {
   const tf = useTranslations("auth.fields");
   const locale = useLocale();
 
-  const { handleSubmit, register, setFocus, control } = useForm<RegisterInputs>({
+  const te = useTranslations("errors");
+  const {
+    handleSubmit,
+    register,
+    setFocus,
+    setError,
+    control,
+    formState: { errors },
+  } = useForm<RegisterInputs>({
     resolver: zodResolver(RegisterSchema),
   });
 
@@ -53,6 +61,8 @@ function RegisterForm() {
   const { passedErrors } = usePasswordErrors(passwordWatched);
 
   const { mutate, isPending } = useMutation({
+    // Offline it fails and says so, instead of waiting for a connection.
+    networkMode: "always",
     // Better Auth creates the user, the password account and the session
     // (autoSignIn), so there's no separate sign-in step anymore.
     mutationFn: ({ email, password }: RegisterInputs) =>
@@ -93,10 +103,9 @@ function RegisterForm() {
           return Toast({ message: t("disposable_email"), type: "error", duration: 3000 });
         }
 
-        return Toast({
-          message: t("invalid_body"),
-          type: "error",
-          duration: 1500,
+        // Not about what was typed: it stays above the button until the next try.
+        return setError("root", {
+          message: error.status === 429 ? te("too_many_attempts") : t("invalid_body"),
         });
       }
 
@@ -109,6 +118,11 @@ function RegisterForm() {
 
       // Full load, so the server renders with the new session.
       window.location.assign(getPathname({ href: PATH_NAMES.HOME, locale }));
+    },
+
+    // No answer at all: the request never got there.
+    onError() {
+      setError("root", { message: te("no_connection") });
     },
 
     onSettled() {
@@ -178,6 +192,11 @@ function RegisterForm() {
           />
         </Stack>
         <List errors={passedErrors} password={passwordWatched} />
+        {errors.root?.message ? (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {errors.root.message}
+          </p>
+        ) : null}
       </Form>
     </>
   );

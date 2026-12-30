@@ -70,6 +70,9 @@ function DayDetail({
                   {shift.end ? `${time(shift.start)}–${time(shift.end)}` : time(shift.start)}
                   {shift.publicHoliday ? ` · ${t("holiday")}` : ""}
                 </span>
+                {shift.planned ? (
+                  <span className="text-xs text-ink-muted">{t("planned_tag")}</span>
+                ) : null}
               </span>
               <span className="shrink-0 text-sm font-semibold text-ink tabular-nums">
                 {money(shift.earned)}
@@ -118,7 +121,7 @@ function DayBar({ day, max, otherOnly }: { day: DaySummary; max: number; otherOn
           {day.shifts.map((shift) => (
             <div
               key={shift.start.toISOString()}
-              className={cn("w-full", segmentColor(shift))}
+              className={cn("w-full", segmentColor(shift), shift.planned && "rounded-md")}
               style={{ flexGrow: Math.max(shift.earned, total * 0.04) }}
             />
           ))}
@@ -156,7 +159,7 @@ function WeekDays({ placeholder }: { placeholder: ReactNode }) {
         const { key, ...date } = dates[i];
         const label = `${format(day.date, "EEEE d", { locale })}: ${
           total > 0 ? money(total) : otherOnly ? t("other_currency") : t("no_shifts")
-        }`;
+        }${total > 0 && day.shifts.every((shift) => shift.planned) ? `, ${t("planned_tag")}` : ""}`;
         const content = (
           <>
             <DayBar day={day} max={max} otherOnly={otherOnly} />
