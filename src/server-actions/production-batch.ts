@@ -5,11 +5,12 @@ import { z } from "zod";
 
 import ShiftService from "@/services/Shift";
 import { type BatchResult, batchSchema, BatchShiftDates, saveBatch } from "@/services/Shift/batch";
+import { Money, Quantity } from "@/services/Shift/input";
 
 const ProductionBatchSchema = batchSchema(
-  { itemValue: z.number().min(0) },
+  { itemValue: Money },
   // Bins, boxes or pieces change from day to day: each shift brings its own.
-  BatchShiftDates.extend({ itemQuantity: z.number().min(0) })
+  BatchShiftDates.extend({ itemQuantity: Quantity })
 );
 
 export type ProductionBatchInput = z.infer<typeof ProductionBatchSchema>;

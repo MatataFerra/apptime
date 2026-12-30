@@ -23,7 +23,7 @@ const env = vi.hoisted(() => {
   process.env.BETTER_AUTH_URL = "http://localhost:3000";
   return {
     url,
-    sent: [] as { to: string; subject: string; url: string }[],
+    sent: [] as { to: string; subject: string; url: string; html: string }[],
   };
 });
 
@@ -34,7 +34,7 @@ vi.mock("resend", () => ({
     emails = {
       send: async ({ to, subject, html }: Record<string, string>) => {
         const url = /<a href="(http[^"]+)"[^>]*target="_blank"/.exec(html)?.[1] ?? "";
-        env.sent.push({ to, subject, url: url.replaceAll("&amp;", "&") });
+        env.sent.push({ to, subject, url: url.replaceAll("&amp;", "&"), html });
         return { error: null };
       },
     };
@@ -142,7 +142,7 @@ describe("email confirmation on a real database", () => {
     expect(await auth.api.getSession({ headers: new Headers({ cookie }) })).not.toBeNull();
   });
 
-  test("opening the link lifts it, with the new cookie and with the old one", async () => {
+  test("opening the link lifts it for the browsers already signed in", async () => {
     env.sent.length = 0;
     await signUp("dan@x.com");
     const link = env.sent.find((m) => m.to === "dan@x.com")!.url;
@@ -156,14 +156,11 @@ describe("email confirmation on a real database", () => {
       (await prisma.user.findUniqueOrThrow({ where: { email: "dan@x.com" } })).emailVerified
     ).toBe(true);
 
-    // The browser that opened it gets a refreshed cookie.
-    const newCookie = cookieFrom(verify.headers);
-    expect((await hourlyAs(newCookie)).status).toBe(200);
-    // A device still holding the old cached cookie isn't locked out either.
+    // The cookie still has the unconfirmed user cached; the database decides.
     expect((await hourlyAs(oldCookie)).status).toBe(200);
   });
 
-  test("the link from the register form lands on Settings, signed in and confirmed", async () => {
+  test("the link from the register form lands on Settings and confirms, without signing in", async () => {
     env.sent.length = 0;
     await post("/sign-up/email", {
       email: "gus@x.com",
@@ -180,8 +177,10 @@ describe("email confirmation on a real database", () => {
     expect(verify.status).toBe(302);
     expect(verify.headers.get("location")).toBe("/es/settings?email=verified");
 
-    // That device is signed in, and Settings reads the email as confirmed.
-    const cookie = cookieFrom(verify.headers);
+    // That device isn't signed in: the proxy sends it to Log in.
+    expect(verify.headers.get("set-cookie") ?? "").not.toContain("session_token");
+
+    const cookie = await signIn("gus@x.com");
     const response = await getUser(
       new NextRequest("http://localhost:3000/api/user", { headers: { cookie } })
     );
@@ -190,6 +189,49 @@ describe("email confirmation on a real database", () => {
       email: "gus@x.com",
       emailVerified: true,
     });
+  });
+
+  test("an address signed up by someone else: its owner isn't let into that account", async () => {
+    env.sent.length = 0;
+    await post("/sign-up/email", {
+      email: "victim@x.com",
+      password: PASSWORD,
+      name: "Your account is locked https://evil.example",
+    });
+    const attacker = await signIn("victim@x.com");
+    const mail = env.sent.find((m) => m.to === "victim@x.com")!;
+    // What the attacker typed isn't in the email.
+    expect(mail.html).not.toContain("evil");
+    expect(mail.html).toContain("Hi, victim");
+
+    // The owner confirms it by mistake: no session in their browser.
+    const verify = await auth.handler(new Request(mail.url));
+    expect(verify.headers.get("set-cookie") ?? "").not.toContain("session_token");
+
+    // Their way in is a new password, and it signs the attacker out.
+    env.sent.length = 0;
+    await post("/request-password-reset", { email: "victim@x.com", redirectTo: "/en/reset" });
+    const token = env.sent[0].url.split("/").at(-1)!;
+    const reset = await post("/reset-password", { token, newPassword: "Otro-Secreto9" });
+    expect(reset.status).toBe(200);
+    expect(
+      await auth.api.getSession({
+        headers: new Headers({ cookie: attacker }),
+        query: { disableCookieCache: true },
+      })
+    ).toBeNull();
+    await expect(signIn("victim@x.com")).rejects.toThrow();
+  });
+
+  test("a Google sign-in doesn't join an existing account by itself", () => {
+    expect(auth.options.account.accountLinking.disableImplicitLinking).toBe(true);
+  });
+
+  test("a name longer than a name is refused", async () => {
+    const body = { email: "long@x.com", password: PASSWORD, name: "x".repeat(81) };
+    const response = await post("/sign-up/email", body);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: "NAME_TOO_LONG" });
   });
 
   test("the confirmation link can be sent again", async () => {

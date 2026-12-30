@@ -5,29 +5,33 @@ import type { Production } from "@prisma/client";
 import { ownEmployerId } from "@/services/Employer/owned";
 import ShiftService from "@/services/Shift";
 import { clashesWithSaved } from "@/services/Shift/clash";
+import { ProductionShiftInput } from "@/services/Shift/input";
 import { ProductionRecord } from "@/services/Shift/server";
 import UserService from "@/services/User";
 
 import type { ProductionInputsParsed } from "@/types/forms";
 
-export default async function onCreateProductionShift(data: ProductionInputsParsed) {
+export default async function onCreateProductionShift(input: ProductionInputsParsed) {
   const currentUser = await UserService.getSessionOwner();
 
   if (!currentUser) {
     return null;
   }
 
-  if (currentUser.shifts?.id === null) {
-    return null;
-  }
+  // Without the container the shift would be saved with no owner.
+  const shiftId = currentUser.shifts?.id;
+  if (!shiftId) return null;
+
+  const parsed = ProductionShiftInput.safeParse(input);
+  if (!parsed.success) return null;
+  const { data } = parsed;
 
   // Another job the same day is fine; the same hours twice are not.
   if (
-    currentUser.shifts?.id &&
-    (await clashesWithSaved(currentUser.shifts.id, {
+    await clashesWithSaved(shiftId, {
       startDate: data.startDate,
       endDate: data.endDate,
-    }))
+    })
   ) {
     return { response: false, overlap: true } as const;
   }
@@ -49,7 +53,7 @@ export default async function onCreateProductionShift(data: ProductionInputsPars
     amount: 0,
     isClosed: true,
     notes: "",
-    shiftId: currentUser.shifts?.id,
+    shiftId,
   })
     .closeShift()
     .checkPublicHoliday()
@@ -57,30 +61,10 @@ export default async function onCreateProductionShift(data: ProductionInputsPars
     .build<Production>();
 
   try {
-    const taxesFromLocal = data.taxes
-      .filter((tax) => tax.name && tax.value)
-      .map((tax) => {
-        return {
-          name: tax.name,
-          value: tax.value,
-          description: tax.description,
-        };
-      });
-
-    const contributionsFromLocal = data.contributions
-      .filter((contrib) => contrib.name && contrib.value)
-      .map((contrib) => {
-        return {
-          name: contrib.name,
-          value: contrib.value,
-          description: contrib.description,
-        };
-      });
-
     const productionService = new ProductionRecord(shift);
 
-    await productionService.addContributions(contributionsFromLocal, currentUser.id);
-    await productionService.addtaxes(taxesFromLocal, currentUser.id);
+    await productionService.addContributions(data.contributions, currentUser.id);
+    await productionService.addtaxes(data.taxes, currentUser.id);
 
     const response = await productionService.create();
 

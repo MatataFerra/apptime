@@ -5,6 +5,7 @@ import { z } from "zod";
 import ErrorFactory from "@/services/Error/factory";
 import UserService from "@/services/User";
 
+import { MAX_USER_NAME } from "@/utils/constants";
 import { SETTINGS_FIELDS } from "@/utils/constants/settings";
 
 import prisma from "#/prisma/client";
@@ -14,9 +15,9 @@ import prisma from "#/prisma/client";
 // notifies the old one. Writing it directly let anyone claim an address they
 // don't own.
 const SettingsSchema = z.object({
-  name: z.string(),
-  country: z.string(),
-  city: z.string(),
+  name: z.string().max(MAX_USER_NAME),
+  country: z.string().max(80),
+  city: z.string().max(80),
 });
 
 export default async function onUpdateSettings(values: typeof SETTINGS_FIELDS) {

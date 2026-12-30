@@ -119,7 +119,8 @@
       "submit": "Log in",
       "register_link": "Create an account",
       "forgot_link": "Forgot password?",
-      "wrong_password": "User or password are not valid"
+      "wrong_password": "User or password are not valid",
+      "email_verified": "Email confirmed. Log in to continue. If you didn't create this account, reset the password."
     },
     "register": {
       "title": "Create your account",

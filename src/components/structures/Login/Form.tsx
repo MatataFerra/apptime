@@ -34,6 +34,8 @@ export default function FormLogin() {
     setError,
     formState: { errors },
   } = useForm<LoginInputs>({ defaultValues: { email: signUpEmail, password: "" } });
+  // From the confirmation link, opened where nobody is signed in.
+  const justVerified = searchParams.get("email") === "verified" && !searchParams.get("error");
   const [loading, setLoading] = useState(false);
   const t = useTranslations("auth.login");
   const tf = useTranslations("auth.fields");
@@ -108,7 +110,9 @@ export default function FormLogin() {
             <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
               {t("title")}
             </h1>
-            <p className="text-sm text-ink-muted">{t("subtitle")}</p>
+            <p className="text-sm text-ink-muted">
+              {t(justVerified ? "email_verified" : "subtitle")}
+            </p>
           </header>
           <fieldset className="flex flex-col gap-4">
             <Input

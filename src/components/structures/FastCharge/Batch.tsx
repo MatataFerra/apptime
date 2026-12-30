@@ -40,6 +40,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Stack from "@/components/ui/Stack";
 
+import { MAX_SHIFT_NAME } from "@/utils/constants";
 import { currencySymbol } from "@/utils/constants/currencies";
 import { showField } from "@/utils/helpers/showField";
 import useDefaultEmployer from "@/hooks/useDefaultEmployer";
@@ -226,6 +227,7 @@ function BatchForm({ onStartOver }: { onStartOver: () => void }) {
           <Input
             label={t("fields.job_name")}
             name="batch-name"
+            maxLength={MAX_SHIFT_NAME}
             variant="outlined"
             value={name}
             onKeyDown={() => setWriting("fast-batch-name")}

@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 
 import PasswordService from "@/services/Auth/password";
+import { greetingName } from "@/services/Email/greeting";
 import { sendSecurityNotice } from "@/services/Email/security";
 
 import type { ActionResult } from "@/types/i18n";
@@ -99,7 +100,7 @@ export async function setAccountPassword(newPassword: string): Promise<ActionRes
   if (session) {
     await sendSecurityNotice({
       to: session.user.email,
-      name: session.user.name,
+      name: greetingName(session.user),
       kind: "password_created",
       headers: requestHeaders,
     });

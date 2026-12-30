@@ -5,29 +5,33 @@ import type { Hourly } from "@prisma/client";
 import { ownEmployerId } from "@/services/Employer/owned";
 import ShiftService from "@/services/Shift";
 import { clashesWithSaved } from "@/services/Shift/clash";
+import { HourlyShiftInput } from "@/services/Shift/input";
 import { HourlyRecord } from "@/services/Shift/server";
 import UserService from "@/services/User";
 
 import type { FastChargeInputsParsed } from "@/types/forms";
 
-export default async function onCreateHourlyShift(data: FastChargeInputsParsed) {
+export default async function onCreateHourlyShift(input: FastChargeInputsParsed) {
   const currentUser = await UserService.getSessionOwner();
 
   if (!currentUser) {
     return null;
   }
 
-  if (currentUser.shifts?.id === null) {
-    return null;
-  }
+  // Without the container the shift would be saved with no owner.
+  const shiftId = currentUser.shifts?.id;
+  if (!shiftId) return null;
+
+  const parsed = HourlyShiftInput.safeParse(input);
+  if (!parsed.success) return null;
+  const { data } = parsed;
 
   // Another job the same day is fine; the same hours twice are not.
   if (
-    currentUser.shifts?.id &&
-    (await clashesWithSaved(currentUser.shifts.id, {
+    await clashesWithSaved(shiftId, {
       startDate: data.startDate,
       endDate: data.endDate,
-    }))
+    })
   ) {
     return { response: false, overlap: true } as const;
   }
@@ -47,7 +51,7 @@ export default async function onCreateHourlyShift(data: FastChargeInputsParsed) 
     isClosed: true,
     notes: "",
     unpaidBreaks: data.unpaidBreaks,
-    shiftId: currentUser.shifts?.id,
+    shiftId,
     currency: data.currency ?? null,
     employerId: employerId ?? null,
     source: "fast",
@@ -58,30 +62,10 @@ export default async function onCreateHourlyShift(data: FastChargeInputsParsed) 
     .build<Hourly>();
 
   try {
-    const taxesFromLocal = data.taxes
-      .filter((tax) => tax.name && tax.value)
-      .map((tax) => {
-        return {
-          name: tax.name,
-          value: tax.value,
-          description: tax.description,
-        };
-      });
-
-    const contributionsFromLocal = data.contributions
-      .filter((contrib) => contrib.name && contrib.value)
-      .map((contrib) => {
-        return {
-          name: contrib.name,
-          value: contrib.value,
-          description: contrib.description,
-        };
-      });
-
     const hourlyService = new HourlyRecord(shift);
 
-    await hourlyService.addContributions(contributionsFromLocal, currentUser.id);
-    await hourlyService.addtaxes(taxesFromLocal, currentUser.id);
+    await hourlyService.addContributions(data.contributions, currentUser.id);
+    await hourlyService.addtaxes(data.taxes, currentUser.id);
 
     const response = await hourlyService.create();
 
