@@ -32,6 +32,21 @@ function localeFromCallback(url: string): Locale {
   }
 }
 
+/**
+ * The account an email-change link is for, or null for any other token. Read
+ * without checking the signature: Better Auth does that right after, on the
+ * same token, so a made-up one gets nowhere.
+ */
+function emailChangeAccount(token: unknown) {
+  if (typeof token !== "string") return null;
+  try {
+    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
+    return payload.updateTo ? { userId: payload.userId as unknown } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Endpoints that set a password, and the body field it comes in. */
 const PASSWORD_FIELD_BY_PATH: Record<string, string> = {
   "/sign-up/email": "password",
@@ -173,6 +188,23 @@ export const auth = betterAuth({
   // the forms are only the client, and /api/auth/* can be called directly.
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      // An email change is finished by whoever asked for it, still signed in.
+      // Better Auth takes the link without a session for 24 hours, so someone
+      // signed out by a password reset could still move the account to their
+      // own address and reset the password again. Read from the database: the
+      // cookie cache outlives a revoked session by 2 minutes.
+      if (ctx.path === "/verify-email") {
+        const change = emailChangeAccount(ctx.query?.token);
+        if (change) {
+          const session = await getSessionFromCtx(ctx, { disableCookieCache: true });
+          if (!session || session.user.id !== change.userId) {
+            // Our own page, never the link's callbackURL: it isn't checked yet.
+            const locale = localeFromCallback(ctx.request?.url ?? "");
+            throw ctx.redirect(`/${locale}/settings?email=updated&error=SIGN_IN_FIRST`);
+          }
+        }
+      }
+
       // No temporary inboxes (10minutemail, mailinator…, plus the CMS's
       // block rules): the account has to be reachable to confirm it and to
       // recover it.

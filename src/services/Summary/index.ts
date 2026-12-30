@@ -277,19 +277,13 @@ export function usualShiftMinutes(hourly: HourlyType[] | undefined | null, sampl
     : Math.round((durations[mid - 1] + durations[mid]) / 2);
 }
 
-/** Earnings of an open hourly shift up to `now`, with its own rate and breaks. */
+/** What an open hourly shift would earn if it finished at `now`: the same sum as once saved. */
 export function runningShiftEarnings(
   shift: Partial<HourlyType> | null | undefined,
   now = new Date()
 ) {
   if (!shift?.startDate || !shift.hourValue) return 0;
-  return ShiftService.calculateEarnings({
-    hourValue: shift.hourValue,
-    startDate: shift.startDate,
-    endDate: now.toString(),
-    unpaidBreaks: shift.unpaidBreaks ?? 0,
-    isPublicHoliday: shift.isPublicHoliday ?? false,
-  });
+  return shiftEarnings({ ...shift, endDate: now.toString() } as HourlyType);
 }
 
 type MoneyFormat = { cents?: boolean; currency?: string; locale?: string };

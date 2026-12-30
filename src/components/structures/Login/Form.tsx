@@ -36,6 +36,8 @@ export default function FormLogin() {
   } = useForm<LoginInputs>({ defaultValues: { email: signUpEmail, password: "" } });
   // From the confirmation link, opened where nobody is signed in.
   const justVerified = searchParams.get("email") === "verified" && !searchParams.get("error");
+  // From an email-change link: it only works signed in (see utils/auth).
+  const signInFirst = searchParams.get("error") === "SIGN_IN_FIRST";
   const [loading, setLoading] = useState(false);
   const t = useTranslations("auth.login");
   const tf = useTranslations("auth.fields");
@@ -111,7 +113,7 @@ export default function FormLogin() {
               {t("title")}
             </h1>
             <p className="text-sm text-ink-muted">
-              {t(justVerified ? "email_verified" : "subtitle")}
+              {t(signInFirst ? "email_change" : justVerified ? "email_verified" : "subtitle")}
             </p>
           </header>
           <fieldset className="flex flex-col gap-4">

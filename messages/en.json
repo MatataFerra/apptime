@@ -120,7 +120,8 @@
       "register_link": "Create an account",
       "forgot_link": "Forgot password?",
       "wrong_password": "User or password are not valid",
-      "email_verified": "Email confirmed. Log in to continue. If you didn't create this account, reset the password."
+      "email_verified": "Email confirmed. Log in to continue. If you didn't create this account, reset the password.",
+      "email_change": "To change your email, log in here and open the link again."
     },
     "register": {
       "title": "Create your account",
@@ -921,7 +922,7 @@
       "send_link": "Send link",
       "sending": "Sending…",
       "cancel": "Cancel",
-      "email_hint": "We'll send a link to the new address; the change applies when you open it.",
+      "email_hint": "We'll send a link to the new address; the change applies when you open it on a device where you're logged in.",
       "email_sent": "Check your inbox",
       "email_sent_description": "If {email} can be used, a confirmation link is on its way.",
       "email_updated": "Email updated",

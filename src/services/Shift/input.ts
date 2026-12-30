@@ -68,3 +68,21 @@ export const ProductionShiftInput = z.object({
   itemValue: Money,
   itemQuantity: Quantity,
 });
+
+/** A shift started on the live clock. Its container and owner are the server's. */
+export const TrackShiftInput = z.object({
+  startDate: DateString,
+  endDate: DateString.nullable(),
+  name: ShiftName.nullable(),
+  amount: Quantity.nullable(),
+  notes: z.string().max(2000).nullable(),
+  isClosed: z.boolean(),
+  isPublicHoliday: z.boolean(),
+  publicHolidayWorked: z.boolean(),
+  hourValue: Money,
+  unpaidBreaks: Breaks.nullable(),
+  currency: ShiftCurrency.nullish(),
+  /** Checked against its owner by ownEmployerId. */
+  employerId: z.unknown().optional(),
+  source: z.enum(["track", "fast"]).nullish(),
+});

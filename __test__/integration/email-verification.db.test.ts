@@ -223,6 +223,34 @@ describe("email confirmation on a real database", () => {
     await expect(signIn("victim@x.com")).rejects.toThrow();
   });
 
+  test("an email change asked for before the password was reset can't be finished after it", async () => {
+    await post("/sign-up/email", { email: "owner@x.com", password: PASSWORD, name: "o" });
+    const confirm = env.sent.find((m) => m.to === "owner@x.com")!.url;
+    const attacker = await signIn("owner@x.com");
+    const callbackURL = "/es/settings?email=updated";
+    await post("/change-email", { newEmail: "attacker@y.com", callbackURL }, attacker);
+    const change = env.sent.find((m) => m.to === "attacker@y.com")!.url;
+
+    // The owner confirms, resets the password, and is back in charge.
+    await auth.handler(new Request(confirm));
+    env.sent.length = 0;
+    await post("/request-password-reset", { email: "owner@x.com", redirectTo: "/en/reset" });
+    const token = env.sent[0].url.split("/").at(-1)!;
+    await post("/reset-password", { token, newPassword: "Otro-Secreto9" });
+
+    // Signed out, with the revoked session (still in its cookie cache), or in another account.
+    await signUp("other@x.com");
+    for (const cookie of ["", attacker, await signIn("other@x.com")]) {
+      const response = await auth.handler(new Request(change, { headers: { cookie } }));
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBe(
+        "/es/settings?email=updated&error=SIGN_IN_FIRST"
+      );
+    }
+    expect(await prisma.user.findUnique({ where: { email: "owner@x.com" } })).not.toBeNull();
+    expect(await prisma.user.findUnique({ where: { email: "attacker@y.com" } })).toBeNull();
+  });
+
   test("a Google sign-in doesn't join an existing account by itself", () => {
     expect(auth.options.account.accountLinking.disableImplicitLinking).toBe(true);
   });
