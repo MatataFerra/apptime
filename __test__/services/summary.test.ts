@@ -6,6 +6,7 @@ import {
   hasTaxes,
   isPlanned,
   runningShiftEarnings,
+  shiftEarnings,
   summarizePeriod,
   summarizeWeek,
   usualShiftMinutes,
@@ -13,6 +14,8 @@ import {
 } from "@/services/Summary";
 
 import type { HourlyType, ProductionType } from "@/types";
+
+const HOLIDAY_WORKED = { isPublicHoliday: true, publicHolidayWorked: true, holidayRate: 2 };
 
 function hourly(start: string, hours: number, extra: Partial<HourlyType> = {}): HourlyType {
   const s = new Date(start);
@@ -202,5 +205,17 @@ describe("Summary service", () => {
     expect(
       runningShiftEarnings({ startDate: start.toString(), hourValue: 20, unpaidBreaks: 0 }, now)
     ).toBeCloseTo(60, 2);
+  });
+
+  test.each<[string, number, Partial<HourlyType>, number]>([
+    ["breaks on a shift under an hour", 45, { unpaidBreaks: 30 }, 5],
+    ["a worked holiday at its own rate", 120, HOLIDAY_WORKED, 80],
+    ["a holiday that wasn't worked", 120, { isPublicHoliday: true }, 40],
+  ])("live earnings are what gets saved: %s", (_case, minutes, extra, expected) => {
+    const now = new Date(2026, 9, 18, 12, 0);
+    const start = new Date(now.valueOf() - minutes * 60_000);
+    const saved = hourly(start.toString(), minutes / 60, extra);
+    expect(runningShiftEarnings({ ...saved, endDate: null, isClosed: false }, now)).toBe(expected);
+    expect(shiftEarnings(saved)).toBe(expected);
   });
 });

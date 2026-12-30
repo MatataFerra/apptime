@@ -4,10 +4,9 @@ import type { Hourly } from "@prisma/client";
 
 import { ownEmployerId } from "@/services/Employer/owned";
 import ShiftService from "@/services/Shift";
+import { TrackShiftInput } from "@/services/Shift/input";
 import { ShiftRecord } from "@/services/Shift/server";
 import UserService from "@/services/User";
-
-import { HourlyCreateSchema } from "@/types";
 
 export default async function onCreateTrackJob(data: Omit<Hourly, "id">) {
   const currentUser = await UserService.getSessionOwner();
@@ -20,7 +19,7 @@ export default async function onCreateTrackJob(data: Omit<Hourly, "id">) {
   const ownShiftId = currentUser.shifts?.id;
   if (!ownShiftId) return null;
 
-  const parsedBody = HourlyCreateSchema.safeParse(data);
+  const parsedBody = TrackShiftInput.safeParse(data);
 
   if (!parsedBody.success) return null;
 

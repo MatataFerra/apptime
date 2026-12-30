@@ -19,7 +19,8 @@ export function safeName(name: string) {
 /**
  * How to greet the person behind `email`. Whoever creates an account picks
  * its name, and the address may be someone else's: until it's confirmed the
- * greeting comes from the address itself, never from what was typed.
+ * greeting comes from the address itself, never from what was typed. What
+ * follows a "+" is left out: it reaches the same inbox whatever it says.
  */
 export function greetingName(user: {
   email: string;
@@ -27,5 +28,5 @@ export function greetingName(user: {
   emailVerified?: boolean | null;
 }) {
   const own = user.emailVerified ? safeName(user.name ?? "") : "";
-  return own || safeName(user.email.split("@")[0]);
+  return own || safeName(user.email.split(/[+@]/)[0]);
 }

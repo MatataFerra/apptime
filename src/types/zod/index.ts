@@ -79,12 +79,6 @@ const ProductionCreateSchema = ProductionShiftSchema.omit({
   message: "One of the fields must be defined",
 });
 
-const HourlyCreateSchema = HourlyShiftSchema.omit({
-  id: true,
-}).refine((values) => Object.keys(values).length > 0, {
-  message: "One of the fields must be defined",
-});
-
 const ShiftCreateSchema = ShiftModelSchema.omit({
   id: true,
 }).refine((values) => Object.keys(values).length > 0, {
@@ -372,7 +366,6 @@ export {
   BaseShiftWithTaxes,
   FastChargeFormSchema,
   HandleErrorTypeSchema,
-  HourlyCreateSchema,
   HourlyShiftSchema,
   HourlyShiftWithTaxes,
   HourlyUpdateSchema,

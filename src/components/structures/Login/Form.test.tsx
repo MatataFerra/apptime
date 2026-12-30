@@ -83,4 +83,11 @@ describe("coming from the confirmation link", () => {
     expect(!!screen.queryByText(/Email confirmed/)).toBe(shown);
     mocks.params = "";
   });
+
+  test("an email change opened signed out asks to log in and open it again", () => {
+    mocks.params = "email=updated&error=SIGN_IN_FIRST&redirect=/en/settings";
+    renderWithIntl(<FormLogin />);
+    expect(screen.getByText(/open the link again/)).toBeInTheDocument();
+    mocks.params = "";
+  });
 });

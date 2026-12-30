@@ -120,7 +120,8 @@
       "register_link": "Crear una cuenta",
       "forgot_link": "¿Olvidaste tu contraseña?",
       "wrong_password": "Usuario o contraseña incorrectos",
-      "email_verified": "Email confirmado. Inicia sesión para continuar. Si no creaste esta cuenta, restablece la contraseña."
+      "email_verified": "Email confirmado. Inicia sesión para continuar. Si no creaste esta cuenta, restablece la contraseña.",
+      "email_change": "Para cambiar tu email, inicia sesión aquí y vuelve a abrir el enlace."
     },
     "register": {
       "title": "Crea tu cuenta",
@@ -921,7 +922,7 @@
       "send_link": "Enviar enlace",
       "sending": "Enviando…",
       "cancel": "Cancelar",
-      "email_hint": "Te enviamos un enlace a la dirección nueva; el cambio se aplica cuando lo abras.",
+      "email_hint": "Te enviamos un enlace a la dirección nueva; el cambio se aplica cuando lo abras en un dispositivo con tu sesión iniciada.",
       "email_sent": "Revisa tu bandeja",
       "email_sent_description": "Si {email} se puede usar, te llega un enlace para confirmarlo.",
       "email_updated": "Email actualizado",
