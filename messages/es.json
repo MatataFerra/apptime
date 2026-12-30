@@ -358,7 +358,8 @@
     "sections": {
       "modules": "Módulos",
       "log_work": "Registrar trabajo",
-      "see_money": "Mira tu dinero"
+      "see_money": "Mira tu dinero",
+      "reports": "Informes"
     },
     "theme": {
       "to_light": "Cambiar a modo claro",
@@ -367,7 +368,8 @@
     "week": {
       "title": "Esta semana",
       "range": "{from} a {to}",
-      "earned": "ganado",
+      "earned": "ganado antes de impuestos",
+      "after_tax": "después de impuestos",
       "worked": "trabajado",
       "shifts": "{count, plural, one {turno} other {turnos}}",
       "per_day": "Ganancias por día",
@@ -404,6 +406,17 @@
       "of": "{earned} de {goal}",
       "remaining": "Faltan {amount} · {days, plural, =0 {último día} one {queda # día} other {quedan # días}}",
       "reached": "Objetivo cumplido. ¡Buen trabajo!"
+    },
+    "first": {
+      "title": "Registra tu primer turno",
+      "description": "Después verás aquí cuánto ganas cada semana.",
+      "paid_in": "Te pagan en",
+      "ways": "Formas de registrar trabajo",
+      "ways_hint": {
+        "track": "Mientras trabajas",
+        "fast_charge": "Un turno ya terminado",
+        "production": "Por bin, caja o pieza"
+      }
     }
   },
   "no_mobile": {
@@ -631,7 +644,8 @@
   },
   "dashboard": {
     "stats": {
-      "earned_in": "Ganado en {month}",
+      "earned_in": "Ganado en {month}, antes de impuestos",
+      "after_tax": "<strong>{amount}</strong> después de impuestos",
       "converted": "Incluye turnos en {currencies} convertidos al tipo de cambio de cada día.",
       "also": "También: {others}",
       "previous": "{month}: {amount}",
@@ -640,9 +654,11 @@
       "progress": "Este mes comparado con {month}",
       "change": "{change}% vs {month} del 1 al {day}",
       "no_previous": "No hay ganancias en {month} para comparar.",
-      "hours_worked": "horas trabajadas",
-      "shifts_saved": "turnos guardados",
-      "average_per_day": "promedio por día",
+      "hours_in": "horas en {month}",
+      "shifts_in": "{count, plural, one {turno} other {turnos}} en {month}",
+      "in_total": "{value} en total",
+      "in_month": "en {month}",
+      "average_per_day": "por día trabajado",
       "last_shift": "último turno",
       "none_yet": "Todavía ninguno"
     },

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { useTranslations } from "next-intl";
 
-import { formatHours } from "@/services/Summary";
+import { formatHours, hasTaxes } from "@/services/Summary";
 
 import Skeleton from "@/components/ui/Skeleton";
 
@@ -46,6 +46,21 @@ export function WeekEarned() {
     <dd className="figure text-[2.5rem] leading-none text-live">
       {money(week.earned, { cents: week.earned < 1000 })}
     </dd>
+  );
+}
+
+/** What's left of it after taxes, when this week's shifts have any. */
+export function WeekNet() {
+  const { ready, week, money } = useWeek();
+  const t = useTranslations("home.week");
+  if (!ready || !hasTaxes(week)) return null;
+  return (
+    <div className="flex flex-row-reverse justify-end gap-1">
+      <dt>{t("after_tax")}</dt>
+      <dd className="font-semibold text-ink-inverse/85 tabular-nums">
+        {money(week.net, { cents: week.earned < 1000 })}
+      </dd>
+    </div>
   );
 }
 

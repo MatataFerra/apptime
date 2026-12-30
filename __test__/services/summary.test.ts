@@ -2,7 +2,10 @@ import { describe, expect, test } from "vitest";
 
 import {
   compareWithPreviousMonth,
+  countWorkedDays,
+  hasTaxes,
   runningShiftEarnings,
+  summarizePeriod,
   summarizeWeek,
   usualShiftMinutes,
   weekStartsOnIndex,
@@ -76,6 +79,39 @@ describe("Summary service", () => {
     expect(week.days[1].hourly).toBeCloseTo(80, 2);
     expect(week.days[1].production).toBeCloseTo(30, 2);
     expect(week.days[2].hourly).toBe(0);
+  });
+
+  test("net takes each shift's own taxes off", () => {
+    const from = new Date(2026, 9, 1);
+    const to = new Date(2026, 9, 31, 23, 59);
+    const tax = [{ name: "Working holiday", value: 15 }] as unknown as HourlyType["taxes"];
+    const taxed = summarizePeriod(
+      [hourly("2026-10-12T09:00:00", 8, { taxes: tax }), hourly("2026-10-13T09:00:00", 5)],
+      [],
+      from,
+      to
+    );
+    expect(taxed.earned).toBeCloseTo(260, 2);
+    expect(taxed.net).toBeCloseTo(160 * 0.85 + 100, 2);
+    expect(hasTaxes(taxed)).toBe(true);
+
+    const untaxed = summarizePeriod([hourly("2026-10-12T09:00:00", 8)], [], from, to);
+    expect(untaxed.net).toBe(untaxed.earned);
+    expect(hasTaxes(untaxed)).toBe(false);
+  });
+
+  test("two shifts the same day are one worked day", () => {
+    const shifts = [
+      hourly("2026-10-12T07:00:00", 4),
+      hourly("2026-10-12T18:00:00", 4),
+      hourly("2026-10-13T09:00:00", 5),
+      hourly("2026-09-30T09:00:00", 5), // out of the period
+      hourly("2026-10-14T09:00:00", 5, { isClosed: false }),
+    ];
+    const pieces = [production("2026-10-13T14:00:00", 10, 3)];
+    const range = [new Date(2026, 9, 1), new Date(2026, 9, 31)] as const;
+    expect(countWorkedDays(shifts, pieces, ...range)).toBe(2);
+    expect(countWorkedDays(undefined, undefined, ...range)).toBe(0);
   });
 
   test("compares this month so far with the same days of last month", () => {

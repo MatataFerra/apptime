@@ -10,6 +10,7 @@ import {
   subMonths,
 } from "date-fns";
 
+import Pay from "@/services/Pay";
 import ShiftService from "@/services/Shift";
 
 import type { HourlyType, ProductionType } from "@/types";
@@ -40,7 +41,10 @@ export type DaySummary = {
 export type PeriodSummary = {
   from: Date;
   to: Date;
+  /** Before taxes. */
   earned: number;
+  /** After each shift's own taxes; the same as `earned` when none has any. */
+  net: number;
   minutes: number;
   shifts: number;
 };
@@ -88,14 +92,34 @@ export function summarizePeriod(
   const shifts: AnyShift[] = [...closedIn(hourly, from, to), ...closedIn(production, from, to)];
 
   return shifts.reduce<PeriodSummary>(
-    (acc, shift) => ({
-      ...acc,
-      earned: acc.earned + shiftEarnings(shift),
-      minutes: acc.minutes + shiftMinutes(shift),
-      shifts: acc.shifts + 1,
-    }),
-    { from, to, earned: 0, minutes: 0, shifts: 0 }
+    (acc, shift) => {
+      const earned = shiftEarnings(shift);
+      return {
+        ...acc,
+        earned: acc.earned + earned,
+        net: acc.net + Pay.afterTax(earned, shift.taxes ?? []),
+        minutes: acc.minutes + shiftMinutes(shift),
+        shifts: acc.shifts + 1,
+      };
+    },
+    { from, to, earned: 0, net: 0, minutes: 0, shifts: 0 }
   );
+}
+
+/** Days with at least one closed shift: two shifts the same day count once. */
+export function countWorkedDays(
+  hourly: HourlyType[] | undefined | null,
+  production: ProductionType[] | undefined | null,
+  from: Date,
+  to: Date
+) {
+  const shifts: AnyShift[] = [...closedIn(hourly, from, to), ...closedIn(production, from, to)];
+  return new Set(shifts.map((shift) => startOfDay(shiftDate(shift)).valueOf())).size;
+}
+
+/** Whether taxes take anything off, so showing the net adds something. */
+export function hasTaxes({ earned, net }: Pick<PeriodSummary, "earned" | "net">) {
+  return net < earned - 0.005;
 }
 
 /** The week containing `now`, with one entry per day split by shift type. */

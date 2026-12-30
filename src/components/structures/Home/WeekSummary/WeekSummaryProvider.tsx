@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, type ReactNode, use, useMemo, useSyncExternalStore } from "react";
+import { createContext, type ReactNode, use, useMemo } from "react";
 
 import {
   summarizePeriod,
@@ -9,6 +9,7 @@ import {
   type WeekSummary,
 } from "@/services/Summary";
 
+import useHydrated from "@/hooks/useHydrated";
 import useMoney from "@/hooks/useMoney";
 import useShiftsInCurrency from "@/hooks/useShiftsInCurrency";
 import useUser from "@/hooks/useUser";
@@ -37,19 +38,6 @@ export type WeekState = {
 };
 
 const WeekContext = createContext<WeekState | null>(null);
-
-function subscribeToNothing() {
-  return () => {};
-}
-
-/** False on the server and while hydrating, true after. */
-function useHydrated() {
-  return useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false
-  );
-}
 
 /**
  * Computes this week once for every island of the card (earned, days,

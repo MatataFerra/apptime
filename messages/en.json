@@ -358,7 +358,8 @@
     "sections": {
       "modules": "Modules",
       "log_work": "Log work",
-      "see_money": "See your money"
+      "see_money": "See your money",
+      "reports": "Reports"
     },
     "theme": {
       "to_light": "Switch to light mode",
@@ -367,7 +368,8 @@
     "week": {
       "title": "This week",
       "range": "{from} to {to}",
-      "earned": "earned",
+      "earned": "earned before tax",
+      "after_tax": "after tax",
       "worked": "worked",
       "shifts": "{count, plural, one {shift} other {shifts}}",
       "per_day": "Earnings per day",
@@ -404,6 +406,17 @@
       "of": "{earned} of {goal}",
       "remaining": "{amount} to go · {days, plural, =0 {last day} one {# day left} other {# days left}}",
       "reached": "Goal reached. Nice work!"
+    },
+    "first": {
+      "title": "Log your first shift",
+      "description": "After that, this is where you'll see what you earn each week.",
+      "paid_in": "You're paid in",
+      "ways": "Ways to log work",
+      "ways_hint": {
+        "track": "While you work",
+        "fast_charge": "A shift you've finished",
+        "production": "Per bin, box or piece"
+      }
     }
   },
   "no_mobile": {
@@ -631,7 +644,8 @@
   },
   "dashboard": {
     "stats": {
-      "earned_in": "Earned in {month}",
+      "earned_in": "Earned in {month}, before tax",
+      "after_tax": "<strong>{amount}</strong> after tax",
       "converted": "Includes shifts in {currencies} converted at each day's rate.",
       "also": "Also: {others}",
       "previous": "{month}: {amount}",
@@ -640,9 +654,11 @@
       "progress": "This month compared with {month}",
       "change": "{change}% vs {month} 1 to {day}",
       "no_previous": "No earnings in {month} to compare with.",
-      "hours_worked": "hours worked",
-      "shifts_saved": "shifts saved",
-      "average_per_day": "average per day",
+      "hours_in": "hours in {month}",
+      "shifts_in": "{count, plural, one {shift} other {shifts}} in {month}",
+      "in_total": "{value} in total",
+      "in_month": "in {month}",
+      "average_per_day": "per day worked",
       "last_shift": "last shift",
       "none_yet": "None yet"
     },
