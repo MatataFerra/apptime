@@ -69,7 +69,6 @@ function ResetForm() {
     <>
       <Form
         classes="mb-4 flex flex-col justify-center gap-4"
-        autoComplete="off"
         onSubmit={handleSubmit(onSubmit)}
         id="emailReset"
       >
@@ -83,6 +82,7 @@ function ResetForm() {
           <Input
             basis="basis-0"
             type="email"
+            autoComplete="username"
             label={t("email_label")}
             placeholder={t("email_placeholder")}
             isError={!!errors["email"]?.message}

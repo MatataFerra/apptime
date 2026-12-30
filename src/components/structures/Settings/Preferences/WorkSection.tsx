@@ -49,6 +49,7 @@ function WorkSection() {
         />
       </Row>
       <NumberSetting
+        setting="holidayRate"
         label={t("holiday_rate")}
         hint={t("holiday_rate_hint")}
         value={config?.holidayRate ?? 1.5}

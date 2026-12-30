@@ -86,7 +86,6 @@ export default function FormLogin() {
 
       <Form
         classes="grid h-full grid-rows-[1fr_auto]"
-        autoComplete="off"
         onSubmit={handleSubmit(onSubmit)}
         id="formLogin"
       >
@@ -103,6 +102,7 @@ export default function FormLogin() {
               type="email"
               label={tf("email")}
               basis="basis-0"
+              autoComplete="username"
               isError={!!errors.password?.message?.trim()}
               {...register("email")}
             />
@@ -110,6 +110,8 @@ export default function FormLogin() {
               type="password"
               label={tf("password")}
               basis="basis-0"
+              autoComplete="current-password"
+              showPassword
               isError={!!errors.password?.message?.trim()}
               description={errors.password?.message}
               {...register("password")}
@@ -122,13 +124,13 @@ export default function FormLogin() {
           ) : null}
           <div className="flex items-center justify-between text-sm">
             <Link
-              className="font-medium text-accent underline-offset-4 hover:underline"
+              className="hit-y relative font-medium text-accent underline-offset-4 hover:underline"
               href={PATH_NAMES.REGISTER}
             >
               {t("register_link")}
             </Link>
             <Link
-              className="text-ink-muted underline-offset-4 hover:underline"
+              className="hit-y relative text-ink-muted underline-offset-4 hover:underline"
               href={PATH_NAMES.RESET_PASSWORD}
             >
               {t("forgot_link")}

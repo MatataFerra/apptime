@@ -81,7 +81,7 @@ import VisaReport from "@/components/structures/Extensions/VisaReport";
 import { renderWithIntl } from "#/__test__/utils/intl";
 
 describe("Visa report", () => {
-  test("counts Australian days, the shift without employer in red, and the break", () => {
+  test("counts Australian days, the shift without employer to confirm, and the break", () => {
     renderWithIntl(<VisaReport />);
 
     // From the first Australian shift to today: 2 confirmed days + 1 assumed.
@@ -104,7 +104,7 @@ describe("Visa report", () => {
     expect(screen.queryByText("Berry Farm")).not.toBeInTheDocument();
   });
 
-  test("on a 462, mining doesn't count: its days move out of the total, in amber", async () => {
+  test("on a 462, mining doesn't count: its days move out of the total", async () => {
     const user = userEvent.setup();
     renderWithIntl(<VisaReport />);
 

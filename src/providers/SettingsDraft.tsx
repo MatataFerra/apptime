@@ -64,7 +64,9 @@ export function useDetailsDirty() {
 
 /** Any change in Settings waiting for "Save changes". */
 export function useHasUnsavedSettings() {
-  const draftCount = usePreferencesDraft((state) => Object.keys(state.draft).length);
+  const draftCount = usePreferencesDraft(
+    (state) => Object.keys(state.draft).length + Object.keys(state.rejected).length
+  );
   const detailsDirty = useDetailsDirty();
   return draftCount > 0 || detailsDirty;
 }

@@ -41,6 +41,8 @@ function MoneySection() {
         />
       </Row>
       <NumberSetting
+        setting="hourValue"
+        max={100_000}
         label={t("hourly_rate")}
         hint={t("hourly_rate_hint")}
         value={config?.hourValue}
@@ -50,6 +52,7 @@ function MoneySection() {
         onSave={(hourValue) => save({ hourValue })}
       />
       <NumberSetting
+        setting="unpaidBreaks"
         label={t("unpaid_breaks")}
         hint={t("unpaid_breaks_hint")}
         value={config?.unpaidBreaks}
@@ -59,6 +62,8 @@ function MoneySection() {
         onSave={(unpaidBreaks) => save({ unpaidBreaks })}
       />
       <NumberSetting
+        setting="itemValue"
+        max={100_000}
         label={t("item_value")}
         hint={t("item_value_hint")}
         value={config?.itemValue}

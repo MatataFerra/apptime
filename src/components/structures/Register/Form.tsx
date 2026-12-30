@@ -152,7 +152,6 @@ function RegisterForm() {
       <Form
         classes="mb-4 flex flex-col justify-center gap-4"
         id="registerForm"
-        autoComplete="off"
         onSubmit={handleSubmit(onSubmit)}
       >
         <header className="flex flex-col gap-1">
@@ -162,8 +161,21 @@ function RegisterForm() {
           <p className="text-sm text-ink-muted">{t("subtitle")}</p>
         </header>
         <Stack spacing={4} orientation="vertical">
-          <Input basis="basis-0" type="email" label={tf("email")} {...register("email")} />
-          <Input basis="basis-0" type="password" label={tf("password")} {...register("password")} />
+          <Input
+            basis="basis-0"
+            type="email"
+            label={tf("email")}
+            autoComplete="username"
+            {...register("email")}
+          />
+          <Input
+            basis="basis-0"
+            type="password"
+            label={tf("password")}
+            autoComplete="new-password"
+            showPassword
+            {...register("password")}
+          />
         </Stack>
         <List errors={passedErrors} password={passwordWatched} />
       </Form>

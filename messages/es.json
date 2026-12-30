@@ -108,7 +108,8 @@
     "fields": {
       "email": "Email",
       "password": "Contraseña",
-      "confirm_password": "Confirmar contraseña"
+      "confirm_password": "Confirmar contraseña",
+      "show_password": "Mostrar contraseña"
     },
     "login": {
       "title": "Iniciar sesión",
@@ -827,7 +828,8 @@
       "sunday": "Domingo",
       "none": "Ninguno",
       "item_value": "Valor por unidad",
-      "item_value_hint": "Se completa en Producción."
+      "item_value_hint": "Se completa en Producción.",
+      "out_of_range": "Tiene que ser un número entre {min, number} y {max, number}."
     },
     "work": {
       "title": "Trabajo y cálculos",
@@ -1145,7 +1147,7 @@
     "period": {
       "label": "Período",
       "pick": "Elige las fechas",
-      "hint": "Solo cuentan los turnos de este período. Los turnos sin empleador dentro de él también, en rojo.",
+      "hint": "Solo cuentan los turnos de este período. Los que no tienen empleador también cuentan, como días por confirmar.",
       "from_first": "Desde el primer turno en {country}"
     },
     "countries": {
@@ -1158,7 +1160,7 @@
       "remaining": "{count, plural, one {Falta # día} other {Faltan # días}}",
       "reached": "Objetivo cumplido",
       "confirmed": "Confirmados",
-      "assumed": "Supuestos",
+      "assumed": "Por confirmar",
       "hours": "{hours} h trabajadas",
       "progress": "Días contados para llegar a {target}",
       "not_eligible": "{count, plural, one {# día trabajado no cuenta: el trabajo no califica para esta visa o en ese lugar.} other {# días trabajados no cuentan: el trabajo no califica para esta visa o en ese lugar.}}"
@@ -1179,7 +1181,7 @@
       "description": "Lo que pide el formulario de la visa de cada uno.",
       "no_employer": "Turnos sin empleador",
       "no_country": "Sin país",
-      "assumed_badge": "Supuesto",
+      "assumed_badge": "Por confirmar",
       "days": "{count, plural, one {# día} other {# días}}",
       "shifts": "{count, plural, one {# turno} other {# turnos}}",
       "hours": "{hours} h",
@@ -1204,7 +1206,7 @@
     "calendar": {
       "title": "Día por día",
       "confirmed": "Trabajado",
-      "assumed": "Sin empleador",
+      "assumed": "Por confirmar",
       "filled": "Semana completa",
       "day_label": "{date}: {status}",
       "not_eligible": "No cuenta"

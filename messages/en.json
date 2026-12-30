@@ -108,7 +108,8 @@
     "fields": {
       "email": "Email",
       "password": "Password",
-      "confirm_password": "Confirm password"
+      "confirm_password": "Confirm password",
+      "show_password": "Show password"
     },
     "login": {
       "title": "Log in",
@@ -827,7 +828,8 @@
       "sunday": "Sunday",
       "none": "None",
       "item_value": "Value per item",
-      "item_value_hint": "Fills Production."
+      "item_value_hint": "Fills Production.",
+      "out_of_range": "It has to be a number from {min, number} to {max, number}."
     },
     "work": {
       "title": "Work and calculations",
@@ -1145,7 +1147,7 @@
     "period": {
       "label": "Period",
       "pick": "Pick the dates",
-      "hint": "Only shifts in this period count. Shifts without an employer inside it count too, in red.",
+      "hint": "Only shifts in this period count. Those without an employer count too, as days to confirm.",
       "from_first": "From the first shift in {country}"
     },
     "countries": {
@@ -1158,7 +1160,7 @@
       "remaining": "{count, plural, one {# day to go} other {# days to go}}",
       "reached": "Target reached",
       "confirmed": "Confirmed",
-      "assumed": "Assumed",
+      "assumed": "To confirm",
       "hours": "{hours} h worked",
       "progress": "Days counted towards {target}",
       "not_eligible": "{count, plural, one {# day worked doesn't count: the work doesn't qualify for this visa or there.} other {# days worked don't count: the work doesn't qualify for this visa or there.}}"
@@ -1179,7 +1181,7 @@
       "description": "What the visa form asks for each one.",
       "no_employer": "Shifts without employer",
       "no_country": "No country set",
-      "assumed_badge": "Assumed",
+      "assumed_badge": "To confirm",
       "days": "{count, plural, one {# day} other {# days}}",
       "shifts": "{count, plural, one {# shift} other {# shifts}}",
       "hours": "{hours} h",
@@ -1204,7 +1206,7 @@
     "calendar": {
       "title": "Day by day",
       "confirmed": "Worked",
-      "assumed": "Without employer",
+      "assumed": "To confirm",
       "filled": "Full-time week",
       "day_label": "{date}: {status}",
       "not_eligible": "Doesn't count"
