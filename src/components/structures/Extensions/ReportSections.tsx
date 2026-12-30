@@ -461,7 +461,7 @@ export function ReportCalendar({
                       key={date.valueOf()}
                       className={cn(
                         "flex aspect-square items-center justify-center rounded-md tabular-nums",
-                        day ? dayStyle(day) : outside ? "text-ink-subtle/75" : "text-ink-muted",
+                        day ? dayStyle(day) : outside ? "text-ink-subtle" : "text-ink-muted",
                         !day && isSameDay(date, new Date()) && "ring-1 ring-border-strong"
                       )}
                       aria-label={

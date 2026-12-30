@@ -338,7 +338,7 @@ function ShiftHistory() {
   const months = groupByMonth(entries, currency, locale);
 
   return (
-    <div ref={top} className="flex scroll-mt-28 flex-col gap-4">
+    <div ref={top} className="flex scroll-mt-6 flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <div role="radiogroup" aria-label={t("filter_label")} className="flex shrink-0 gap-2">
           {FILTERS.map((f) => (

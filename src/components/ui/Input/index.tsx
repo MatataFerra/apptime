@@ -115,7 +115,7 @@ const input = forwardRef(function Input(
           className={cn(
             variant === "underline"
               ? "border-b-2 border-b-border transition-colors hover:border-b-border-strong focus:border-b-accent"
-              : "border-none",
+              : cn("border-none", type !== "radio" && type !== "checkbox" && "-my-2 min-h-11"),
             "h-full w-full bg-transparent text-ink outline-hidden placeholder:text-ink-subtle",
             measurePlace === "left" ? "order-2" : "order-1"
           )}

@@ -24,9 +24,13 @@ function Options({ items }: { items: (keyof typeof OPTIONS)[] }) {
           key={key}
           title={t(`${key}.title`)}
           path={OPTIONS[key]}
-          {...(key === "dashboard"
-            ? { meta: <MonthEarned /> }
-            : { description: t(`${key}.description`) })}
+          description={
+            key === "dashboard" ? (
+              <MonthEarned fallback={t("dashboard.description")} />
+            ) : (
+              t(`${key}.description`)
+            )
+          }
         />
       ))}
     </div>

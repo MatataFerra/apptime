@@ -283,7 +283,7 @@ function ItemRow({
         type="button"
         aria-label={t("edit_label", { name: item.name })}
         onClick={() => setMode("edit")}
-        className="flex size-10 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink"
+        className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink"
       >
         <Pencil className="size-4" aria-hidden="true" />
       </button>
@@ -291,7 +291,7 @@ function ItemRow({
         type="button"
         aria-label={t("remove_label", { name: item.name })}
         onClick={() => setMode("remove")}
-        className="flex size-10 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-destructive-soft hover:text-destructive"
+        className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-destructive-soft hover:text-destructive"
       >
         <Trash2 className="size-4" aria-hidden="true" />
       </button>

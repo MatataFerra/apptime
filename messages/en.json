@@ -28,7 +28,8 @@
     },
     "dashboard": {
       "title": "Dashboard",
-      "subtitle": "Your hours and earnings, all in one place."
+      "subtitle": "Your hours and earnings, all in one place.",
+      "description": "Your hours and earnings"
     },
     "estimate": {
       "title": "Estimate",
@@ -115,16 +116,16 @@
     "login": {
       "title": "Log in",
       "subtitle": "Your hours and pay, right where you left them.",
-      "submit": "Login",
-      "register_link": "Register an account",
+      "submit": "Log in",
+      "register_link": "Create an account",
       "forgot_link": "Forgot password?",
       "wrong_password": "User or password are not valid"
     },
     "register": {
       "title": "Create your account",
       "subtitle": "Start logging shifts in under a minute.",
-      "submit": "Register",
-      "login_link": "Login",
+      "submit": "Create account",
+      "login_link": "Log in",
       "invalid_body": "Something went wrong while registering, please try again",
       "user_already_exist": "This email already has an account.",
       "successful": "Account created. Confirm your email: we sent you a link.",
@@ -488,7 +489,7 @@
       "after_three": "After 3 shifts"
     },
     "start": {
-      "trigger": "Start Shift",
+      "trigger": "Start shift",
       "start": "Start shift",
       "save_and_start": "Save config & start",
       "creating": "Shift is being created",

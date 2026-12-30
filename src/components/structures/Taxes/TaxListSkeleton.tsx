@@ -12,10 +12,10 @@ function RowSkeleton({ name }: { name: string }) {
         <Skeleton classes="h-4 w-36 rounded" />
       </div>
       {/* The edit and remove buttons are bare icons. */}
-      <span className="flex size-10 shrink-0 items-center justify-center">
+      <span className="flex size-11 shrink-0 items-center justify-center">
         <Skeleton classes="size-4 rounded" />
       </span>
-      <span className="flex size-10 shrink-0 items-center justify-center">
+      <span className="flex size-11 shrink-0 items-center justify-center">
         <Skeleton classes="size-4 rounded" />
       </span>
     </div>

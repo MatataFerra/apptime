@@ -77,7 +77,7 @@ function NumberSetting({
     >
       <span
         className={cn(
-          "flex h-10 w-32 shrink-0 items-center gap-1.5 rounded-xl border bg-surface px-3",
+          "flex h-11 w-32 shrink-0 items-center gap-1.5 rounded-xl border bg-surface px-3",
           showError ? "border-destructive" : "border-border-strong focus-within:border-accent"
         )}
       >
@@ -99,7 +99,7 @@ function NumberSetting({
           onKeyDown={(e) => {
             if (e.key === "Enter") (e.target as HTMLInputElement).blur();
           }}
-          className="w-full min-w-0 bg-transparent text-right text-[0.9375rem] text-ink tabular-nums outline-hidden placeholder:text-ink-subtle"
+          className="h-full w-full min-w-0 bg-transparent text-right text-[0.9375rem] text-ink tabular-nums outline-hidden placeholder:text-ink-subtle"
         />
         {unitPlace === "right" ? <span className="text-sm text-ink-muted">{unit}</span> : null}
       </span>

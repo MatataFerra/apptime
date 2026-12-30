@@ -548,6 +548,11 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    /* The sticky header plus a label: a focused field never ends up under it. */
+    scroll-padding-top: 5.5rem;
+  }
+  html:has([data-sticky-action]) {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 
   body {

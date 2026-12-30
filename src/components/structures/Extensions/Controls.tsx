@@ -64,7 +64,7 @@ export function ProgramPicker({
               data-testid={`visa-program-${program.id}`}
               onClick={() => onChange(program.id)}
               className={cn(
-                "flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:bg-surface-sunken focus-visible:outline-hidden",
+                "flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                 selected ? "bg-insight-soft/60" : "hover:bg-surface-sunken"
               )}
             >

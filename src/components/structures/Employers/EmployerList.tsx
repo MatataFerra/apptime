@@ -141,7 +141,7 @@ function EmployerRow({
 
   if (mode === "edit") {
     return (
-      <div ref={form} className="scroll-mt-28">
+      <div ref={form} className="scroll-mt-6">
         <EmployerForm
           employer={employer}
           busy={busy}
@@ -221,7 +221,7 @@ function EmployerRow({
             setFields(undefined);
             setMode("edit");
           }}
-          className="flex size-10 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink"
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink"
         >
           <Pencil className="size-4" aria-hidden="true" />
         </button>
@@ -229,7 +229,7 @@ function EmployerRow({
           type="button"
           aria-label={t("remove_label", { name: employer.name })}
           onClick={() => setMode("remove")}
-          className="flex size-10 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-destructive-soft hover:text-destructive"
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-destructive-soft hover:text-destructive"
         >
           <Trash2 className="size-4" aria-hidden="true" />
         </button>

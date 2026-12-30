@@ -28,7 +28,8 @@
     },
     "dashboard": {
       "title": "Panel",
-      "subtitle": "Tus horas y ganancias, todo en un lugar."
+      "subtitle": "Tus horas y ganancias, todo en un lugar.",
+      "description": "Tus horas y ganancias"
     },
     "estimate": {
       "title": "Estimar",
@@ -123,7 +124,7 @@
     "register": {
       "title": "Crea tu cuenta",
       "subtitle": "Empieza a registrar turnos en menos de un minuto.",
-      "submit": "Registrarme",
+      "submit": "Crear cuenta",
       "login_link": "Iniciar sesión",
       "invalid_body": "Ocurrió un error durante el registro, por favor intenta de nuevo",
       "user_already_exist": "Este email ya tiene una cuenta.",
@@ -1243,7 +1244,7 @@
       "title": "Sin trabajo en este período",
       "body": "Registra turnos con un empleador de {country}, o cambia las fechas."
     },
-    "disclaimer": "Una guía para preparar tu solicitud, no un conteo oficial. Revisa los requisitos en la web de inmigración antes de aplicar.",
+    "disclaimer": "Una guía para preparar tu solicitud, no un conteo oficial. Revisa los requisitos en la web de inmigración antes de presentarla.",
     "work_types": {
       "plant_animal_cultivation": "Cultivo de plantas y animales (granja)",
       "fishing_pearling": "Pesca y perlas",

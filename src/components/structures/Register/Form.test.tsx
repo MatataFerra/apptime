@@ -86,7 +86,7 @@ describe("sign-up errors stay in the form", () => {
     await signUp();
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("This email already has an account.");
-    expect(within(alert).getByRole("link", { name: "Login" })).toHaveAttribute("href", "/login");
+    expect(within(alert).getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
     expect(useSignInEmail.getState().email).toBe("ana@example.com");
   });
 
