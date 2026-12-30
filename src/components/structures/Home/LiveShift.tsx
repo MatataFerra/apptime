@@ -10,6 +10,7 @@ import { useInterval } from "usehooks-ts";
 import { runningShiftEarnings } from "@/services/Summary";
 
 import { PATH_NAMES } from "@/utils/constants/pathnames";
+import { leftRunning } from "@/utils/helpers/leftRunning";
 import { underAMinute } from "@/utils/helpers/underAMinute";
 import useDateLocale from "@/hooks/useDateLocale";
 import useFinishShift from "@/hooks/useFinishShift";
@@ -55,6 +56,8 @@ function LiveShift() {
   }
   const startedAt = clock(start);
   const mistake = underAMinute(start, now);
+  // Finishing it now would pay for hours nobody worked: Track asks for the time.
+  const forgotten = leftRunning(start, now);
 
   return (
     <section
@@ -108,6 +111,18 @@ function LiveShift() {
           />
           {t("saving")}
         </div>
+      ) : forgotten ? (
+        <>
+          <p role="status" className="text-sm text-on-module/90">
+            {t("left_running", { date: format(start, "EEEE d MMM, p", { locale }) })}
+          </p>
+          <Link
+            href={PATH_NAMES.TRACK}
+            className="flex h-11 items-center justify-center rounded-xl bg-surface text-sm font-semibold text-ink transition-transform active:scale-[0.98]"
+          >
+            {t("fix_finish")}
+          </Link>
+        </>
       ) : confirming ? (
         <>
           {mistake ? (
