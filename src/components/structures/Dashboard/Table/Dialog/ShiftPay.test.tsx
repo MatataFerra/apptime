@@ -16,6 +16,17 @@ vi.mock("@/hooks/useMoney", () => ({
   useCurrency: () => "AUD",
 }));
 vi.mock("@/hooks/useUser", () => ({ default: () => ({ data: null }) }));
+vi.mock("@/hooks/useSalaryItems", () => ({
+  default: () => ({
+    isLoading: false,
+    data: {
+      salaryItems: {
+        taxes: [{ id: 9, name: "Working holiday", value: 15, description: null }],
+        contributions: [],
+      },
+    },
+  }),
+}));
 vi.mock("@/components/structures/ShiftForms/EmployerSelect", () => ({ default: () => null }));
 
 import Content from "@/components/structures/Dashboard/Table/Dialog/Content";
@@ -113,8 +124,8 @@ describe("editing what the pay is made of", () => {
     const [saved, edits] = mocks.edit.mock.calls[0];
     expect(saved.unpaidBreaks).toBe(45);
     expect(edits).toEqual({
-      taxes: { remove: [], rateChanges: [] },
-      contributions: { remove: [], rateChanges: [{ id: 3, value: 11 }] },
+      taxes: { remove: [], rateChanges: [], add: [] },
+      contributions: { remove: [], rateChanges: [{ id: 3, value: 11 }], add: [] },
     });
     await user.click(screen.getByRole("button", { name: "reset" }));
   });
@@ -129,5 +140,54 @@ describe("editing what the pay is made of", () => {
     await waitFor(() => expect(mocks.edit).toHaveBeenCalledTimes(1));
     expect(mocks.edit.mock.calls[0][1].contributions.remove).toEqual([3]);
     await user.click(screen.getByRole("button", { name: "reset" }));
+  });
+
+  test("a tax the shift didn't have can be added, or taken back before saving", async () => {
+    const user = renderEdit();
+    await user.click(screen.getByRole("button", { name: "Add tax" }));
+    await user.click(screen.getByRole("button", { name: /Working holiday/ }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    const added = screen.getByText(/Working holiday/).closest("li")!;
+    expect(added).toHaveTextContent("Added when you save");
+
+    await user.click(within(added).getByRole("button", { name: "Undo" }));
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(mocks.edit).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Add tax" }));
+    await user.click(screen.getByRole("button", { name: /Working holiday/ }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(mocks.edit).toHaveBeenCalledTimes(1));
+    expect(mocks.edit.mock.calls[0][1].taxes.add).toEqual([
+      { name: "Working holiday", value: 15, description: null },
+    ]);
+    await user.click(screen.getByRole("button", { name: "reset" }));
+  });
+
+  test("Enter while writing a new tax doesn't save the shift", async () => {
+    const user = renderEdit();
+    await user.click(screen.getByRole("button", { name: "Add tax" }));
+    await user.click(screen.getByRole("button", { name: "New tax" }));
+    await user.type(screen.getByLabelText("Name"), "Levy{Enter}");
+    await user.type(screen.getByLabelText("Job"), "x");
+    expect(mocks.edit).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "reset" }));
+  });
+
+  test("fields left alone keep the seconds the shift was tracked with", async () => {
+    const startDate = new Date(2026, 9, 14, 6, 0, 42).toString();
+    renderWithIntl(
+      <QueryClientProvider client={new QueryClient()}>
+        <EditHourly shift={{ ...shift, startDate }} user={null} />
+      </QueryClientProvider>
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(mocks.edit).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText("Job"), "!");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(mocks.edit).toHaveBeenCalledTimes(1));
+    expect(mocks.edit.mock.calls[0][0]).toMatchObject({ name: "Pruning!", startDate });
   });
 });

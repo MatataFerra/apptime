@@ -29,6 +29,7 @@ import {
 } from "@/components/structures/share/batch/useBatchSchedule";
 import ShiftReviewDialog from "@/components/structures/share/ShiftReviewDialog";
 import StickyAction from "@/components/structures/share/StickyAction";
+import useJobRows from "@/components/structures/share/useJobRows";
 import CurrencySelect from "@/components/structures/ShiftForms/CurrencySelect";
 import DatalistShiftNames from "@/components/structures/ShiftForms/Datalist";
 import DraftNotice from "@/components/structures/ShiftForms/DraftNotice";
@@ -106,6 +107,7 @@ function BatchForm({ onStartOver }: { onStartOver: () => void }) {
   const missingId = useId();
   const { chosen } = schedule;
 
+  const jobRows = useJobRows(name, employerId);
   const { names } = useShiftNames({ hourly, production }, name);
 
   const savedItemValue = user?.config?.itemValue;
@@ -348,6 +350,7 @@ function BatchForm({ onStartOver }: { onStartOver: () => void }) {
           taxes={taxes}
           saveLabel={tb("save", { count: chosen.length })}
           rows={[
+            ...jobRows,
             { label: tb("shifts"), value: chosen.length },
             { label: t("fields.quantity"), value: totals.items },
             { label: t("fields.item_value"), value: money(toNumber(itemValue), { currency }) },

@@ -11,6 +11,7 @@ import ShiftService from "@/services/Shift";
 import { formatHours } from "@/services/Summary";
 
 import ShiftReviewDialog from "@/components/structures/share/ShiftReviewDialog";
+import useJobRows from "@/components/structures/share/useJobRows";
 
 import useFormatAndAddTime from "@/hooks/useFormatAndAddTime";
 import useMoney from "@/hooks/useMoney";
@@ -28,6 +29,8 @@ function DialogHourly({ children }: PropsWithChildren) {
   const holidayRate = useUser().data?.config?.holidayRate;
   const {
     values: {
+      name,
+      employerId,
       startDate,
       startTime,
       finishDate,
@@ -102,6 +105,7 @@ function DialogHourly({ children }: PropsWithChildren) {
     unpaidBreaks,
   ]);
 
+  const jobRows = useJobRows(name, employerId);
   const tags = [
     fastHoliday ? t("tags.public_holiday") : null,
     fastHoliday && fastWorked ? t("tags.worked_holiday") : null,
@@ -120,6 +124,7 @@ function DialogHourly({ children }: PropsWithChildren) {
       taxes={taxes}
       tags={tags}
       rows={[
+        ...jobRows,
         { label: t("fields.start"), value: humanize(formatStart) },
         { label: t("fields.finish"), value: humanize(formatEnd) },
         { label: t("fields.time_worked"), value: totalTimeWorked },

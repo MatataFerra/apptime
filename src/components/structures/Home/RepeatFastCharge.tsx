@@ -14,6 +14,7 @@ import Toast from "@/services/Toast";
 
 import { effectiveRate } from "@/components/structures/SalaryItems/TaxPicker";
 import ShiftReviewDialog from "@/components/structures/share/ShiftReviewDialog";
+import useJobRows from "@/components/structures/share/useJobRows";
 
 import { PATH_NAMES } from "@/utils/constants/pathnames";
 import { datePattern } from "@/utils/helpers/dateFormats";
@@ -55,6 +56,8 @@ function RepeatFastCharge() {
   const [saving, setSaving] = useState(false);
 
   const plan = repeatableFastCharge(hourly, now);
+  // The home also shows signed out, with nothing to repeat nor employers to ask for.
+  const jobRows = useJobRows(plan?.last.name, plan?.last.employerId, { enabled: !!plan });
   if (!plan) return null;
 
   const { last, start, end } = plan;
@@ -160,7 +163,7 @@ function RepeatFastCharge() {
           tags={[ts("tags.repeated"), ts("tags.regular_day")]}
           onEdit={() => router.push(`${PATH_NAMES.FAST_CHARGE}?repeat=${last.id}`)}
           rows={[
-            { label: ts("fields.job"), value: last.name || "–" },
+            ...jobRows,
             { label: ts("fields.start"), value: dateTime(start) },
             { label: ts("fields.finish"), value: dateTime(end) },
             {

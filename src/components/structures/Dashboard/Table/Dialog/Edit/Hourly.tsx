@@ -5,7 +5,6 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { useQueryClient } from "@tanstack/react-query";
 import { format, isBefore } from "date-fns";
-import isEqual from "lodash/isEqual";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -16,6 +15,7 @@ import type { HourlyType, UserType } from "@/types";
 
 import Footer from "@/components/structures/Dashboard/Table/Dialog/Edit/Footer";
 import SalaryItems from "@/components/structures/Dashboard/Table/Dialog/Edit/SalaryItems";
+import useUnsaved from "@/components/structures/Dashboard/Table/Dialog/Edit/useUnsaved";
 import { useSalaryItemEdits } from "@/components/structures/Dashboard/Table/Dialog/store/salaryItemEdits";
 import EmployerSelect from "@/components/structures/ShiftForms/EmployerSelect";
 import HolidayChoice, {
@@ -35,7 +35,7 @@ type Props = {
 type EditShiftHourlyForm = {
   startDate: string;
   endDate: string;
-  hourValue: number;
+  hourValue: string;
   unpaidBreaks: string;
   isPublicHoliday: boolean;
   publicHolidayWorked: boolean;
@@ -43,14 +43,24 @@ type EditShiftHourlyForm = {
 };
 
 function TableDialogEditHourly({ shift, user }: Props) {
+  // What the form opens with: it counts as edited only if it differs from this.
+  const saved: EditShiftHourlyForm = {
+    name: shift.name ?? "",
+    startDate: format(shift.startDate, "yyyy-MM-dd'T'HH:mm"),
+    endDate: format(shift.endDate!, "yyyy-MM-dd'T'HH:mm"),
+    hourValue: String(shift.hourValue),
+    unpaidBreaks: String(shift.unpaidBreaks ?? ""),
+    isPublicHoliday: shift.isPublicHoliday,
+    publicHolidayWorked: shift.publicHolidayWorked,
+  };
   const {
     register,
     control,
     setValue,
     handleSubmit,
     setError,
-    formState: { errors },
-  } = useForm<EditShiftHourlyForm>();
+    formState: { errors, isDirty },
+  } = useForm<EditShiftHourlyForm>({ defaultValues: saved });
   const isPublicHoliday = useWatch({
     control,
     name: "isPublicHoliday",
@@ -68,6 +78,8 @@ function TableDialogEditHourly({ shift, user }: Props) {
   const { setStep } = useTableStore((state) => state);
   const [employerId, setEmployerId] = useState(shift.employerId ?? null);
   const { taxes, contributions, changed, reset } = useSalaryItemEdits();
+  const unsaved = isDirty || changed || employerId !== (shift.employerId ?? null);
+  useUnsaved(unsaved);
 
   function onHandleEdit(data: EditShiftHourlyForm) {
     const { startDate, endDate, hourValue, isPublicHoliday, publicHolidayWorked, name } = data;
@@ -89,8 +101,9 @@ function TableDialogEditHourly({ shift, user }: Props) {
 
     const shiftUpdated = {
       ...shift,
-      startDate: new Date(startDate).toString(),
-      endDate: new Date(endDate).toString(),
+      // Untouched, they keep the seconds the fields don't show.
+      startDate: startDate === saved.startDate ? shift.startDate : new Date(startDate).toString(),
+      endDate: endDate === saved.endDate ? shift.endDate : new Date(endDate).toString(),
       hourValue: Number(hourValue),
       // An empty field and no breaks are the same: not a change.
       unpaidBreaks: breaks === (shift.unpaidBreaks ?? 0) ? shift.unpaidBreaks : breaks,
@@ -100,10 +113,7 @@ function TableDialogEditHourly({ shift, user }: Props) {
       employerId,
     };
 
-    // Check if user made any changes
-    const isShiftEqual = isEqual(shiftUpdated, shift);
-
-    if (isShiftEqual && !changed) {
+    if (!unsaved) {
       Toast({
         type: "error",
         message: t("no_changes"),
@@ -153,35 +163,23 @@ function TableDialogEditHourly({ shift, user }: Props) {
 
   return (
     <form className="flex w-full flex-col gap-4" onSubmit={handleSubmit(onHandleEdit)}>
-      <Input
-        type="text"
-        label={ts("fields.job")}
-        {...register("name", { value: shift?.name ?? "" })}
-      />
+      <Input type="text" label={ts("fields.job")} {...register("name")} />
 
-      <Input
-        type="datetime-local"
-        label={ts("fields.start")}
-        {...register("startDate", { value: format(shift.startDate, "yyyy-MM-dd'T'HH:mm") })}
-      />
+      <Input type="datetime-local" label={ts("fields.start")} {...register("startDate")} />
       <Input
         type="datetime-local"
         label={ts("fields.finish")}
         isError={!!errors["endDate"]}
         description={errors["endDate"]?.message}
-        {...register("endDate", {
-          value: format(shift.endDate!, "yyyy-MM-dd'T'HH:mm"),
-        })}
+        {...register("endDate")}
       />
       <Input
         type="number"
         label={ts("fields.hourly_rate")}
-        step="0.01"
+        step="any"
         min={0}
         placeholder={shift.hourValue.toString()}
-        {...register("hourValue", {
-          value: shift.hourValue,
-        })}
+        {...register("hourValue")}
       />
       <Input
         type="number"
@@ -191,18 +189,10 @@ function TableDialogEditHourly({ shift, user }: Props) {
         step="1"
         min={0}
         placeholder="0"
-        {...register("unpaidBreaks", { value: String(shift.unpaidBreaks ?? "") })}
+        {...register("unpaidBreaks")}
       />
-      <input
-        type="checkbox"
-        hidden
-        {...register("isPublicHoliday", { value: shift.isPublicHoliday })}
-      />
-      <input
-        type="checkbox"
-        hidden
-        {...register("publicHolidayWorked", { value: shift.publicHolidayWorked })}
-      />
+      <input type="checkbox" hidden {...register("isPublicHoliday")} />
+      <input type="checkbox" hidden {...register("publicHolidayWorked")} />
       {/* "New employer…" right here: a shift without one is one tap from having it. */}
       <EmployerSelect
         allowCreate

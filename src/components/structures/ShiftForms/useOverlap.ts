@@ -12,9 +12,9 @@ import useProductionShifts from "@/hooks/useProductionShifts";
  * Two jobs the same day are fine (Box Maker in the morning, Web Developer
  * at night), the same hours twice are not. The text naming the saved shift
  * these hours run into, or null when they're free (or not filled in yet).
- * The server checks again.
+ * The server checks again. `exceptHourly` is the shift being changed.
  */
-function useOverlap(startDate: string, endDate: string) {
+function useOverlap(startDate: string, endDate: string, exceptHourly?: number) {
   const t = useTranslations("shift");
   const locale = useDateLocale();
   const { data: hourly } = useHourlyShifts();
@@ -23,7 +23,10 @@ function useOverlap(startDate: string, endDate: string) {
   // A finish before the start has its own message.
   if (!(new Date(startDate) < new Date(endDate))) return null;
 
-  const clash = findClash({ startDate, endDate }, [...(hourly ?? []), ...(production ?? [])]);
+  const others = (hourly ?? []).filter(
+    (shift) => exceptHourly === undefined || shift.id !== exceptHourly
+  );
+  const clash = findClash({ startDate, endDate }, [...others, ...(production ?? [])]);
   if (!clash) return null;
 
   return t("overlap_description", {

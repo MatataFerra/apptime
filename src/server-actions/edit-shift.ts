@@ -8,7 +8,7 @@ import ShiftService from "@/services/Shift";
 import { HourlyRecord, ProductionRecord } from "@/services/Shift/server";
 import UserService from "@/services/User";
 
-import type { HourlyType, ProductionType } from "@/types";
+import type { HourlyType, ProductionType, SalaryItemInput } from "@/types";
 
 import { isProductionShift } from "@/utils/helpers/isProductionShift";
 
@@ -20,6 +20,8 @@ export type SalaryItemEdits = {
   remove: number[];
   /** New rates by id, for this shift only. */
   rateChanges: { id: number; value: number }[];
+  /** Items to put on the shift; ones the user already saved are reused. */
+  add?: SalaryItemInput[];
 };
 
 /*
@@ -55,8 +57,18 @@ const ItemEdits = z
     rateChanges: z
       .array(z.object({ id: ItemId, value: z.number().min(0).max(100) }).strict())
       .max(20),
+    add: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1).max(60),
+          value: z.number().min(0).max(100),
+          description: z.string().trim().max(200).nullish(),
+        })
+      )
+      .max(20)
+      .default([]),
   })
-  .default({ remove: [], rateChanges: [] });
+  .default({ remove: [], rateChanges: [], add: [] });
 const Edits = z.object({ taxes: ItemEdits, contributions: ItemEdits });
 
 export default async function onEditShift(
@@ -114,11 +126,11 @@ export default async function onEditShift(
 
     // Only what this shift has can be taken off or changed.
     const links = [];
-    const kinds: [SalaryItemKind, typeof owned.taxes, SalaryItemEdits][] = [
+    const kinds: [SalaryItemKind, typeof owned.taxes, z.output<typeof ItemEdits>][] = [
       ["tax", owned.taxes, edits.data.taxes],
       ["contribution", owned.contributions, edits.data.contributions],
     ];
-    for (const [kind, current, { remove, rateChanges }] of kinds) {
+    for (const [kind, current, { remove, rateChanges, add }] of kinds) {
       const removed = current.filter((item) => remove.includes(item.id)).map((item) => item.id);
       if (removed.length > 0) links.push(SalaryItems.unlink(kind, shiftKind, owned.id, removed));
 
@@ -136,6 +148,18 @@ export default async function onEditShift(
           links.push(SalaryItems.relink(kind, shiftKind, owned.id, item.id, target));
         }
       }
+
+      const added = [];
+      for (const { name, value, description } of add) {
+        added.push(
+          await SalaryItems.findOrCreate(kind, userId, {
+            name,
+            value,
+            description: description || null,
+          })
+        );
+      }
+      if (added.length > 0) links.push(SalaryItems.link(kind, shiftKind, owned.id, added));
     }
     if (links.length > 0) await prisma.$transaction(links);
 

@@ -2,15 +2,14 @@
 
 import { useCallback } from "react";
 
-import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 
 import ut from "@/services/Utilities/client";
 
 import PopoverHome from "@/components/structures/Home/Popover";
+import StartTime from "@/components/structures/Track/Monitor/StartTime";
 import Text from "@/components/ui/Text";
 
-import useDateLocale from "@/hooks/useDateLocale";
 import useTrack from "@/hooks/useTrack";
 
 function ShiftTextState() {
@@ -18,7 +17,6 @@ function ShiftTextState() {
     shiftUnclosed: { shift },
   } = useTrack();
   const t = useTranslations("track.monitor");
-  const locale = useDateLocale();
 
   const checkCloseShift = useCallback(() => {
     if (typeof shift?.isClosed === "undefined") {
@@ -51,12 +49,8 @@ function ShiftTextState() {
         </Text>
         <PopoverHome />
       </Text>
-      {online && startedAt && !isNaN(startedAt.valueOf()) ? (
-        <span className="text-sm text-ink-muted">
-          {t("started", {
-            time: format(startedAt, "p", { locale }),
-          })}
-        </span>
+      {online && shift?.id && startedAt && !isNaN(startedAt.valueOf()) ? (
+        <StartTime shiftId={shift.id} start={startedAt} />
       ) : null}
     </div>
   );

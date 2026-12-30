@@ -402,7 +402,9 @@
       "finish_at": "Finish at {time}",
       "finish": "Finish shift",
       "too_short": "It started less than a minute ago.",
-      "discard": "Discard shift"
+      "discard": "Discard shift",
+      "finished_earlier": "I finished earlier",
+      "finish_future": "That time hasn't come yet."
     },
     "repeat": {
       "label": "Repeat your last Fast charge",
@@ -521,6 +523,18 @@
       "failed": "Couldn't finish the shift",
       "discarded": "Shift discarded",
       "discard_failed": "Couldn't discard the shift"
+    },
+    "start_time": {
+      "change": "Change the start time",
+      "title": "When did you start?",
+      "description": "Your time and pay count from then.",
+      "missing": "Choose the date and time you started.",
+      "future": "That time hasn't come yet.",
+      "failed": "Couldn't change the time. Try again.",
+      "saved": "Start time changed",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…"
     }
   },
   "notes": {
@@ -727,7 +741,8 @@
       "show_more": "Show more ({count, plural, one {# shift} other {# shifts}})",
       "show_less": "Show less",
       "planned": "{count} planned",
-      "planned_tag": "Planned"
+      "planned_tag": "Planned",
+      "clear_dates": "Clear the dates"
     },
     "selection": {
       "select": "Select",
@@ -774,9 +789,11 @@
       "edit": "Edit",
       "edit_title": "Edit shift",
       "edit_description": "You can edit the shift details here.",
-      "not_saved": "Changes not saved",
       "back": "Back",
-      "save_changes": "Save changes"
+      "save_changes": "Save changes",
+      "unsaved": "You have unsaved changes.",
+      "keep_editing": "Keep editing",
+      "discard": "Discard"
     },
     "edit": {
       "check_dates": "Please check the dates and try again.",
@@ -797,7 +814,9 @@
       "save_to_apply": "Save changes to apply it.",
       "remove": "Remove",
       "kept_contribution": "Contribution kept",
-      "will_remove_contribution": "Contribution will be removed"
+      "will_remove_contribution": "Contribution will be removed",
+      "will_add": "Added when you save",
+      "done": "Done"
     }
   },
   "admin": {

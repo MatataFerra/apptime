@@ -402,7 +402,9 @@
       "finish_at": "Terminar a las {time}",
       "finish": "Terminar turno",
       "too_short": "Empezó hace menos de un minuto.",
-      "discard": "Descartar turno"
+      "discard": "Descartar turno",
+      "finished_earlier": "Terminé antes",
+      "finish_future": "Esa hora todavía no llegó."
     },
     "repeat": {
       "label": "Repetir tu última carga rápida",
@@ -521,6 +523,18 @@
       "failed": "No se pudo terminar el turno",
       "discarded": "Turno descartado",
       "discard_failed": "No se pudo descartar el turno"
+    },
+    "start_time": {
+      "change": "Cambiar la hora de inicio",
+      "title": "¿Cuándo empezaste?",
+      "description": "El tiempo y lo ganado se cuentan desde esa hora.",
+      "missing": "Elige la fecha y la hora en que empezaste.",
+      "future": "Esa hora todavía no llegó.",
+      "failed": "No se pudo cambiar la hora. Intenta de nuevo.",
+      "saved": "Hora de inicio cambiada",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saving": "Guardando…"
     }
   },
   "notes": {
@@ -727,7 +741,8 @@
       "show_more": "Mostrar más ({count, plural, one {# turno} other {# turnos}})",
       "show_less": "Mostrar menos",
       "planned": "{count, plural, one {# planeado} other {# planeados}}",
-      "planned_tag": "Planeado"
+      "planned_tag": "Planeado",
+      "clear_dates": "Quitar las fechas"
     },
     "selection": {
       "select": "Seleccionar",
@@ -774,9 +789,11 @@
       "edit": "Editar",
       "edit_title": "Editar turno",
       "edit_description": "Aquí puedes editar los datos del turno.",
-      "not_saved": "Los cambios no se guardaron",
       "back": "Volver",
-      "save_changes": "Guardar cambios"
+      "save_changes": "Guardar cambios",
+      "unsaved": "Tienes cambios sin guardar.",
+      "keep_editing": "Seguir editando",
+      "discard": "Descartar"
     },
     "edit": {
       "check_dates": "Revisa las fechas e intenta de nuevo.",
@@ -797,7 +814,9 @@
       "save_to_apply": "Guarda los cambios para aplicarlo.",
       "remove": "Quitar",
       "kept_contribution": "Contribución conservada",
-      "will_remove_contribution": "Se quitará la contribución"
+      "will_remove_contribution": "Se quitará la contribución",
+      "will_add": "Se agrega al guardar",
+      "done": "Listo"
     }
   },
   "admin": {

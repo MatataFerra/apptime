@@ -41,6 +41,7 @@ type Props = PropsWithChildren<{
 
 function TableDialog({ title, content, shift, type, children, delete: deleteShift }: Props) {
   const { setStep, step } = useTableStore((state) => state);
+  const [open, setOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { user } = useDashboard();
   const { reset } = useSalaryItemEdits();
@@ -97,15 +98,21 @@ function TableDialog({ title, content, shift, type, children, delete: deleteShif
   return (
     <>
       <Dialog
+        open={open}
         onOpenChange={(open) => {
+          const { unsaved, setLeaving } = useTableStore.getState();
+          // A tap outside the form isn't a decision to lose what's in it.
+          if (!open && unsaved) return setLeaving("close");
+
+          setOpen(open);
           isOpen.current = open;
-          if (!open) {
+          if (open) {
+            // Here and not on close, where the form would swap while it fades out.
+            setStep("info");
+          } else {
             reset();
             if (isError) clearError();
             setConfirmDelete(false);
-            setTimeout(() => {
-              setStep("info");
-            }, 100);
           }
         }}
       >
