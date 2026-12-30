@@ -26,6 +26,7 @@ function Inputs() {
             id="city"
             name="city"
             autoComplete="address-level2"
+            maxLength={80}
             className={FIELD}
             value={values.personal.city}
             onChange={(e) => setValue({ personal: { ...values.personal, city: e.target.value } })}

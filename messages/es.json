@@ -119,7 +119,8 @@
       "submit": "Entrar",
       "register_link": "Crear una cuenta",
       "forgot_link": "¿Olvidaste tu contraseña?",
-      "wrong_password": "Usuario o contraseña incorrectos"
+      "wrong_password": "Usuario o contraseña incorrectos",
+      "email_verified": "Email confirmado. Inicia sesión para continuar. Si no creaste esta cuenta, restablece la contraseña."
     },
     "register": {
       "title": "Crea tu cuenta",

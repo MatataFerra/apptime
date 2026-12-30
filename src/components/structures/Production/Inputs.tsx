@@ -28,6 +28,7 @@ import Input from "@/components/ui/Input";
 import Stack from "@/components/ui/Stack";
 import Text from "@/components/ui/Text";
 
+import { MAX_SHIFT_NAME } from "@/utils/constants";
 import { currencySymbol } from "@/utils/constants/currencies";
 import { USE_QUERY_KEYS } from "@/utils/constants/use-query";
 import { defaultFinish, needsDefaultFinish } from "@/utils/helpers/defaultFinish";
@@ -346,6 +347,7 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
             isError={!!errors["name"]}
             description={errors["name"]?.message}
             onKeyDown={() => setWriting("production-name")}
+            maxLength={MAX_SHIFT_NAME}
             {...register("name", {
               onChange: (e) => {
                 setStoreValues({ name: e.target.value });

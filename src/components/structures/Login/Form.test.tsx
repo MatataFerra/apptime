@@ -2,9 +2,9 @@ import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ signIn: vi.fn() }));
+const mocks = vi.hoisted(() => ({ signIn: vi.fn(), params: "" }));
 
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(mocks.params) }));
 vi.mock("@/utils/auth/client", () => ({ authClient: { signIn: { email: mocks.signIn } } }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
@@ -69,5 +69,18 @@ describe("login errors", () => {
     expect(await screen.findByText("Email is not valid")).toBeInTheDocument();
     expect(mocks.signIn).not.toHaveBeenCalled();
     useSignInEmail.setState({ email: "" });
+  });
+});
+
+describe("coming from the confirmation link", () => {
+  test.each([
+    ["email=verified&redirect=/en/settings", true],
+    ["email=verified&error=TOKEN_EXPIRED", false],
+    ["", false],
+  ])("%j says it's confirmed: %s", (params, shown) => {
+    mocks.params = params;
+    renderWithIntl(<FormLogin />);
+    expect(!!screen.queryByText(/Email confirmed/)).toBe(shown);
+    mocks.params = "";
   });
 });

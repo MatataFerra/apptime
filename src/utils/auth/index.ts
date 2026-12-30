@@ -7,13 +7,15 @@ import { isDisposableEmail } from "@/services/Auth/disposable";
 import PasswordService from "@/services/Auth/password";
 import { EMAIL_VERIFY_LINK_TTL_S } from "@/services/Auth/verification";
 import { sendEmail } from "@/services/Email";
+import { greetingName } from "@/services/Email/greeting";
 import { sendSecurityNotice } from "@/services/Email/security";
-import { consumeRateLimit } from "@/services/RateLimit";
+import { clientIp, consumeRateLimit } from "@/services/RateLimit";
 
 import type { Locale } from "@/types";
 
 import { EmailTemplate, VerifyEmailTemplate } from "@/components/ui/EmailTemplate";
 
+import { MAX_USER_NAME } from "@/utils/constants";
 import { isLocale } from "@/utils/helpers/locale";
 
 import { translatorFor } from "@/i18n/translator";
@@ -44,6 +46,19 @@ const EMAIL_FIELD_BY_PATH: Record<string, string> = {
   "/change-email": "newEmail",
 };
 
+/** Endpoints that take the account's name. */
+const NAME_PATHS = new Set(["/sign-up/email", "/update-user"]);
+
+/**
+ * Endpoints that email any address the caller types, per IP and hour.
+ * Better Auth's own limit (3 every 10 s) still allows a thousand an hour.
+ * Room for a hostel or a packhouse signing up on the same wifi.
+ */
+const EMAILING_PER_IP: Record<string, { window: number; max: number }> = {
+  "/sign-up/email": { window: 60 * 60, max: 20 },
+  "/change-email": { window: 60 * 60, max: 10 },
+};
+
 const baseURL = process.env.BETTER_AUTH_URL ?? process.env.NEXTAUTH_URL;
 
 /**
@@ -61,7 +76,7 @@ const baseURL = process.env.BETTER_AUTH_URL ?? process.env.NEXTAUTH_URL;
  */
 const EMAILS_PER_RECIPIENT = { window: 60 * 60, max: 3 };
 
-async function withinRecipientBudget(kind: "reset" | "verify", to: string) {
+async function withinRecipientBudget(kind: "reset" | "verify" | "email-change-notice", to: string) {
   const ok = await consumeRateLimit(
     `${kind}-email:sent:${to.trim().toLowerCase()}`,
     EMAILS_PER_RECIPIENT
@@ -91,7 +106,7 @@ export const auth = betterAuth({
     async onPasswordReset({ user }, request) {
       await sendSecurityNotice({
         to: user.email,
-        name: user.name,
+        name: greetingName(user),
         kind: "password_changed",
         headers: request?.headers,
       });
@@ -106,7 +121,7 @@ export const auth = betterAuth({
           process.env.RESEND_SUBJECT ?? translatorFor(locale)("email.reset_password.subject"),
         // Links to our own page (/{locale}/reset/{token}), which calls resetPassword.
         email: EmailTemplate({
-          firstName: user.name,
+          firstName: greetingName(user),
           url: `${(baseURL ?? "").replace(/\/$/, "")}/`,
           locale,
           endpoint: "reset",
@@ -122,21 +137,28 @@ export const auth = betterAuth({
   // address verified (or applies the change) and redirects back.
   emailVerification: {
     sendOnSignUp: true,
-    // Signs the browser in (or refreshes its session cookie) when the link
-    // is opened, so the restriction lifts right away.
-    autoSignInAfterVerification: true,
+    // Opening the link doesn't sign anyone in. Someone could sign up with an
+    // address that isn't theirs; if its owner confirmed it, they'd land in an
+    // account whose password somebody else knows. Without a session they go
+    // to Log in, and the way in is resetting the password, which also signs
+    // the other person out. A browser already signed in stays signed in, and
+    // usableSession() reads the confirmation from the database.
+    autoSignInAfterVerification: false,
     expiresIn: EMAIL_VERIFY_LINK_TTL_S,
     async sendVerificationEmail({ user, url }, request) {
       // user.email is the address being confirmed (the new one on a change).
       if (!(await withinRecipientBudget("verify", user.email))) return;
       const locale = localeFromCallback(url);
+      // Never the account's name: on sign up and on a change alike, whoever
+      // typed this address may not own it.
+      const firstName = greetingName({ email: user.email });
       const kind = request?.url?.includes("/change-email") ? "change" : "signup";
       try {
         await sendEmail({
           local: "account",
           to: user.email,
           subject: translatorFor(locale)(`email.verify_email.${kind}.subject`),
-          email: VerifyEmailTemplate({ firstName: user.name, url, locale, kind }),
+          email: VerifyEmailTemplate({ firstName, url, locale, kind }),
         });
       } catch (error) {
         // A failed email mustn't fail the sign up: the user can resend it
@@ -170,6 +192,26 @@ export const auth = betterAuth({
       if (typeof password === "string" && !new PasswordService(password).validPassword().valid) {
         throw new APIError("BAD_REQUEST", { message: "Password is not valid" });
       }
+
+      const name = NAME_PATHS.has(ctx.path)
+        ? (ctx.body as { name?: unknown } | undefined)?.name
+        : null;
+      if (typeof name === "string" && name.length > MAX_USER_NAME) {
+        throw new APIError("BAD_REQUEST", { message: "Name is too long", code: "NAME_TOO_LONG" });
+      }
+
+      // Last, so a refused form doesn't use up a try. No IP: a call from the
+      // server itself, or a request that didn't come through the platform.
+      const perIp = EMAILING_PER_IP[ctx.path];
+      if (perIp && ctx.headers?.get("x-forwarded-for")) {
+        const key = `auth${ctx.path}:ip:${clientIp(ctx.headers)}`;
+        if (!(await consumeRateLimit(key, perIp))) {
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: "Too many requests",
+            code: "TOO_MANY_REQUESTS",
+          });
+        }
+      }
     }),
     // Heads-ups to the account's own address once a change went through.
     after: createAuthMiddleware(async (ctx) => {
@@ -177,11 +219,13 @@ export const auth = betterAuth({
       if (!returned || isAPIError(returned)) return;
 
       if (ctx.path === "/change-password") {
-        const user = (returned as { user?: { email: string; name: string } }).user;
+        const user = (
+          returned as { user?: { email: string; name: string; emailVerified?: boolean } }
+        ).user;
         if (user) {
           await sendSecurityNotice({
             to: user.email,
-            name: user.name,
+            name: greetingName(user),
             kind: "password_changed",
             headers: ctx.headers,
           });
@@ -192,10 +236,14 @@ export const auth = betterAuth({
         // To the current address: if someone else asked, this is how you find out.
         const session = await getSessionFromCtx(ctx).catch(() => null);
         const newEmail = (ctx.body as { newEmail?: string } | undefined)?.newEmail;
-        if (session && newEmail) {
+        if (
+          session &&
+          newEmail &&
+          (await withinRecipientBudget("email-change-notice", session.user.email))
+        ) {
           await sendSecurityNotice({
             to: session.user.email,
-            name: session.user.name,
+            name: greetingName(session.user),
             kind: "email_change",
             headers: ctx.headers,
             newEmail: newEmail.toLowerCase(),
@@ -213,8 +261,14 @@ export const auth = betterAuth({
   },
 
   account: {
-    // A Google sign-in with the same email joins the existing account.
-    accountLinking: { enabled: true, trustedProviders: ["google"] },
+    // Google is linked from Settings, signed in. A Google sign-in doesn't
+    // join an existing account by email on its own: that account may have a
+    // password set by someone else (see autoSignInAfterVerification).
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+      disableImplicitLinking: true,
+    },
   },
 
   user: {

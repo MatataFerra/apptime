@@ -131,6 +131,21 @@ describe("rate limiting on a real database", () => {
       );
     });
 
+    test("rows out of use for a day are dropped when a new key shows up", async () => {
+      function ago(hours: number) {
+        return new Date(Date.now() - hours * 60 * 60 * 1000);
+      }
+      await prisma.actionRateLimit.createMany({
+        data: [
+          { key: "reset-email:to:old@x.com", count: 3, windowStart: ago(25) },
+          { key: "reset-email:to:recent@x.com", count: 3, windowStart: ago(0.5) },
+        ],
+      });
+      await consumeRateLimit("new-key", { window: 60, max: 1 });
+      const keys = (await prisma.actionRateLimit.findMany()).map((row) => row.key);
+      expect(keys.sort()).toEqual(["new-key", "reset-email:to:recent@x.com"]);
+    });
+
     // A burst arriving together used to all fall into "open a new window"
     // and every request was let through.
     async function burst(key: string, rule: { window: number; max: number }, size = 30) {
@@ -160,6 +175,31 @@ describe("rate limiting on a real database", () => {
       });
       expect(await burst("race-full", { window: 60, max: 3 })).toBe(0);
     });
+  });
+
+  describe("sign up", () => {
+    test("20 per IP per hour, on top of Better Auth's 3 every 10 s", async () => {
+      const statuses = [];
+      for (let i = 0; i < 21; i++) {
+        // Better Auth's own window, out of the way.
+        await prisma.rateLimit.deleteMany();
+        const response = await auth.handler(
+          new Request("http://localhost:3000/api/auth/sign-up/email", {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              origin: "http://localhost:3000",
+              "x-forwarded-for": "198.51.100.50",
+            },
+            body: JSON.stringify({ email: `new${i}@x.com`, password: PASSWORD, name: "New" }),
+          })
+        );
+        statuses.push(response.status);
+      }
+      expect(statuses.slice(0, 20).every((status) => status === 200)).toBe(true);
+      expect(statuses[20]).toBe(429);
+      expect(await prisma.user.findUnique({ where: { email: "new20@x.com" } })).toBeNull();
+    }, 30_000);
   });
 
   describe("reset password email", () => {

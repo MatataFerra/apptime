@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { ownEmployerId } from "@/services/Employer/owned";
 import ShiftService from "@/services/Shift";
+import { SalaryItemsInput, ShiftCurrency } from "@/services/Shift/input";
 import { HourlyRecord } from "@/services/Shift/server";
 import UserService from "@/services/User";
 
@@ -30,11 +31,14 @@ const TrackClose = z.object({
   startDate: z.string().min(1).max(100),
   endDate: z.string().max(100).nullish(),
   notes: z.string().max(2000).nullish(),
+  // No ceiling: it's what the running shift already has, and it must be closable.
   hourValue: z.number().min(0),
   unpaidBreaks: z.number().min(0).nullish(),
   isPublicHoliday: z.boolean().optional(),
   publicHolidayWorked: z.boolean().optional(),
-  currency: z.string().max(8).nullish(),
+  currency: ShiftCurrency.nullish(),
+  taxes: SalaryItemsInput,
+  contributions: SalaryItemsInput,
 });
 
 export default async function onUpdateTrackJob(data: UpdateTrackData, shiftId: number | undefined) {
@@ -49,6 +53,7 @@ export default async function onUpdateTrackJob(data: UpdateTrackData, shiftId: n
 
   const fields = TrackClose.safeParse(data);
   if (!fields.success) return null;
+  const { taxes, contributions, ...shiftFields } = fields.data;
 
   // Only the user's own shift can be closed; someone else's id is "not found".
   const owned = await prisma.hourly
@@ -75,7 +80,7 @@ export default async function onUpdateTrackJob(data: UpdateTrackData, shiftId: n
 
   // Which row it is and whose container it's in come from the server, not the client.
   const prepareShift = {
-    ...fields.data,
+    ...shiftFields,
     ...(rounded && {
       startDate: rounded.start.toString(),
       endDate: rounded.end.toString(),
@@ -91,31 +96,11 @@ export default async function onUpdateTrackJob(data: UpdateTrackData, shiftId: n
     .checkPublicHoliday()
     .build<Hourly>();
 
-  const taxesFromLocal = data.taxes
-    .filter((tax) => tax.name && tax.value)
-    .map((tax) => {
-      return {
-        name: tax.name,
-        value: tax.value,
-        description: tax.description,
-      };
-    });
-
-  const contributionsFromLocal = data.contributions
-    .filter((contrib) => contrib.name && contrib.value)
-    .map((contrib) => {
-      return {
-        name: contrib.name,
-        value: contrib.value,
-        description: contrib.description,
-      };
-    });
-
   try {
     const hourlyService = new HourlyRecord(shift);
 
-    await hourlyService.addContributions(contributionsFromLocal, currentUser.id);
-    await hourlyService.addtaxes(taxesFromLocal, currentUser.id);
+    await hourlyService.addContributions(contributions, currentUser.id);
+    await hourlyService.addtaxes(taxes, currentUser.id);
 
     const response = await hourlyService.update(owned.id);
 

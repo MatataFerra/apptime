@@ -332,6 +332,7 @@ function TaxPicker({
               label={t("fields.name")}
               placeholder={t("fields.name_placeholder")}
               value={draft.name}
+              maxLength={60}
               autoFocus
               isError={!!errors.name}
               description={errors.name}

@@ -5,11 +5,9 @@ import { z } from "zod";
 
 import ShiftService from "@/services/Shift";
 import { type BatchResult, batchSchema, BatchShiftDates, saveBatch } from "@/services/Shift/batch";
+import { Breaks, Money } from "@/services/Shift/input";
 
-const HourlyBatchSchema = batchSchema(
-  { hourValue: z.number().min(0), unpaidBreaks: z.number().min(0) },
-  BatchShiftDates
-);
+const HourlyBatchSchema = batchSchema({ hourValue: Money, unpaidBreaks: Breaks }, BatchShiftDates);
 
 export type HourlyBatchInput = z.infer<typeof HourlyBatchSchema>;
 export type HourlyBatchResult = BatchResult;

@@ -117,3 +117,9 @@ export const TYPE_SHIFT = {
 
 /** Pay multiplier for a worked public holiday when the shift or Settings says nothing else. */
 export const DEFAULT_HOLIDAY_RATE = 1.5;
+
+/** Longest name an account can have. */
+export const MAX_USER_NAME = 80;
+
+/** Longest job name on a shift. */
+export const MAX_SHIFT_NAME = 120;

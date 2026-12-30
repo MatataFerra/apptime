@@ -1,23 +1,16 @@
 import type { Prisma } from "@prisma/client";
-import { differenceInMinutes, isValid } from "date-fns";
+import { differenceInMinutes } from "date-fns";
 import { z } from "zod";
 
 import ContributionService from "@/services/Contribution";
 import { ownEmployerId } from "@/services/Employer/owned";
+import { DateString, SalaryItemsInput, ShiftCurrency, ShiftName } from "@/services/Shift/input";
 import TaxService from "@/services/Tax";
 import UserService from "@/services/User";
 
 import { MAX_BATCH_DAYS, MAX_SHIFT_MINUTES, overlaps } from "@/utils/helpers/batchShifts";
 
 import prisma from "#/prisma/client";
-
-const DateString = z.string().refine((value) => isValid(new Date(value)), "invalid date");
-
-const SalaryItem = z.object({
-  name: z.string(),
-  value: z.number(),
-  description: z.string().nullable(),
-});
 
 /** One shift of a batch: its dates, positive and no longer than a day. */
 export const BatchShiftDates = z.object({ startDate: DateString, endDate: DateString });
@@ -33,11 +26,11 @@ export function batchSchema<
   Shift extends z.ZodType<{ startDate: string; endDate: string }>,
 >(fields: Fields, shift: Shift) {
   return z.object({
-    name: z.string().nullable(),
-    currency: z.string().nullable().optional(),
+    name: ShiftName.nullable(),
+    currency: ShiftCurrency.nullable().optional(),
     employerId: z.unknown().optional(),
-    taxes: z.array(SalaryItem),
-    contributions: z.array(SalaryItem),
+    taxes: SalaryItemsInput,
+    contributions: SalaryItemsInput,
     ...fields,
     shifts: z.array(shift.refine(validDuration, "invalid duration")).min(1).max(MAX_BATCH_DAYS),
   });
@@ -55,8 +48,8 @@ type Common = {
   name: string | null;
   currency?: string | null;
   employerId?: unknown;
-  taxes: z.infer<typeof SalaryItem>[];
-  contributions: z.infer<typeof SalaryItem>[];
+  taxes: z.output<typeof SalaryItemsInput>;
+  contributions: z.output<typeof SalaryItemsInput>;
 };
 
 type Context = {
@@ -65,13 +58,6 @@ type Context = {
 };
 
 type Model = "hourly" | "production";
-
-/** Only items with a name and a rate are saved, as in a single shift. */
-function salaryItems(items: Common["taxes"]) {
-  return items
-    .filter((item) => item.name && item.value)
-    .map(({ name, value, description }) => ({ name, value, description }));
-}
 
 /**
  * Saves several shifts at once for the signed-in user, all or nothing.
@@ -132,8 +118,8 @@ export async function saveBatch<D extends Common & { shifts: S[] }, S extends Sh
     if (accepted.length === 0) return { created: 0, skipped };
 
     const [taxes, contributions] = await Promise.all([
-      new TaxService(salaryItems(data.taxes), currentUser.id).create(),
-      new ContributionService(salaryItems(data.contributions), currentUser.id).create(),
+      new TaxService(data.taxes, currentUser.id).create(),
+      new ContributionService(data.contributions, currentUser.id).create(),
     ]);
 
     const ctx: Context = { shiftId, employerId: employerId ?? null };

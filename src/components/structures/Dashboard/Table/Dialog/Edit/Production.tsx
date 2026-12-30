@@ -24,6 +24,8 @@ import HolidayChoice, {
 } from "@/components/structures/ShiftForms/HolidayChoice";
 import Input from "@/components/ui/Input";
 
+import { MAX_SHIFT_NAME } from "@/utils/constants";
+
 import onEditShift from "@/server-actions/edit-shift";
 import { useTableStore } from "@/store/useTableStore";
 
@@ -168,7 +170,12 @@ function TableDialogEditProduction({ shift, user }: Props) {
 
   return (
     <form className="flex w-full flex-col gap-4" onSubmit={handleSubmit(onHandleEdit)}>
-      <Input type="text" label={ts("fields.job")} {...register("name")} />
+      <Input
+        type="text"
+        label={ts("fields.job")}
+        maxLength={MAX_SHIFT_NAME}
+        {...register("name")}
+      />
       <Input type="datetime-local" label={ts("fields.start")} {...register("startDate")} />
       <Input
         type="datetime-local"

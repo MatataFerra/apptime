@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import Password from "@/services/Auth/password";
 
+import { MAX_USER_NAME } from "@/utils/constants";
+
 /*
   Index Schemas:
 
@@ -25,14 +27,14 @@ import Password from "@/services/Auth/password";
 */
 
 const BaseShiftSchema = z.object({
-  startDate: z.string(),
-  endDate: z.string().nullable(),
-  name: z.string().nullable(),
+  startDate: z.string().max(100),
+  endDate: z.string().max(100).nullable(),
+  name: z.string().max(120).nullable(),
   amount: z.number().nullable(),
   isClosed: z.boolean(),
   isPublicHoliday: z.boolean(),
   publicHolidayWorked: z.boolean(),
-  notes: z.string().nullable(),
+  notes: z.string().max(2000).nullable(),
   unpaidBreaks: z.number().nullable(),
   shiftId: z.number().nullable(),
   /** ISO 4217; null means the user's default currency. */
@@ -160,8 +162,8 @@ const UserUpdateFieldsSchema = z.object({
   id: z.string().optional(),
   email: z.string().email().optional(),
   emailVerified: z.boolean().optional(),
-  image: z.string().nullable().optional(),
-  name: z.string().optional(),
+  image: z.string().max(2048).nullable().optional(),
+  name: z.string().max(MAX_USER_NAME).optional(),
   online: z.boolean().optional(),
   formCompleted: z.boolean().optional(),
   type_account: z.enum(["CREDENTIALS", "OAUTH"]).optional(),

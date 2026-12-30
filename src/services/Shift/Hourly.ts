@@ -69,9 +69,10 @@ class HourlyService implements HourlyInterface {
           ? (amountHolidayPayable = differenceInMinutes(end, start))
           : (amount = differenceInMinutes(end, start));
       } else {
-        amount = differenceInMinutes(end, startOfDay(end));
         // Up to the next midnight: endOfDay (23:59:59.999) dropped the last minute.
         amountHolidayPayable = differenceInMinutes(addDays(startOfDay(start), 1), start);
+        // Everything after it, whole days in between included.
+        amount = differenceInMinutes(end, start) - amountHolidayPayable;
       }
     }
 

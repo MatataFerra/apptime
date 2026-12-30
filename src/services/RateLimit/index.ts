@@ -10,6 +10,28 @@ export type RateLimitRule = {
 };
 
 /**
+ * Rows are kept this long, well past the longest window (an hour). Keys
+ * carry emails and IPs, so they aren't kept once they've stopped limiting.
+ */
+const KEEP_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Drops the rows nobody needs anymore. Runs when a new key shows up, which
+ * is when the table grows. An account's rows aren't deleted with it: signing
+ * up again would start with a fresh budget of emails.
+ */
+async function purgeExpired(now: Date) {
+  try {
+    await prisma.actionRateLimit.deleteMany({
+      where: { windowStart: { lt: new Date(now.getTime() - KEEP_MS) } },
+    });
+  } catch (error) {
+    // eslint-disable-next-line no-console -- cleanup only, the limit still holds
+    console.error("[rate-limit] purge failed", error);
+  }
+}
+
+/**
  * Counts one request for `key` and says whether it's within `rule`. Fixed
  * window, stored in ActionRateLimit so it holds across server instances.
  *
@@ -45,11 +67,12 @@ export async function consumeRateLimit(key: string, rule: RateLimitRule) {
   // is taken; go back to competing for a slot in that window.
   try {
     await prisma.actionRateLimit.create({ data: { key, count: 1, windowStart: now } });
-    return true;
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
+    return takeSlot();
   }
-  return takeSlot();
+  await purgeExpired(now);
+  return true;
 }
 
 function isUniqueViolation(error: unknown) {

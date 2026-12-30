@@ -1,12 +1,23 @@
+import { parseISO, subYears } from "date-fns";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getRateTable } from "@/services/ExchangeRates";
 import { dayKey } from "@/services/ExchangeRates/convert";
+import { consumeRateLimit } from "@/services/RateLimit";
 
-import { getRequestSession } from "@/utils/auth/session";
+import { getRequestUserId } from "@/utils/auth/session";
 
-const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+/** A real calendar day (2025-99-99 isn't one), YYYY-MM-DD. */
+const Day = z.iso.date();
+/**
+ * Longest range answered: each day is a row per currency. Older days are
+ * left out and the client converts them with the earliest rate it gets.
+ */
+const MAX_YEARS = 5;
+/** The app asks once an hour per range; this leaves plenty of room. */
+const PER_USER = { window: 10 * 60, max: 60 };
+
 const Query = z.object({
   from: Day,
   to: Day,
@@ -21,7 +32,8 @@ const Query = z.object({
  * from the ExchangeRate table (filled from Frankfurter as needed).
  */
 export async function GET(req: NextRequest) {
-  if (!(await getRequestSession(req))) {
+  const userId = await getRequestUserId(req);
+  if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -31,9 +43,17 @@ export async function GET(req: NextRequest) {
   }
 
   const today = dayKey(new Date());
-  const from = parsed.data.from < "1999-01-04" ? "1999-01-04" : parsed.data.from;
   const to = parsed.data.to > today ? today : parsed.data.to;
+  const oldest = dayKey(subYears(parseISO(to), MAX_YEARS));
+  const from = [parsed.data.from, oldest, "1999-01-04"].sort().at(-1)!;
   if (from > to) return NextResponse.json({ base: "EUR", rates: {} });
+
+  if (!(await consumeRateLimit(`rates:user:${userId}`, PER_USER))) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(PER_USER.window) } }
+    );
+  }
 
   const rates = await getRateTable(from, to, parsed.data.quotes);
   return NextResponse.json(
