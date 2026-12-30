@@ -13,7 +13,7 @@ import {
   min as minDate,
   startOfMonth,
 } from "date-fns";
-import { Ban, CircleAlert, MoonStar } from "lucide-react";
+import { Ban, ChevronRight, CircleAlert, MoonStar } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
@@ -25,8 +25,11 @@ import {
 
 import type { SavedEmployer } from "@/types";
 
+import { PATH_NAMES } from "@/utils/constants/pathnames";
 import { cn } from "@/utils/helpers/styleMerger";
 import useDateLocale from "@/hooks/useDateLocale";
+
+import { Link } from "@/i18n/navigation";
 
 /** 7.5 -> "7.5", 8 -> "8" (in the app's language). */
 function useHours() {
@@ -145,10 +148,39 @@ export function ReportSummary({ report }: { report: VisaReport }) {
   );
 }
 
-/** Days that count but still miss something. Amber, not red: nothing is wrong with them. */
-export function AssumedNotice({ days }: { days: number }) {
+/** Where what a block misses is filled in; null when there's nothing to fill in, only to check. */
+function completeHref({ employerId, reason }: ReportEmployerBlock) {
+  if (employerId === null) return `${PATH_NAMES.DASHBOARD}?employer=none`;
+  return reason === "recovery" ? null : `${PATH_NAMES.EMPLOYERS}?edit=${employerId}`;
+}
+
+/**
+ * Days that count but still miss something, with a way to complete each
+ * one. Amber, not red: nothing is wrong with them.
+ */
+export function AssumedNotice({
+  report,
+  byId,
+}: {
+  report: VisaReport;
+  byId: Map<number, SavedEmployer>;
+}) {
   const t = useTranslations("extensions.assumed_notice");
+  const te = useTranslations("extensions.employers");
+  const days = report.assumedDays;
   if (days === 0) return null;
+  const blocks = report.employers.filter((block) => block.status === "assumed");
+
+  function describe(block: ReportEmployerBlock) {
+    if (block.employerId === null) {
+      return [t("no_employer", { count: block.shifts }), t("choose_employer")];
+    }
+    const reason =
+      block.reason && block.reason !== "no_employer"
+        ? te(`reasons.${block.reason}`, { postcode: "" })
+        : "";
+    return [byId.get(block.employerId)?.name ?? "", reason];
+  }
 
   return (
     <div
@@ -156,9 +188,33 @@ export function AssumedNotice({ days }: { days: number }) {
       className="flex gap-3 rounded-xl bg-warning-soft px-4 py-3 text-[0.8125rem] text-ink"
     >
       <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-      <div className="flex flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="font-semibold text-warning">{t("title", { count: days })}</p>
         <p className="text-ink-muted">{t("body")}</p>
+        <ul className="mt-1 divide-y divide-warning/20">
+          {blocks.map((block) => {
+            const [title, missing] = describe(block);
+            const href = completeHref(block);
+            const text = (
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-semibold text-ink">{title}</span>
+                <span className="text-ink-muted">{missing}</span>
+              </span>
+            );
+            return (
+              <li key={String(block.employerId)}>
+                {href ? (
+                  <Link href={href} className="flex min-h-11 items-center gap-2 py-2">
+                    {text}
+                    <ChevronRight className="size-4 shrink-0 text-warning" aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <span className="flex min-h-11 items-center py-2">{text}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );

@@ -10,9 +10,13 @@ const mocks = vi.hoisted(() => ({
   remove: vi.fn(),
   hourly: [] as unknown[],
   production: [] as unknown[],
+  search: "",
 }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(mocks.search),
+}));
 vi.mock("@/services/Toast", () => ({ default: vi.fn() }));
 vi.mock("@/server-actions/edit-shifts-batch", () => ({ default: mocks.edit }));
 vi.mock("@/server-actions/delete-shifts-batch", () => ({ default: mocks.remove }));
@@ -145,7 +149,11 @@ describe("Dashboard history", () => {
     renderHistory();
 
     expect(screen.getAllByTestId("history-row")).toHaveLength(4);
-    expect(screen.getAllByText(/Berry Farm ·/)).toHaveLength(2);
+    expect(
+      screen
+        .getAllByTestId("history-row")
+        .filter((r) => /Berry Farm · (8h|100 pieces)/.test(r.textContent ?? ""))
+    ).toHaveLength(2);
 
     await pickEmployer(user, "Berry Farm");
     expect(screen.getAllByTestId("history-row")).toHaveLength(2);
@@ -326,6 +334,18 @@ describe("Dashboard history", () => {
       // The click the browser sends after lifting the finger doesn't uncheck it.
       fireEvent.click(screen.getAllByTestId("history-row")[0]);
       expect(screen.getAllByTestId("history-row")[0]).toHaveAttribute("aria-checked", "true");
+    });
+
+    test("from the visa report: only shifts without employer, ready to select", () => {
+      mocks.search = "employer=none";
+      renderHistory();
+      mocks.search = "";
+      expect(useHistorySelection.getState().active).toBe(true);
+      const none = [...mocks.hourly, ...mocks.production].filter(
+        (shift) => (shift as HourlyType).employerId === null
+      );
+      expect(none.length).toBeGreaterThan(0);
+      expect(screen.getAllByTestId("history-row")).toHaveLength(none.length);
     });
 
     test("a short tap or a scroll doesn't", () => {

@@ -70,7 +70,7 @@ describe("Production, several days", () => {
       target: { value: "2026-10-05T07:00" },
     });
     fireEvent.change(screen.getByLabelText("Repeat until"), { target: { value: "2026-10-07" } });
-    await user.type(screen.getByLabelText(/^Value per item/), "38");
+    await user.type(screen.getByLabelText(/^Value per piece/), "38");
 
     // No quantity yet: every day is flagged and saving is blocked.
     expect(screen.getByText(/3 days have no quantity/)).toBeInTheDocument();
@@ -85,12 +85,12 @@ describe("Production, several days", () => {
     await user.type(tuesday, "6.5");
 
     // 4 + 6.5 + 4 bins at $38.
-    expect(screen.getByText("14.5 items · $551.00")).toBeInTheDocument();
+    expect(screen.getByText("14.5 pieces · $551.00")).toBeInTheDocument();
 
     // Unticking a day leaves its quantity out of the totals.
     const list = screen.getByRole("list");
     await user.click(within(list).getAllByRole("checkbox")[2]);
-    expect(screen.getByText("10.5 items · $399.00")).toBeInTheDocument();
+    expect(screen.getByText("10.5 pieces · $399.00")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Review 2 shifts" }));
     await user.click(await screen.findByRole("button", { name: "Save 2 shifts" }));

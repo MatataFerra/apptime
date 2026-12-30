@@ -4,11 +4,12 @@ import { type FormEvent, useMemo, useState } from "react";
 
 import { isPast } from "date-fns";
 import { LoaderCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { withContributions } from "@/services/Contribution/math";
 import Pay from "@/services/Pay";
 import ShiftService from "@/services/Shift";
+import { formatHours } from "@/services/Summary";
 
 import type { SavedEmployer } from "@/types";
 
@@ -71,6 +72,7 @@ type Draft = {
  */
 function BatchForm({ onStartOver }: { onStartOver: () => void }) {
   const t = useTranslations("shift");
+  const language = useLocale();
   const tb = useTranslations("shift.batch");
   const tv = useTranslations("validation");
   const money = useMoney();
@@ -205,7 +207,7 @@ function BatchForm({ onStartOver }: { onStartOver: () => void }) {
 
   // Days with their own hours that are still going to be saved.
   const ownHours = chosen.filter((day) => schedule.edited.has(day.key)).length;
-  const hoursText = ShiftService.convertDifferenceInHHmm(totals.minutes).text;
+  const hoursText = formatHours(totals.minutes, language, 2);
 
   return (
     <Stack orientation="vertical" spacing={4} classes="w-full">

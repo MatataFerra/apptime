@@ -29,7 +29,7 @@ vi.mock("@/utils/auth/session", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-import { onUpdateSalaryItem } from "@/server-actions/salary-items";
+import { onCreateSalaryItem, onUpdateSalaryItem } from "@/server-actions/salary-items";
 
 const incomeTax = {
   id: 1,
@@ -45,6 +45,34 @@ beforeEach(() => {
   vi.clearAllMocks();
   db.user.findUnique.mockResolvedValue({ id: "u1" });
   db.hourly.update.mockResolvedValue({ id: 0 });
+});
+
+describe("onCreateSalaryItem", () => {
+  const item = { kind: "tax" as const, name: "Income tax", value: 10.5, description: null };
+
+  test("saves it for the signed-in user", async () => {
+    db.tax.findFirst.mockResolvedValueOnce(null);
+    db.tax.create.mockResolvedValueOnce({ id: 9 });
+    expect(await onCreateSalaryItem(item)).toEqual({ ok: true });
+    expect(db.tax.create).toHaveBeenCalledWith({
+      data: { userId: "u1", name: "Income tax", value: 10.5, description: null },
+    });
+  });
+
+  test("one removed before comes back instead of a second one", async () => {
+    db.tax.findFirst.mockResolvedValueOnce({ ...incomeTax, archived: true });
+    expect(await onCreateSalaryItem(item)).toEqual({ ok: true });
+    expect(db.tax.create).not.toHaveBeenCalled();
+    expect(db.tax.update).toHaveBeenCalledWith({ where: { id: 1 }, data: { archived: false } });
+  });
+
+  test("a rate over 100 is refused", async () => {
+    expect(await onCreateSalaryItem({ ...item, value: 101 })).toEqual({
+      ok: false,
+      error: "check_name_rate",
+    });
+    expect(db.tax.create).not.toHaveBeenCalled();
+  });
 });
 
 describe("onUpdateSalaryItem", () => {

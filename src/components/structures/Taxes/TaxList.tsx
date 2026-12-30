@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import Toast from "@/services/Toast";
@@ -20,6 +20,7 @@ import useErrorMessage from "@/hooks/useErrorMessage";
 import useSalaryItems from "@/hooks/useSalaryItems";
 
 import {
+  onCreateSalaryItem,
   onRemoveSalaryItem,
   onUpdateSalaryItem,
   type SalaryItemKind,
@@ -41,21 +42,21 @@ function today() {
 const FIELD =
   "h-11 w-full rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem] text-ink outline-hidden focus:border-accent";
 
-/** Edit form for one item. Warns when the change reaches saved shifts. */
+/** Form for one item, new without `item`. Warns when a change reaches saved shifts. */
 function ItemEditor({
   item,
   busy,
   onCancel,
   onSave,
 }: {
-  item: SavedSalaryItem;
+  item?: SavedSalaryItem;
   busy: boolean;
   onCancel: () => void;
   onSave: (draft: Draft) => void;
 }) {
-  const [name, setName] = useState(item.name);
-  const [value, setValue] = useState(String(item.value));
-  const [description, setDescription] = useState(item.description ?? "");
+  const [name, setName] = useState(item?.name ?? "");
+  const [value, setValue] = useState(item ? String(item.value) : "");
+  const [description, setDescription] = useState(item?.description ?? "");
   const nameId = useId();
   const valueId = useId();
   const noteId = useId();
@@ -67,9 +68,11 @@ function ItemEditor({
   const rate = Number(value);
   const validRate = value.trim() !== "" && Number.isFinite(rate) && rate >= 0 && rate <= 100;
   const valid = name.trim() !== "" && validRate;
-  const rateChanged = validRate && (rate !== Number(item.value) || name.trim() !== item.name);
+  const rateChanged =
+    !!item && validRate && (rate !== Number(item.value) || name.trim() !== item.name);
   // Only worth asking when saved shifts would be affected.
-  const askScope = rateChanged && item.uses > 0;
+  const uses = item?.uses ?? 0;
+  const askScope = rateChanged && uses > 0;
   const validDay = scope === "all" || /^\d{4}-\d{2}-\d{2}$/.test(fromDay);
 
   return (
@@ -130,7 +133,7 @@ function ItemEditor({
       {askScope ? (
         <div className="flex flex-col gap-2.5 rounded-xl bg-warning-soft px-3 py-3">
           <p className="text-[0.8125rem] font-medium text-ink">
-            {t("scope_question", { count: item.uses })}
+            {t("scope_question", { count: uses })}
           </p>
           <Segmented
             label={t("scope_label")}
@@ -296,7 +299,40 @@ function ItemRow({
   );
 }
 
-/** The user's saved taxes and contributions: rename, change the rate, remove. */
+/** "Add a tax", which opens the form in its place. */
+function AddItem({ kind, onAdded }: { kind: SalaryItemKind; onAdded: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const t = useTranslations("taxes");
+  const errorMessage = useErrorMessage();
+
+  async function save({ name, value, description }: Draft) {
+    setBusy(true);
+    const result = await onCreateSalaryItem({ kind, name, value, description }).catch(() => null);
+    setBusy(false);
+    if (!result?.ok) {
+      Toast({ type: "error", message: t("save_failed"), description: errorMessage(result?.error) });
+      return;
+    }
+    await onAdded();
+    setOpen(false);
+  }
+
+  if (open) return <ItemEditor busy={busy} onCancel={() => setOpen(false)} onSave={save} />;
+
+  return (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      className="flex h-12 w-full items-center justify-center gap-2 text-[0.9375rem] font-semibold text-accent transition-colors hover:bg-surface-sunken focus-visible:bg-surface-sunken"
+    >
+      <Plus className="size-4" aria-hidden="true" />
+      {kind === "tax" ? t("add_tax") : t("add_contribution")}
+    </button>
+  );
+}
+
+/** The user's saved taxes and contributions: add, rename, change the rate, remove. */
 function TaxList() {
   const queryClient = useQueryClient();
   const { data, isLoading } = useSalaryItems();
@@ -337,6 +373,7 @@ function TaxList() {
               <ItemRow key={item.id} item={item} kind={group.kind} onChanged={refresh} />
             ))
           )}
+          <AddItem kind={group.kind} onAdded={refresh} />
         </Section>
       ))}
     </>

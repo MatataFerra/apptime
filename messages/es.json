@@ -160,7 +160,8 @@
       "not_sent": "No pudimos enviarlo. Inténtalo de nuevo en un momento.",
       "too_many": "Demasiados emails a esta dirección. Inténtalo de nuevo en una hora.",
       "sign_out": "Cerrar sesión"
-    }
+    },
+    "back_to_login": "Volver a iniciar sesión"
   },
   "email": {
     "fallback": "¿El botón no funciona? Copia este enlace en tu navegador:",
@@ -248,7 +249,7 @@
       "create_employer_for_shift": "Crear empleador para este turno",
       "search_employer": "Buscar empleador",
       "new_employer_name": "Nombre del nuevo empleador",
-      "new_employer_hint": "Se guarda con el pago por hora y la moneda de este turno. El resto lo completás en Empleadores.",
+      "new_employer_hint": "Se guarda con el pago por hora y la moneda de este turno. El resto lo completas en Empleadores.",
       "new_employer_failed": "No se pudo guardar el empleador",
       "cancel": "Cancelar",
       "save_employer": "Guardar",
@@ -331,7 +332,7 @@
       "quantity_default": "Cantidad por día",
       "quantity_hint": "Se copia a todos los días; cámbiala en cualquiera abajo",
       "quantity_for": "Cantidad, {day}",
-      "items": "{count, plural, one {# unidad} other {# unidades}}",
+      "items": "{count, plural, one {# pieza} other {# piezas}}",
       "quantity_missing": "{count, plural, one {# día no tiene cantidad: complétala o desmárcalo.} other {# días no tienen cantidad: complétalas o desmárcalos.}}",
       "edit_hours": "Cambiar horario, {day}",
       "day_start": "Entrada",
@@ -714,8 +715,7 @@
       "employer_archived": "(eliminado)",
       "hourly_shift": "Turno por hora",
       "piece_shift": "Turno por pieza",
-      "hourly_detail": "{hours} · {rate}/h",
-      "pieces_detail": "{count, plural, one {# pieza} other {# piezas}} × {value}",
+      "pieces_detail": "{count, plural, one {# pieza} other {# piezas}}",
       "holiday_worked": "Feriado, trabajado ×{rate, number}",
       "holiday_off": "Feriado, día libre",
       "net": "{amount} neto",
@@ -851,7 +851,7 @@
       "monday": "Lunes",
       "sunday": "Domingo",
       "none": "Ninguno",
-      "item_value": "Valor por unidad",
+      "item_value": "Valor por pieza",
       "item_value_hint": "Se completa en Producción.",
       "out_of_range": "Tiene que ser un número entre {min, number} y {max, number}."
     },
@@ -870,7 +870,7 @@
     },
     "goal": {
       "title": "Objetivo de ingresos",
-      "description": "Se ve en la Home, antes de impuestos, en {currency}.",
+      "description": "Se ve en Inicio, antes de impuestos, en {currency}.",
       "amount": "Objetivo",
       "amount_hint": "Déjalo vacío para no tener objetivo.",
       "period": "Cada",
@@ -884,7 +884,6 @@
       "name_hint": "Tu nombre completo",
       "about_you": "Sobre ti",
       "city": "Ciudad",
-      "city_hint": "Tu ciudad",
       "country": "País",
       "select_country": "Elige tu país",
       "search_country": "Busca tu país"
@@ -1041,7 +1040,8 @@
         "no_postcode": "agrega el código postal para revisarlo",
         "recovery": "solo en zonas declaradas: revísalo en Home Affairs",
         "no_work_type": "elige el tipo de trabajo"
-      }
+      },
+      "only_name": "Solo el nombre es obligatorio. El resto puede esperar."
     },
     "paste": {
       "label": "Pega cualquier texto con sus datos: una firma de email, un recibo de sueldo, el aviso de trabajo",
@@ -1109,7 +1109,7 @@
     "my_taxes": "Mis impuestos",
     "my_contributions": "Mis contribuciones",
     "taxes_description": "Los que puedes elegir al guardar un turno.",
-    "empty": "Todavía ninguno. Agrega uno al guardar un turno y aparecerá aquí.",
+    "empty": "Todavía no hay ninguno.",
     "fields": {
       "name": "Nombre",
       "rate": "Tasa",
@@ -1139,7 +1139,9 @@
     "not_used": "Todavía sin usar",
     "edit_label": "Editar {name}",
     "remove_label": "Quitar {name}",
-    "my_contributions_description": "Se suman al pago de los turnos que las usan. Se agregan desde el formulario de cada turno."
+    "my_contributions_description": "Se suman al pago de los turnos que las usan.",
+    "add_tax": "Agregar impuesto",
+    "add_contribution": "Agregar contribución"
   },
   "extensions": {
     "program_label": "Visa",
@@ -1191,7 +1193,9 @@
     },
     "assumed_notice": {
       "title": "{count, plural, one {# día por confirmar} other {# días por confirmar}}",
-      "body": "Cuentan, pero falta algo: el empleador del turno (con su país), o el tipo de trabajo y el código postal del empleador. Complétalos en el Panel o en Empleadores."
+      "body": "Cuentan, pero hay algo que completar o revisar:",
+      "no_employer": "{count, plural, one {# turno sin empleador} other {# turnos sin empleador}}",
+      "choose_employer": "Elige para quién fue"
     },
     "excluded": "{count, plural, one {Queda fuera # turno de un empleador de otro país.} other {Quedan fuera # turnos de empleadores de otros países.}}",
     "gaps": {

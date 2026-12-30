@@ -160,7 +160,8 @@
       "not_sent": "We couldn't send it. Try again in a moment.",
       "too_many": "Too many emails to this address. Try again in an hour.",
       "sign_out": "Sign out"
-    }
+    },
+    "back_to_login": "Back to log in"
   },
   "email": {
     "fallback": "Button not working? Copy this link into your browser:",
@@ -236,7 +237,7 @@
       "job_name": "Name of your job",
       "time_worked": "Time worked",
       "pieces": "Pieces",
-      "item_value": "Value per item",
+      "item_value": "Value per piece",
       "item_value_hint": "Per bin, box or piece",
       "quantity": "Quantity",
       "paid_in": "Paid in",
@@ -331,7 +332,7 @@
       "quantity_default": "Quantity per day",
       "quantity_hint": "Fills every day; change any day below",
       "quantity_for": "Quantity, {day}",
-      "items": "{count, plural, one {# item} other {# items}}",
+      "items": "{count, plural, one {# piece} other {# pieces}}",
       "quantity_missing": "{count, plural, one {# day has no quantity: fill it in or untick it.} other {# days have no quantity: fill them in or untick them.}}",
       "edit_hours": "Change hours, {day}",
       "day_start": "Starts",
@@ -714,8 +715,7 @@
       "employer_archived": "(removed)",
       "hourly_shift": "Hourly shift",
       "piece_shift": "Per piece shift",
-      "hourly_detail": "{hours} · {rate}/h",
-      "pieces_detail": "{count, plural, one {# piece} other {# pieces}} × {value}",
+      "pieces_detail": "{count, plural, one {# piece} other {# pieces}}",
       "holiday_worked": "Holiday, worked {rate, number}×",
       "holiday_off": "Holiday, day off",
       "net": "{amount} net",
@@ -851,7 +851,7 @@
       "monday": "Monday",
       "sunday": "Sunday",
       "none": "None",
-      "item_value": "Value per item",
+      "item_value": "Value per piece",
       "item_value_hint": "Fills Production.",
       "out_of_range": "It has to be a number from {min, number} to {max, number}."
     },
@@ -884,7 +884,6 @@
       "name_hint": "Your full name",
       "about_you": "About you",
       "city": "City",
-      "city_hint": "Your city",
       "country": "Country",
       "select_country": "Select your country",
       "search_country": "Search your country"
@@ -1041,7 +1040,8 @@
         "no_postcode": "add the postcode to check",
         "recovery": "only in declared areas: check on Home Affairs",
         "no_work_type": "choose the kind of work"
-      }
+      },
+      "only_name": "Only the name is required. The rest can wait."
     },
     "paste": {
       "label": "Paste anything with their details: an email signature, a payslip, the job ad",
@@ -1109,7 +1109,7 @@
     "my_taxes": "My taxes",
     "my_contributions": "My contributions",
     "taxes_description": "The ones you can pick when you save a shift.",
-    "empty": "None yet. Add one when you save a shift and it shows up here.",
+    "empty": "None yet.",
     "fields": {
       "name": "Name",
       "rate": "Rate",
@@ -1139,7 +1139,9 @@
     "not_used": "Not used yet",
     "edit_label": "Edit {name}",
     "remove_label": "Remove {name}",
-    "my_contributions_description": "Added to the pay of the shifts that use them. You add them from each shift's form."
+    "my_contributions_description": "Added to the pay of the shifts that use them.",
+    "add_tax": "Add a tax",
+    "add_contribution": "Add a contribution"
   },
   "extensions": {
     "program_label": "Visa",
@@ -1191,7 +1193,9 @@
     },
     "assumed_notice": {
       "title": "{count, plural, one {# day to confirm} other {# days to confirm}}",
-      "body": "They count, but something is missing: the shift's employer (with its country), or the employer's kind of work and postcode. Complete them in the Dashboard or in Employers."
+      "body": "They count, but something is missing or needs a check:",
+      "no_employer": "{count, plural, one {# shift without an employer} other {# shifts without an employer}}",
+      "choose_employer": "Choose who it was for"
     },
     "excluded": "{count, plural, one {# shift for an employer in another country is left out.} other {# shifts for employers in other countries are left out.}}",
     "gaps": {

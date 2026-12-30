@@ -377,6 +377,8 @@ function EmployerForm({
           </p>
         ) : null}
 
+        <p className="text-[0.8125rem] text-ink-muted">{t("only_name")}</p>
+
         {(filled.size > 0 || currencyFilled) && !helper ? (
           <p className="rounded-xl bg-accent-soft/40 px-3 py-2 text-[0.8125rem] text-ink">
             {t("filled_hint")}

@@ -3,11 +3,12 @@
 import { type PropsWithChildren, useEffect, useMemo } from "react";
 
 import { differenceInMinutes, isPast } from "date-fns";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { withContributions } from "@/services/Contribution/math";
 import Pay from "@/services/Pay";
 import ShiftService from "@/services/Shift";
+import { formatHours } from "@/services/Summary";
 
 import ShiftReviewDialog from "@/components/structures/share/ShiftReviewDialog";
 
@@ -23,6 +24,7 @@ function DialogHourly({ children }: PropsWithChildren) {
   const money = useMoney();
   const humanize = useShortDateTime();
   const t = useTranslations("shift");
+  const language = useLocale();
   const holidayRate = useUser().data?.config?.holidayRate;
   const {
     values: {
@@ -61,10 +63,9 @@ function DialogHourly({ children }: PropsWithChildren) {
   });
 
   const totalTimeWorked = useMemo(() => {
-    const getDifference = differenceInMinutes(formatEnd, formatStart);
-    // "8h 30m" reads the same in every language.
-    return ShiftService.convertDifferenceInHHmm(getDifference).text;
-  }, [formatEnd, formatStart]);
+    const minutes = differenceInMinutes(formatEnd, formatStart);
+    return isNaN(minutes) ? "–" : formatHours(minutes, language, 2);
+  }, [formatEnd, formatStart, language]);
 
   const calculateEarn = useMemo(() => {
     const prepareShift = {

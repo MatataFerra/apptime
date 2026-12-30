@@ -121,7 +121,7 @@ function VisaReport() {
       ) : (
         <>
           <ReportSummary report={report} />
-          <AssumedNotice days={report.assumedDays} />
+          <AssumedNotice report={report} byId={byId} />
           <ReportGaps report={report} />
           <ReportEmployers report={report} byId={byId} />
           <ReportCalendar report={report} weekStartsOn={weekStartsOn} />

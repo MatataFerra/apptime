@@ -76,6 +76,12 @@ vi.mock("@/hooks/useUser", () => ({
   default: () => ({ data: { config: { weekStartsOn: "monday" } } }),
 }));
 
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
+
 import VisaReport from "@/components/structures/Extensions/VisaReport";
 
 import { renderWithIntl } from "#/__test__/utils/intl";
@@ -87,6 +93,10 @@ describe("Visa report", () => {
     // From the first Australian shift to today: 2 confirmed days + 1 assumed.
     expect(screen.getByTestId("visa-total-days")).toHaveTextContent("3");
     expect(screen.getByText(/1 day to confirm/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /1 shift without an employer/ })).toHaveAttribute(
+      "href",
+      "/dashboard?employer=none"
+    );
     expect(screen.getAllByTestId("visa-gap")).toHaveLength(1);
     expect(screen.getByText("Berry Farm")).toBeInTheDocument();
     expect(screen.getByText("Shifts without employer")).toBeInTheDocument();

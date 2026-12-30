@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { Hourly, Production } from "@prisma/client";
 import { format } from "date-fns";
 import { ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
@@ -34,6 +35,7 @@ import Content from "@/components/structures/Dashboard/Table/Dialog/Content";
 import TableDialog from "@/components/structures/Dashboard/Table/Dialog/Dialog";
 import Skeleton from "@/components/ui/Skeleton";
 
+import { scrollToSettled } from "@/utils/helpers/scrollToSettled";
 import { cn } from "@/utils/helpers/styleMerger";
 import useDashboard from "@/hooks/useDashboard";
 import useDateLocale from "@/hooks/useDateLocale";
@@ -53,18 +55,10 @@ const FILTERS: Filter[] = ["all", "hourly", "production"];
 
 type Translate = ReturnType<typeof useTranslations<"dashboard.history">>;
 
-function detail(
-  entry: HistoryEntry,
-  money: (value: number) => string,
-  t: Translate,
-  language: string
-) {
-  if (entry.kind === "hourly") {
-    const rate = (entry.shift as Hourly).hourValue;
-    return t("hourly_detail", { hours: formatHours(entry.minutes, language), rate: money(rate) });
-  }
-  const { itemQuantity, itemValue } = entry.shift as Production;
-  return t("pieces_detail", { count: itemQuantity ?? 0, value: money(itemValue ?? 0) });
+/** How much work; the rate is one tap away, in the shift. */
+function detail(entry: HistoryEntry, t: Translate, language: string) {
+  if (entry.kind === "hourly") return formatHours(entry.minutes, language);
+  return t("pieces_detail", { count: (entry.shift as Production).itemQuantity ?? 0 });
 }
 
 /** A row while selecting: tapping it checks it, the date badge becomes the checkbox. */
@@ -161,9 +155,12 @@ function HistoryRow({ entry }: { entry: HistoryEntry }) {
           <span className="truncate text-[0.9375rem] font-semibold text-ink">
             {entry.name || (isHourly ? t("hourly_shift") : t("piece_shift"))}
           </span>
-          <span className="truncate text-[0.8125rem] text-ink-muted">
-            {employer?.name ?? (isHourly ? t("filters.hourly") : t("filters.production"))} ·{" "}
-            {detail(entry, money, t, language)}
+          {/* A long employer name is cut, never the hours. */}
+          <span className="flex text-[0.8125rem] text-ink-muted">
+            <span className="truncate">
+              {employer?.name ?? (isHourly ? t("filters.hourly") : t("filters.production"))}
+            </span>
+            <span className="shrink-0 whitespace-pre"> · {detail(entry, t, language)}</span>
           </span>
           {entry.holiday ? (
             <span className="mt-0.5 w-fit rounded-full bg-fast-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-fast-ink">
@@ -297,13 +294,19 @@ function MonthSection({ month }: { month: MonthGroup }) {
  * Every saved shift, grouped by month: what, when, how much and after tax.
  * Each month starts with its last 7 worked days.
  * Tap a shift for the details, to edit or to delete it.
+ *
+ * "?employer=none" (the visa report's "shifts without an employer") opens
+ * on those shifts, ready to pick the ones to give an employer.
  */
 function ShiftHistory() {
   const currency = useCurrency();
   const t = useTranslations("dashboard.history");
   const locale = useDateLocale();
+  const linked = useSearchParams().get("employer") === "none";
   const [filter, setFilter] = useState<Filter>("all");
-  const [employer, setEmployer] = useState<EmployerFilterValue>("all");
+  const [employer, setEmployer] = useState<EmployerFilterValue>(() => (linked ? "none" : "all"));
+  const startSelecting = useHistorySelection((state) => state.start);
+  const top = useRef<HTMLDivElement>(null);
   const { isDateFiltered } = useDashboard();
   const { data: hourlyData, isLoading: loadingHourly } = useHourlyShifts();
   const { data: productionData, isLoading: loadingProduction } = useProductionShifts();
@@ -319,7 +322,14 @@ function ShiftHistory() {
     if (!isDateFiltered && productionData) setInitialProductions(productionData);
   }, [productionData, isDateFiltered, setInitialProductions]);
 
-  if (loadingHourly || loadingProduction) {
+  const loading = loadingHourly || loadingProduction;
+  useEffect(() => {
+    if (!linked || loading) return;
+    startSelecting();
+    if (top.current) return scrollToSettled(top.current);
+  }, [linked, loading, startSelecting]);
+
+  if (loading) {
     return <Skeleton classes="h-64 w-full rounded-xl" />;
   }
 
@@ -328,7 +338,7 @@ function ShiftHistory() {
   const months = groupByMonth(entries, currency, locale);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={top} className="flex scroll-mt-28 flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <div role="radiogroup" aria-label={t("filter_label")} className="flex shrink-0 gap-2">
           {FILTERS.map((f) => (
