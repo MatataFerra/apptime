@@ -4,8 +4,8 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')()
 const isDev = process.env.NODE_ENV === 'development'
 
 /**
- * Sent with every response. No script-src CSP yet (the theme script is
- * inline and would need nonces); these directives don't affect scripts.
+ * Sent with every response. Pages get a longer Content-Security-Policy from
+ * the proxy, with script-src: src/utils/security/csp.ts repeats this one.
  */
 const securityHeaders = [
   {

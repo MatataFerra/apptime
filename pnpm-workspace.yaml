@@ -14,3 +14,13 @@ allowBuilds:
   prisma: true
   sharp: true
   unrs-resolver: true
+
+# Patched versions of indirect dependencies whose parents still pin a
+# vulnerable one (pnpm audit). Each can go once the parent moves past it.
+overrides:
+  # prisma > @prisma/config: GHSA-7589-6fvf-x4pw
+  effect@<3.22.1: ^3.22.1
+  # prisma: GHSA-f763-mv98-7rv9
+  mysql2@<3.25.0: ^3.25.0
+  # @react-email/render > html-to-text > htmlparser2: GHSA-42h4-gpjh-8xhf and others
+  domutils@<4.1.0: ^4.1.0

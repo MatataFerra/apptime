@@ -6,11 +6,12 @@ import { decideAccess, localeOf } from "@/services/Router/access";
 import ut from "@/services/Utilities";
 
 import { auth } from "@/utils/auth";
+import { pagePolicy } from "@/utils/security/csp";
 
 /**
- * Locale, mobile-only and sign-in checks for every page. Which page needs
- * what lives in ROUTE_RULES (services/Router/access.ts); API routes check
- * the session themselves.
+ * Locale, mobile-only and sign-in checks for every page, and its
+ * Content-Security-Policy. Which page needs what lives in ROUTE_RULES
+ * (services/Router/access.ts); API routes check the session themselves.
  */
 export default async function proxy(req: NextRequest) {
   const decision = await decideAccess({
@@ -37,7 +38,12 @@ export default async function proxy(req: NextRequest) {
     const headers = new Headers(req.headers);
     const locale = localeOf(req.nextUrl.pathname);
     if (locale) headers.set("X-NEXT-INTL-LOCALE", locale);
-    return NextResponse.next({ request: { headers } });
+    // On the request for Next to read the nonce, on the response for the browser.
+    const csp = pagePolicy();
+    headers.set("Content-Security-Policy", csp);
+    const response = NextResponse.next({ request: { headers } });
+    response.headers.set("Content-Security-Policy", csp);
+    return response;
   }
 
   const url = req.nextUrl.clone();
