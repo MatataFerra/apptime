@@ -329,12 +329,6 @@ const FastChargeFormSchema = z.object({
   "unpaid-breaks": z.string().nullable(),
 });
 
-const FastChargeFormCheckDataSchema = z.object({
-  startDate: z.string().min(1),
-  finishDate: z.string().min(1),
-  hourValue: z.string().min(1),
-});
-
 /* 
   Production Form Job Schema
 */
@@ -347,13 +341,6 @@ const ProductionJobFormSchema = z.object({
   "item-quantity": z.string().min(1),
   "is-public-holiday": z.boolean(),
   "is-worked": z.boolean(),
-});
-
-const ProductionJobFormCheckDataSchema = z.object({
-  startDate: z.string().min(1),
-  finishDate: z.string().min(1),
-  itemValue: z.string().min(1),
-  itemQuantity: z.string().min(1),
 });
 
 /**
@@ -381,7 +368,6 @@ const HandleErrorTypeSchema = z.enum([
 export {
   BaseShiftSchema,
   BaseShiftWithTaxes,
-  FastChargeFormCheckDataSchema,
   FastChargeFormSchema,
   HandleErrorTypeSchema,
   HourlyCreateSchema,
@@ -390,7 +376,6 @@ export {
   HourlyUpdateSchema,
   PasswordSchema,
   ProductionCreateSchema,
-  ProductionJobFormCheckDataSchema,
   ProductionJobFormSchema,
   ProductionShiftSchema,
   ProductionShiftWithTaxes,

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import type { EmployerInput } from "@/services/Employer/schema";
@@ -89,12 +90,19 @@ function Details({ employer }: { employer: SavedEmployer }) {
 
 function EmployerRow({
   employer,
+  linked,
   onChanged,
 }: {
   employer: SavedEmployer;
+  /** Opened by a link, straight on its form ("?edit=3"). */
+  linked: boolean;
   onChanged: () => Promise<void>;
 }) {
-  const [mode, setMode] = useState<"view" | "edit" | "remove">("view");
+  const [mode, setMode] = useState<"view" | "edit" | "remove">(linked ? "edit" : "view");
+  const form = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (linked) form.current?.scrollIntoView?.({ block: "start" });
+  }, [linked]);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [fields, setFields] = useState<FieldErrors>();
@@ -133,13 +141,15 @@ function EmployerRow({
 
   if (mode === "edit") {
     return (
-      <EmployerForm
-        employer={employer}
-        busy={busy}
-        serverErrors={fields}
-        onCancel={() => setMode("view")}
-        onSave={save}
-      />
+      <div ref={form} className="scroll-mt-6">
+        <EmployerForm
+          employer={employer}
+          busy={busy}
+          serverErrors={fields}
+          onCancel={() => setMode("view")}
+          onSave={save}
+        />
+      </div>
     );
   }
 
@@ -211,7 +221,7 @@ function EmployerRow({
             setFields(undefined);
             setMode("edit");
           }}
-          className="flex size-10 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink"
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink"
         >
           <Pencil className="size-4" aria-hidden="true" />
         </button>
@@ -219,7 +229,7 @@ function EmployerRow({
           type="button"
           aria-label={t("remove_label", { name: employer.name })}
           onClick={() => setMode("remove")}
-          className="flex size-10 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-destructive-soft hover:text-destructive"
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-destructive-soft hover:text-destructive"
         >
           <Trash2 className="size-4" aria-hidden="true" />
         </button>
@@ -237,6 +247,7 @@ function EmployerRow({
 function EmployerList() {
   const queryClient = useQueryClient();
   const { employers, isLoading } = useEmployers();
+  const linkedId = Number(useSearchParams().get("edit"));
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [fields, setFields] = useState<FieldErrors>();
@@ -293,7 +304,12 @@ function EmployerList() {
           <p className="px-4 py-4 text-[0.9375rem] text-ink-muted">{t("empty")}</p>
         ) : (
           employers.map((employer) => (
-            <EmployerRow key={employer.id} employer={employer} onChanged={refresh} />
+            <EmployerRow
+              key={employer.id}
+              employer={employer}
+              linked={employer.id === linkedId}
+              onChanged={refresh}
+            />
           ))
         )}
       </Section>

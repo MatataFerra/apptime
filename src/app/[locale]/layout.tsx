@@ -42,11 +42,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const [messages, session] = await Promise.all([getMessages({ locale }), getSession()]);
 
   return (
-    <>
-      <Providers i18n={{ messages, locale }} session={toClientSession(session)}>
-        {children}
-      </Providers>
+    <Providers i18n={{ messages, locale }} session={toClientSession(session)}>
+      {children}
       <Toaster />
-    </>
+    </Providers>
   );
 }

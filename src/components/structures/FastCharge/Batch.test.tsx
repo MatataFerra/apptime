@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -41,6 +41,7 @@ import Batch from "@/components/structures/FastCharge/Batch";
 import { renderWithIntl } from "#/__test__/utils/intl";
 
 beforeEach(() => {
+  sessionStorage.clear();
   mocks.save.mockReset();
   mocks.save.mockResolvedValue({ created: 3, skipped: [] });
   // Wednesday 7 Oct is already logged.
@@ -98,6 +99,62 @@ describe("Fast charge, several days", () => {
     expect(sent.shifts.map((s: { startDate: string }) => new Date(s.startDate).getDate())).toEqual([
       5, 6, 9,
     ]);
+  });
+
+  test("reviewing with the dates missing marks them and goes to the first one", async () => {
+    renderWithIntl(<Batch />);
+    fireEvent.click(screen.getByRole("button", { name: "Review shifts" }));
+
+    expect(await screen.findAllByText("This field is required")).toHaveLength(3);
+    expect(screen.getByLabelText("First shift starts")).toHaveFocus();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("with every day unticked it says there's nothing to save", async () => {
+    renderWithIntl(<Batch />);
+    fireEvent.change(screen.getByLabelText("First shift starts"), {
+      target: { value: "2026-10-05T08:00" },
+    });
+    fireEvent.change(screen.getByLabelText("Repeat until"), { target: { value: "2026-10-05" } });
+    fireEvent.click(within(screen.getByRole("list")).getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Review shifts" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("No days left to save");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("what was typed comes back after leaving, and can be thrown away", async () => {
+    const { unmount } = renderWithIntl(<Batch />);
+    fireEvent.change(screen.getByLabelText("Name of your job"), { target: { value: "Pruning" } });
+    fireEvent.change(screen.getByLabelText("First shift starts"), {
+      target: { value: "2026-10-05T08:00" },
+    });
+    fireEvent.click(within(screen.getByRole("list")).getAllByRole("checkbox")[0]);
+    fireEvent.change(screen.getByLabelText("Hourly rate"), { target: { value: "42" } });
+    unmount();
+
+    renderWithIntl(<Batch />);
+    expect(screen.getByLabelText("Name of your job")).toHaveValue("Pruning");
+    expect(screen.getByLabelText("Hourly rate")).toHaveValue(42);
+    expect(screen.getByText("3 of 5 shifts")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+    expect(screen.getByLabelText("Name of your job")).toHaveValue("");
+    expect(screen.getByLabelText("Hourly rate")).toHaveValue(30);
+    expect(screen.queryByRole("button", { name: "Start over" })).toBeNull();
+    expect(sessionStorage.getItem("draft-fast-charge-batch")).toBeNull();
+  });
+
+  test("a saved batch leaves no draft", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<Batch />);
+    fireEvent.change(screen.getByLabelText("First shift starts"), {
+      target: { value: "2026-10-05T08:00" },
+    });
+    expect(sessionStorage.getItem("draft-fast-charge-batch")).not.toBeNull();
+    await user.click(screen.getByRole("button", { name: "Review 4 shifts" }));
+    await user.click(await screen.findByRole("button", { name: "Save 4 shifts" }));
+    await waitFor(() => expect(sessionStorage.getItem("draft-fast-charge-batch")).toBeNull());
   });
 
   test("Saturdays only, and a finish before the start is flagged", async () => {

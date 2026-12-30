@@ -1,4 +1,7 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+import { DRAFT_KEYS, draftStorage } from "@/store/draftStorage";
 
 interface FastCharge {
   values: {
@@ -35,7 +38,6 @@ interface FastCharge {
     unpaidBreaks: boolean;
   };
 
-  isFormReady: boolean;
   dialog: boolean;
   formError: boolean;
 
@@ -44,53 +46,13 @@ interface FastCharge {
   setFocus: (focus: keyof FastCharge["focus"], value: boolean) => void;
   reset: () => void;
 
-  setIsFormReady: (value: boolean) => void;
   setDialogState: (value: boolean) => void;
   setFormError: (value: boolean) => void;
 }
 
-export const useFastChargeStore = create<FastCharge>((set, get) => ({
-  values: {
-    startDate: "",
-    finishDate: "",
-    hourValue: "",
-    name: "",
-    startTime: "",
-    finishTime: "",
-    fastHoliday: false,
-    fastWorked: false,
-    unpaidBreaks: "",
-    currency: null,
-    employerId: null,
-  },
-
-  errors: {
-    startDate: false,
-    finishDate: false,
-    hourValue: false,
-    startTime: false,
-    finishTime: false,
-    unpaidBreaks: false,
-  },
-
-  focus: {
-    startDate: false,
-    finishDate: false,
-    hourValue: false,
-    startTime: false,
-    finishTime: false,
-    unpaidBreaks: false,
-  },
-
-  isFormReady: false,
-  dialog: false,
-  formError: false,
-
-  setValues: (values) => set({ values: { ...get().values, ...values } }),
-  setError: (error, value) => set({ errors: { ...get().errors, [error]: value } }),
-  setFocus: (focus, value) => set({ focus: { ...get().focus, [focus]: value } }),
-  reset: () =>
-    set({
+export const useFastChargeStore = create<FastCharge>()(
+  persist(
+    (set, get) => ({
       values: {
         startDate: "",
         finishDate: "",
@@ -101,10 +63,56 @@ export const useFastChargeStore = create<FastCharge>((set, get) => ({
         fastHoliday: false,
         fastWorked: false,
         unpaidBreaks: "",
+        currency: null,
+        employerId: null,
       },
-    }),
 
-  setIsFormReady: (value) => set({ isFormReady: value }),
-  setDialogState: (value) => set({ dialog: value }),
-  setFormError: (value) => set({ formError: value }),
-}));
+      errors: {
+        startDate: false,
+        finishDate: false,
+        hourValue: false,
+        startTime: false,
+        finishTime: false,
+        unpaidBreaks: false,
+      },
+
+      focus: {
+        startDate: false,
+        finishDate: false,
+        hourValue: false,
+        startTime: false,
+        finishTime: false,
+        unpaidBreaks: false,
+      },
+
+      dialog: false,
+      formError: false,
+
+      setValues: (values) => set({ values: { ...get().values, ...values } }),
+      setError: (error, value) => set({ errors: { ...get().errors, [error]: value } }),
+      setFocus: (focus, value) => set({ focus: { ...get().focus, [focus]: value } }),
+      reset: () =>
+        set({
+          values: {
+            startDate: "",
+            finishDate: "",
+            hourValue: "",
+            name: "",
+            startTime: "",
+            finishTime: "",
+            fastHoliday: false,
+            fastWorked: false,
+            unpaidBreaks: "",
+          },
+        }),
+
+      setDialogState: (value) => set({ dialog: value }),
+      setFormError: (value) => set({ formError: value }),
+    }),
+    {
+      name: DRAFT_KEYS.FAST_CHARGE,
+      storage: draftStorage<Pick<FastCharge, "values">>(),
+      partialize: ({ values }) => ({ values }),
+    }
+  )
+);

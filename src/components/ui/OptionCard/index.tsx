@@ -12,9 +12,7 @@ import { Link } from "@/i18n/navigation";
 
 type Props = {
   title?: string;
-  description?: string;
-  /** Right-aligned detail (e.g. a total); replaces the chevron. */
-  meta?: ReactNode;
+  description?: ReactNode;
   path?: string;
   classes?: CSSClassNames;
 };
@@ -22,7 +20,7 @@ type Props = {
 /**
  * Navigation row used on Home: icon, title, one-line description, chevron.
  */
-function OptionCard({ title, description, meta, path = PATH_NAMES.HOME, classes }: Props) {
+function OptionCard({ title, description, path = PATH_NAMES.HOME, classes }: Props) {
   const mod = MODULES[path];
   const Icon = mod?.icon ?? ChevronRight;
   const colors = MODULE_THEMES[mod?.theme ?? "neutral"];
@@ -48,17 +46,13 @@ function OptionCard({ title, description, meta, path = PATH_NAMES.HOME, classes 
       <span className="flex min-w-0 flex-1 flex-col">
         {title ? <span className="text-[0.9375rem] font-medium text-ink">{title}</span> : null}
         {description ? (
-          <span className="truncate text-sm text-ink-muted">{description}</span>
+          <span className="truncate text-sm text-ink-muted tabular-nums">{description}</span>
         ) : null}
       </span>
-      {meta ? (
-        <span className="shrink-0 text-sm text-ink-muted tabular-nums">{meta}</span>
-      ) : (
-        <ChevronRight
-          className="size-4 shrink-0 text-ink-subtle transition-transform group-active:translate-x-0.5"
-          aria-hidden="true"
-        />
-      )}
+      <ChevronRight
+        className="size-4 shrink-0 text-ink-subtle transition-transform group-active:translate-x-0.5"
+        aria-hidden="true"
+      />
     </Link>
   );
 }

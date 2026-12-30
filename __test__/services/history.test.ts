@@ -99,6 +99,18 @@ describe("History service", () => {
     ]);
   });
 
+  test("shifts still ahead have their own month total", () => {
+    const ahead = historyEntries(
+      [hourly(new Date(2026, 9, 5, 9), 5), hourly(new Date(2026, 9, 9, 9), 8)],
+      [],
+      new Date(2026, 9, 7)
+    );
+    const [october] = groupByMonth(ahead, "USD");
+    expect(october.entries.map((e) => e.planned)).toEqual([true, false]);
+    expect(october.totals).toEqual([{ currency: "USD", amount: 100 }]);
+    expect(october.planned).toEqual([{ currency: "USD", amount: 160 }]);
+  });
+
   test("weekly earnings split by kind, oldest first, empty weeks included", () => {
     const weeks = weeklyEarnings(entries, {
       weeks: 4,

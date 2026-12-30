@@ -13,6 +13,9 @@ export const QUERY_PARAMS = {
 
 export const now = new Date(Date.now());
 
+/** Google sign-in isn't set up yet: nothing offers it until this is true. */
+export const GOOGLE_SIGN_IN: boolean = false;
+
 export const SALT = 10;
 
 export const USER_ROLES = {

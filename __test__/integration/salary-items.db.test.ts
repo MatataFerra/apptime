@@ -289,7 +289,9 @@ describe("auth and taxes on a real database", () => {
         where: { id: october },
         include: { taxes: true, contributions: true },
       });
-      const result = await onEditShift(shift as never, [], [{ id: shift.taxes[0].id, value: 5 }]);
+      const result = await onEditShift(shift as never, {
+        taxes: { remove: [], rateChanges: [{ id: shift.taxes[0].id, value: 5 }] },
+      });
       expect(result).not.toBeNull();
       expect(await ratesOf(october)).toEqual(["Income tax 5"]);
       expect(await ratesOf(september)).toEqual(["Income tax 10.5"]);
@@ -300,7 +302,7 @@ describe("auth and taxes on a real database", () => {
         where: { id: bobsShift },
         include: { taxes: true },
       });
-      expect(await onEditShift({ ...shift, name: "changed" } as never, [])).toBeNull();
+      expect(await onEditShift({ ...shift, name: "changed" } as never)).toBeNull();
       expect((await prisma.hourly.findUniqueOrThrow({ where: { id: bobsShift } })).name).toBe(
         "Packhouse"
       );

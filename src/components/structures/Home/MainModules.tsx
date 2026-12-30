@@ -1,9 +1,11 @@
 import { useTranslations } from "next-intl";
 
 import Features from "@/components/structures/Home/Features";
+import Options from "@/components/structures/Home/Options";
 import Stack from "@/components/ui/Stack";
 import Text from "@/components/ui/Text";
 
+/** Logging work, grouped as in the side menu. */
 function MainModules() {
   const t = useTranslations("home.sections");
 
@@ -13,6 +15,7 @@ function MainModules() {
         {t("log_work")}
       </Text>
       <Features />
+      <Options items={["employers"]} />
     </Stack>
   );
 }

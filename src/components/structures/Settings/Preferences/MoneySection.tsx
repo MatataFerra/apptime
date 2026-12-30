@@ -27,12 +27,12 @@ function MoneySection() {
 
   return (
     <Section title={t("title")} description={t("description")}>
-      <Row label={t("currency")} hint={t("currency_hint")} htmlFor={currencyId}>
+      <Row label={t("currency")} hint={t("currency_hint")} htmlFor={currencyId} stacked>
         <ChoicePopover
           id={currencyId}
           label={t("currency")}
           value={currency}
-          className="h-10 shrink-0 rounded-xl text-[0.9375rem]"
+          variant="field"
           options={CURRENCIES.map((c) => ({
             value: c.code as string,
             label: `${c.code} · ${currencyName(c.code)}`,
@@ -41,6 +41,8 @@ function MoneySection() {
         />
       </Row>
       <NumberSetting
+        setting="hourValue"
+        max={100_000}
         label={t("hourly_rate")}
         hint={t("hourly_rate_hint")}
         value={config?.hourValue}
@@ -50,6 +52,7 @@ function MoneySection() {
         onSave={(hourValue) => save({ hourValue })}
       />
       <NumberSetting
+        setting="unpaidBreaks"
         label={t("unpaid_breaks")}
         hint={t("unpaid_breaks_hint")}
         value={config?.unpaidBreaks}
@@ -59,6 +62,8 @@ function MoneySection() {
         onSave={(unpaidBreaks) => save({ unpaidBreaks })}
       />
       <NumberSetting
+        setting="itemValue"
+        max={100_000}
         label={t("item_value")}
         hint={t("item_value_hint")}
         value={config?.itemValue}

@@ -15,6 +15,7 @@ import Input from "@/components/ui/Input";
 
 import { MODULE_THEMES, type ModuleTheme } from "@/utils/constants/modules";
 import { cn } from "@/utils/helpers/styleMerger";
+import { useCurrency } from "@/hooks/useMoney";
 import useSalaryItems from "@/hooks/useSalaryItems";
 
 import { type ContributionOrTax, sameSalaryItem } from "@/store/useTaxOrContributionStore";
@@ -73,6 +74,8 @@ function TaxPicker({
 
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
+  const [allCountries, setAllCountries] = useState(false);
+  const currency = useCurrency();
   const [draft, setDraft] = useState({ name: "", value: "", description: "" });
   const [errors, setErrors] = useState<{ name?: string; value?: string }>({});
 
@@ -97,6 +100,10 @@ function TaxPicker({
           !saved.some((s) => sameSalaryItem(s, preset)) &&
           !salaryElement.some((s) => sameSalaryItem(s, preset))
       );
+
+  // The ones where the user is paid; the rest are one tap away.
+  const shownPresets = allCountries ? presets : presets.filter((p) => p.currency === currency);
+  const hiddenPresets = presets.length - shownPresets.length;
 
   function toggleSaved(tax: (typeof saved)[number]) {
     if (isSelected(tax)) {
@@ -225,15 +232,13 @@ function TaxPicker({
                     className={cn(
                       "flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors",
                       on
-                        ? cn("border-transparent", colors.strong, "text-on-module")
+                        ? cn("border-transparent", colors.strong, colors.on)
                         : "border-border-strong bg-surface text-ink hover:bg-surface-sunken"
                     )}
                   >
                     {on ? <Check className="size-4" strokeWidth={2.5} aria-hidden="true" /> : null}
                     {tax.name}
-                    <span
-                      className={cn("tabular-nums", on ? "text-on-module/80" : "text-ink-muted")}
-                    >
+                    <span className={cn("tabular-nums", !on && "text-ink-muted")}>
                       {tax.value}%
                     </span>
                   </button>
@@ -263,12 +268,12 @@ function TaxPicker({
                 )}
               >
                 {tax.name}
-                <span className="tabular-nums opacity-80">{tax.value}%</span>
+                <span className="tabular-nums">{tax.value}%</span>
                 <button
                   type="button"
                   onClick={() => remove(tax)}
                   aria-label={t("remove", { name: tax.name })}
-                  className="flex size-8 items-center justify-center rounded-full hover:bg-black/5"
+                  className="hit-area relative flex size-8 items-center justify-center rounded-full hover:bg-black/5"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>
@@ -284,7 +289,7 @@ function TaxPicker({
             {tContribution("presets_title")}
           </h3>
           <ul className="flex flex-wrap gap-2">
-            {presets.map((preset) => (
+            {shownPresets.map((preset) => (
               <li key={preset.id}>
                 <button
                   type="button"
@@ -302,6 +307,19 @@ function TaxPicker({
                 </button>
               </li>
             ))}
+            {hiddenPresets > 0 ? (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setAllCountries(true)}
+                  className="h-10 rounded-full px-3.5 text-sm font-medium text-accent transition-colors hover:bg-surface-sunken"
+                >
+                  {tContribution(shownPresets.length > 0 ? "presets_more" : "presets_all", {
+                    count: hiddenPresets,
+                  })}
+                </button>
+              </li>
+            ) : null}
           </ul>
         </div>
       ) : null}

@@ -181,6 +181,13 @@ describe("Account and security", () => {
     expect(mocks.setPassword).toHaveBeenCalledWith("New-pass1!");
   });
 
+  test("while Google sign-in is off, nothing offers to link it", async () => {
+    setup();
+    expect(await screen.findByText("Email and password")).toBeInTheDocument();
+    expect(screen.queryByText("Google")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Link" })).toBeNull();
+  });
+
   test("with a password, Google can be unlinked", async () => {
     mocks.accounts = [
       { id: "acc-1", providerId: "credential" },

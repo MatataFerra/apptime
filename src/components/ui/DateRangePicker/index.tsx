@@ -42,7 +42,7 @@ function DateRangePicker({ classes, onDatesSelected }: DateRangePickerProps) {
             id="date"
             variant={"outline"}
             className={cn(
-              "w-fit justify-start text-left font-normal",
+              "hit-y relative w-fit justify-start text-left font-normal",
               !date && "text-muted-foreground"
             )}
           >

@@ -28,7 +28,8 @@
     },
     "dashboard": {
       "title": "Panel",
-      "subtitle": "Tus horas y ganancias, todo en un lugar."
+      "subtitle": "Tus horas y ganancias, todo en un lugar.",
+      "description": "Tus horas y ganancias"
     },
     "estimate": {
       "title": "Estimar",
@@ -63,7 +64,8 @@
       "your_money": "Tu dinero",
       "account": "Cuenta",
       "reports": "Informes"
-    }
+    },
+    "close": "Cerrar"
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -76,6 +78,7 @@
   },
   "errors": {
     "generic": "Algo salió mal, por favor intenta de nuevo",
+    "no_connection": "No pudimos conectarnos. Revisa tu conexión e intenta de nuevo.",
     "too_many_attempts": "Demasiados intentos. Intenta de nuevo en un rato.",
     "email_not_sent": "No pudimos enviar el email. Intenta de nuevo.",
     "password_invalid": "La contraseña no es válida",
@@ -107,7 +110,8 @@
     "fields": {
       "email": "Email",
       "password": "Contraseña",
-      "confirm_password": "Confirmar contraseña"
+      "confirm_password": "Confirmar contraseña",
+      "show_password": "Mostrar contraseña"
     },
     "login": {
       "title": "Iniciar sesión",
@@ -120,18 +124,20 @@
     "register": {
       "title": "Crea tu cuenta",
       "subtitle": "Empieza a registrar turnos en menos de un minuto.",
-      "submit": "Registrarme",
+      "submit": "Crear cuenta",
       "login_link": "Iniciar sesión",
       "invalid_body": "Ocurrió un error durante el registro, por favor intenta de nuevo",
-      "user_already_exist": "El usuario ya existe",
+      "user_already_exist": "Este email ya tiene una cuenta.",
       "successful": "Cuenta creada. Confirma tu email: te enviamos un enlace.",
       "max_attempts": "Demasiados intentos, espera un momento antes de volver a intentar",
       "disposable_email": "No se pueden usar emails temporales. Regístrate con un email que vayas a conservar."
     },
     "forgot": {
+      "title": "Recupera tu cuenta",
+      "subtitle": "Te enviamos un enlace para elegir una contraseña nueva.",
       "email_label": "Ingresa tu email",
       "email_placeholder": "usuario@gmail.com",
-      "submit": "Enviar email para restablecer la contraseña",
+      "submit": "Enviar enlace",
       "email_sent": "Email enviado",
       "success": "Te enviamos el email, revisa tu bandeja de entrada."
     },
@@ -155,7 +161,8 @@
       "not_sent": "No pudimos enviarlo. Inténtalo de nuevo en un momento.",
       "too_many": "Demasiados emails a esta dirección. Inténtalo de nuevo en una hora.",
       "sign_out": "Cerrar sesión"
-    }
+    },
+    "back_to_login": "Volver a iniciar sesión"
   },
   "email": {
     "fallback": "¿El botón no funciona? Copia este enlace en tu navegador:",
@@ -217,6 +224,8 @@
     "saved": "Turno guardado",
     "save_failed": "No se pudo guardar el turno",
     "try_again": "Por favor intenta de nuevo.",
+    "form_kept": "Tus datos siguen en el formulario.",
+    "form_kept_try_again": "Tus datos siguen en el formulario. Intenta de nuevo.",
     "your_shift": "Tu turno",
     "minutes": "{count} min",
     "fields": {
@@ -241,7 +250,7 @@
       "create_employer_for_shift": "Crear empleador para este turno",
       "search_employer": "Buscar empleador",
       "new_employer_name": "Nombre del nuevo empleador",
-      "new_employer_hint": "Se guarda con el pago por hora y la moneda de este turno. El resto lo completás en Empleadores.",
+      "new_employer_hint": "Se guarda con el pago por hora y la moneda de este turno. El resto lo completas en Empleadores.",
       "new_employer_failed": "No se pudo guardar el empleador",
       "cancel": "Cancelar",
       "save_employer": "Guardar",
@@ -254,7 +263,7 @@
       "worked_holiday": "Trabajó el feriado"
     },
     "overlap": "Se superpone con un turno ya cargado",
-    "overlap_description": "{name}, de {start} a {end}. Cambia el horario: dos trabajos el mismo día están bien si no se pisan.",
+    "overlap_description": "Se superpone con {name}, de {start} a {end}. Cambia el horario: dos trabajos el mismo día están bien si no se pisan.",
     "processing": "Procesando tu solicitud",
     "please_wait": "Espera un momento...",
     "created": "Turno creado",
@@ -267,10 +276,13 @@
       "after_taxes": "Después de impuestos",
       "taxes": "Impuestos",
       "edit": "Editar",
-      "save": "Guardar turno"
+      "save": "Guardar turno",
+      "earned": "Ganaste"
     },
-    "check_dates": "Revisa las fechas",
-    "check_dates_description": "No se pudo crear el turno con estas fechas.",
+    "draft": {
+      "restored": "Recuperamos lo que estabas cargando.",
+      "start_over": "Empezar de cero"
+    },
     "errors": {
       "finish_before_start": "La fecha de fin debe ser posterior a la de inicio",
       "finish_time_before_start": "La hora de fin debe ser posterior a la de inicio",
@@ -314,14 +326,14 @@
       "overlap_hint": "{count, plural, one {# día se superpone con un turno ya cargado y no se guardará.} other {# días se superponen con turnos ya cargados y no se guardarán.}}",
       "saving": "{count, plural, one {Guardando # turno…} other {Guardando # turnos…}}",
       "saving_hint": "Puedes seguir usando la app; te avisamos cuando termine.",
-      "review_button": "{count, plural, =0 {Elige algunos días} one {Revisar # turno} other {Revisar # turnos}}",
+      "review_button": "{count, plural, =0 {Revisar turnos} one {Revisar # turno} other {Revisar # turnos}}",
       "save": "{count, plural, one {Guardar # turno} other {Guardar # turnos}}",
       "created": "{count, plural, =0 {No se guardó ningún turno} one {# turno guardado} other {# turnos guardados}}",
       "skipped": "{count, plural, one {# día omitido: se superpone con un turno guardado.} other {# días omitidos: se superponen con turnos guardados.}}",
       "quantity_default": "Cantidad por día",
       "quantity_hint": "Se copia a todos los días; cámbiala en cualquiera abajo",
       "quantity_for": "Cantidad, {day}",
-      "items": "{count, plural, one {# unidad} other {# unidades}}",
+      "items": "{count, plural, one {# pieza} other {# piezas}}",
       "quantity_missing": "{count, plural, one {# día no tiene cantidad: complétala o desmárcalo.} other {# días no tienen cantidad: complétalas o desmárcalos.}}",
       "edit_hours": "Cambiar horario, {day}",
       "day_start": "Entrada",
@@ -336,13 +348,16 @@
         "too_long": "Un turno no puede durar más de 24 horas",
         "until_before_start": "Elige una fecha igual o posterior al primer turno",
         "range_too_long": "Hasta {max} días por vez",
-        "no_weekdays": "Elige al menos un día de la semana"
+        "no_weekdays": "Elige al menos un día de la semana",
+        "no_matching_days": "Ninguno de estos días cae entre esas fechas",
+        "none_chosen": "No queda ningún día para guardar: marca al menos uno o cambia las fechas."
       }
-    }
+    },
+    "minutes_not_deducted": "{count} min, sin descontar"
   },
   "home": {
-    "popover": "Cuando el estado es offline, significa que el usuario todavía no inició ningún turno",
-    "popover_label": "Información del estado del turno",
+    "popover": "«Trabajando» indica que hay un turno en curso. Sigue contando con la app cerrada, hasta que toques Terminar turno.",
+    "popover_label": "Qué significa este estado",
     "month_earned": "{amount} este mes",
     "header": {
       "greeting_name": "Hola {name}, esta es la semana {week}.",
@@ -351,7 +366,8 @@
     "sections": {
       "modules": "Módulos",
       "log_work": "Registrar trabajo",
-      "see_money": "Mira tu dinero"
+      "see_money": "Mira tu dinero",
+      "reports": "Informes"
     },
     "theme": {
       "to_light": "Cambiar a modo claro",
@@ -360,7 +376,8 @@
     "week": {
       "title": "Esta semana",
       "range": "{from} a {to}",
-      "earned": "ganado",
+      "earned": "ganado antes de impuestos",
+      "after_tax": "después de impuestos",
       "worked": "trabajado",
       "shifts": "{count, plural, one {turno} other {turnos}}",
       "per_day": "Ganancias por día",
@@ -369,7 +386,9 @@
       "other_currency": "turnos en otra moneda",
       "no_shifts": "sin turnos",
       "converted": "Incluye turnos en {currencies} convertidos al tipo de cambio de cada día.",
-      "also_earned": "Ganado en {currency}. También esta semana: {others}."
+      "also_earned": "Ganado en {currency}. También esta semana: {others}.",
+      "planned": "Planeado: {amounts} en {count, plural, one {# turno} other {# turnos}}",
+      "planned_tag": "Planeado"
     },
     "live": {
       "in_progress": "Turno en curso",
@@ -381,7 +400,9 @@
       "confirm": "¿Terminar este turno?",
       "keep_going": "Seguir",
       "finish_at": "Terminar a las {time}",
-      "finish": "Terminar turno"
+      "finish": "Terminar turno",
+      "too_short": "Empezó hace menos de un minuto.",
+      "discard": "Descartar turno"
     },
     "repeat": {
       "label": "Repetir tu última carga rápida",
@@ -397,6 +418,24 @@
       "of": "{earned} de {goal}",
       "remaining": "Faltan {amount} · {days, plural, =0 {último día} one {queda # día} other {quedan # días}}",
       "reached": "Objetivo cumplido. ¡Buen trabajo!"
+    },
+    "first": {
+      "title": "Registra tu primer turno",
+      "description": "Después verás aquí cuánto ganas cada semana.",
+      "paid_in": "Te pagan en",
+      "ways": "Formas de registrar trabajo",
+      "ways_hint": {
+        "track": "Mientras trabajas",
+        "fast_charge": "Un turno ya terminado",
+        "production": "Por bin, caja o pieza"
+      }
+    },
+    "signed_out": {
+      "title": "Tus turnos y tu paga, en un solo lugar",
+      "description": "Registra horas o piezas y mira cuánto ganas, antes y después de impuestos, y los días que cuentan para tu visa.",
+      "register": "Crear cuenta",
+      "log_in": "Iniciar sesión",
+      "no_account": "Estimar y Comparar funcionan sin cuenta."
     }
   },
   "no_mobile": {
@@ -479,7 +518,9 @@
       "closing": "Cerrando el turno",
       "saving": "Guardando tus horas…",
       "saved_description": "Buen trabajo, ya está en tu historial.",
-      "failed": "No se pudo terminar el turno"
+      "failed": "No se pudo terminar el turno",
+      "discarded": "Turno descartado",
+      "discard_failed": "No se pudo descartar el turno"
     }
   },
   "notes": {
@@ -544,6 +585,8 @@
     "add": "Agregar contribución",
     "cancel": "Cancelar",
     "presets_title": "Comunes por país",
+    "presets_more": "Otros países ({count})",
+    "presets_all": "Ver opciones ({count})",
     "fields": {
       "name": "Nombre",
       "name_placeholder": "Pago de vacaciones",
@@ -622,7 +665,8 @@
   },
   "dashboard": {
     "stats": {
-      "earned_in": "Ganado en {month}",
+      "earned_in": "Ganado en {month}, antes de impuestos",
+      "after_tax": "<strong>{amount}</strong> después de impuestos",
       "converted": "Incluye turnos en {currencies} convertidos al tipo de cambio de cada día.",
       "also": "También: {others}",
       "previous": "{month}: {amount}",
@@ -631,14 +675,17 @@
       "progress": "Este mes comparado con {month}",
       "change": "{change}% vs {month} del 1 al {day}",
       "no_previous": "No hay ganancias en {month} para comparar.",
-      "hours_worked": "horas trabajadas",
-      "shifts_saved": "turnos guardados",
-      "average_per_day": "promedio por día",
+      "hours_in": "horas en {month}",
+      "shifts_in": "{count, plural, one {turno} other {turnos}} en {month}",
+      "in_total": "{value} en total",
+      "in_month": "en {month}",
+      "average_per_day": "por día trabajado",
       "last_shift": "último turno",
-      "none_yet": "Todavía ninguno"
+      "none_yet": "Todavía ninguno",
+      "planned": "Planeado: {amounts} en {count, plural, one {# turno} other {# turnos}}"
     },
     "charts": {
-      "empty": "Tus gráficos aparecen después de tu primer turno guardado.",
+      "empty": "Tus gráficos aparecen después del primer turno que trabajes.",
       "legend": "Leyenda",
       "weekly_title": "Ganado por semana",
       "last_weeks": "Últimas {count} semanas",
@@ -669,8 +716,7 @@
       "employer_archived": "(eliminado)",
       "hourly_shift": "Turno por hora",
       "piece_shift": "Turno por pieza",
-      "hourly_detail": "{hours} · {rate}/h",
-      "pieces_detail": "{count, plural, one {# pieza} other {# piezas}} × {value}",
+      "pieces_detail": "{count, plural, one {# pieza} other {# piezas}}",
       "holiday_worked": "Feriado, trabajado ×{rate, number}",
       "holiday_off": "Feriado, día libre",
       "net": "{amount} neto",
@@ -679,7 +725,9 @@
       "empty_employer": "No hay turnos con esos filtros.",
       "shifts": "{count, plural, one {# turno} other {# turnos}}",
       "show_more": "Mostrar más ({count, plural, one {# turno} other {# turnos}})",
-      "show_less": "Mostrar menos"
+      "show_less": "Mostrar menos",
+      "planned": "{count, plural, one {# planeado} other {# planeados}}",
+      "planned_tag": "Planeado"
     },
     "selection": {
       "select": "Seleccionar",
@@ -718,6 +766,8 @@
     "dialog": {
       "deleting": "Borrando el turno...",
       "deleted": "Turno borrado",
+      "delete_failed": "No se pudo borrar el turno",
+      "delete_failed_description": "Sigue en tu historial. Intenta de nuevo.",
       "keep": "Conservarlo",
       "confirm_delete": "Borrar turno",
       "delete": "Borrar",
@@ -745,7 +795,9 @@
       "change_rate": "Cambiar %",
       "will_remove": "Se quitará el impuesto",
       "save_to_apply": "Guarda los cambios para aplicarlo.",
-      "remove": "Quitar"
+      "remove": "Quitar",
+      "kept_contribution": "Contribución conservada",
+      "will_remove_contribution": "Se quitará la contribución"
     }
   },
   "admin": {
@@ -764,7 +816,8 @@
       "discard": "Descartar",
       "saved": "Cambios guardados",
       "failed": "No se pudieron guardar los cambios",
-      "failed_hint": "Revisa tu conexión e intenta de nuevo; tus cambios siguen acá."
+      "failed_hint": "Revisa tu conexión e intenta de nuevo; tus cambios siguen aquí.",
+      "save_short": "Guardar"
     },
     "preferences": {
       "saved": "Guardado",
@@ -781,7 +834,7 @@
       "language": "Idioma",
       "time_format": "Hora",
       "date_format": "Fecha",
-      "auto": "Idioma",
+      "auto": "Automático",
       "hours_12": "12 h",
       "hours_24": "24 h",
       "example": "Ahora: {example}"
@@ -799,8 +852,9 @@
       "monday": "Lunes",
       "sunday": "Domingo",
       "none": "Ninguno",
-      "item_value": "Valor por unidad",
-      "item_value_hint": "Se completa en Producción."
+      "item_value": "Valor por pieza",
+      "item_value_hint": "Se completa en Producción.",
+      "out_of_range": "Tiene que ser un número entre {min, number} y {max, number}."
     },
     "work": {
       "title": "Trabajo y cálculos",
@@ -817,7 +871,7 @@
     },
     "goal": {
       "title": "Objetivo de ingresos",
-      "description": "Se ve en la Home, antes de impuestos, en {currency}.",
+      "description": "Se ve en Inicio, antes de impuestos, en {currency}.",
       "amount": "Objetivo",
       "amount_hint": "Déjalo vacío para no tener objetivo.",
       "period": "Cada",
@@ -831,7 +885,6 @@
       "name_hint": "Tu nombre completo",
       "about_you": "Sobre ti",
       "city": "Ciudad",
-      "city_hint": "Tu ciudad",
       "country": "País",
       "select_country": "Elige tu país",
       "search_country": "Busca tu país"
@@ -988,7 +1041,8 @@
         "no_postcode": "agrega el código postal para revisarlo",
         "recovery": "solo en zonas declaradas: revísalo en Home Affairs",
         "no_work_type": "elige el tipo de trabajo"
-      }
+      },
+      "only_name": "Solo el nombre es obligatorio. El resto puede esperar."
     },
     "paste": {
       "label": "Pega cualquier texto con sus datos: una firma de email, un recibo de sueldo, el aviso de trabajo",
@@ -1056,7 +1110,7 @@
     "my_taxes": "Mis impuestos",
     "my_contributions": "Mis contribuciones",
     "taxes_description": "Los que puedes elegir al guardar un turno.",
-    "empty": "Todavía ninguno. Agrega uno al guardar un turno y aparecerá aquí.",
+    "empty": "Todavía no hay ninguno.",
     "fields": {
       "name": "Nombre",
       "rate": "Tasa",
@@ -1086,7 +1140,9 @@
     "not_used": "Todavía sin usar",
     "edit_label": "Editar {name}",
     "remove_label": "Quitar {name}",
-    "my_contributions_description": "Se suman al pago de los turnos que las usan. Se agregan desde el formulario de cada turno."
+    "my_contributions_description": "Se suman al pago de los turnos que las usan.",
+    "add_tax": "Agregar impuesto",
+    "add_contribution": "Agregar contribución"
   },
   "extensions": {
     "program_label": "Visa",
@@ -1118,7 +1174,7 @@
     "period": {
       "label": "Período",
       "pick": "Elige las fechas",
-      "hint": "Solo cuentan los turnos de este período. Los turnos sin empleador dentro de él también, en rojo.",
+      "hint": "Solo cuentan los turnos de este período. Los que no tienen empleador también cuentan, como días por confirmar.",
       "from_first": "Desde el primer turno en {country}"
     },
     "countries": {
@@ -1131,14 +1187,16 @@
       "remaining": "{count, plural, one {Falta # día} other {Faltan # días}}",
       "reached": "Objetivo cumplido",
       "confirmed": "Confirmados",
-      "assumed": "Supuestos",
-      "hours": "{hours} h trabajadas",
+      "assumed": "Por confirmar",
+      "hours": "{hours}h trabajadas",
       "progress": "Días contados para llegar a {target}",
       "not_eligible": "{count, plural, one {# día trabajado no cuenta: el trabajo no califica para esta visa o en ese lugar.} other {# días trabajados no cuentan: el trabajo no califica para esta visa o en ese lugar.}}"
     },
     "assumed_notice": {
       "title": "{count, plural, one {# día por confirmar} other {# días por confirmar}}",
-      "body": "Cuentan, pero falta algo: el empleador del turno (con su país), o el tipo de trabajo y el código postal del empleador. Complétalos en el Panel o en Empleadores."
+      "body": "Cuentan, pero hay algo que completar o revisar:",
+      "no_employer": "{count, plural, one {# turno sin empleador} other {# turnos sin empleador}}",
+      "choose_employer": "Elige para quién fue"
     },
     "excluded": "{count, plural, one {Queda fuera # turno de un empleador de otro país.} other {Quedan fuera # turnos de empleadores de otros países.}}",
     "gaps": {
@@ -1152,10 +1210,10 @@
       "description": "Lo que pide el formulario de la visa de cada uno.",
       "no_employer": "Turnos sin empleador",
       "no_country": "Sin país",
-      "assumed_badge": "Supuesto",
+      "assumed_badge": "Por confirmar",
       "days": "{count, plural, one {# día} other {# días}}",
       "shifts": "{count, plural, one {# turno} other {# turnos}}",
-      "hours": "{hours} h",
+      "hours": "{hours}h",
       "dates": "Fechas",
       "tax_id": "ABN / NZBN",
       "address": "Dirección",
@@ -1177,7 +1235,7 @@
     "calendar": {
       "title": "Día por día",
       "confirmed": "Trabajado",
-      "assumed": "Sin empleador",
+      "assumed": "Por confirmar",
       "filled": "Semana completa",
       "day_label": "{date}: {status}",
       "not_eligible": "No cuenta"
@@ -1186,7 +1244,7 @@
       "title": "Sin trabajo en este período",
       "body": "Registra turnos con un empleador de {country}, o cambia las fechas."
     },
-    "disclaimer": "Una guía para preparar tu solicitud, no un conteo oficial. Revisa los requisitos en la web de inmigración antes de aplicar.",
+    "disclaimer": "Una guía para preparar tu solicitud, no un conteo oficial. Revisa los requisitos en la web de inmigración antes de presentarla.",
     "work_types": {
       "plant_animal_cultivation": "Cultivo de plantas y animales (granja)",
       "fishing_pearling": "Pesca y perlas",
@@ -1204,5 +1262,10 @@
       "417": "Working Holiday",
       "462": "Work and Holiday"
     }
+  },
+  "not_found": {
+    "title": "No encontramos esta página",
+    "body": "La dirección no existe o cambió de lugar.",
+    "home": "Ir al inicio"
   }
 }

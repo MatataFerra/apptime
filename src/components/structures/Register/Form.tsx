@@ -23,10 +23,14 @@ import { PATH_NAMES } from "@/utils/constants/pathnames";
 import usePasswordErrors from "@/hooks/usePasswordErrors";
 import useZodI18n from "@/hooks/useZodI18n";
 
-import { getPathname, useRouter } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
+import { useSignInEmail } from "@/store/useSignInEmail";
+
+/** The kind of form error that comes with the way to Log in. */
+const ALREADY_EXISTS = "already_exists";
 
 const RegisterSchema = z.object({
-  email: z.string().email(),
+  email: z.string().min(1).email(),
   password: z.string().min(8),
 });
 
@@ -37,12 +41,18 @@ type RegisterInputs = {
 
 function RegisterForm() {
   useZodI18n();
-  const router = useRouter();
   const t = useTranslations("auth.register");
   const tf = useTranslations("auth.fields");
   const locale = useLocale();
 
-  const { handleSubmit, register, setFocus, control } = useForm<RegisterInputs>({
+  const te = useTranslations("errors");
+  const {
+    handleSubmit,
+    register,
+    setError,
+    control,
+    formState: { errors },
+  } = useForm<RegisterInputs>({
     resolver: zodResolver(RegisterSchema),
   });
 
@@ -53,6 +63,8 @@ function RegisterForm() {
   const { passedErrors } = usePasswordErrors(passwordWatched);
 
   const { mutate, isPending } = useMutation({
+    // Offline it fails and says so, instead of waiting for a connection.
+    networkMode: "always",
     // Better Auth creates the user, the password account and the session
     // (autoSignIn), so there's no separate sign-in step anymore.
     mutationFn: ({ email, password }: RegisterInputs) =>
@@ -73,30 +85,21 @@ function RegisterForm() {
       addAttempToRegister();
     },
 
-    onSuccess({ error }) {
+    onSuccess({ error }, { email }) {
       if (error) {
         if (error.code?.startsWith("USER_ALREADY_EXISTS")) {
-          Toast({
-            type: "warning",
-            message: t("user_already_exist"),
-            duration: 2000,
-          });
-
-          setTimeout(() => {
-            router.push(PATH_NAMES.LOGIN);
-          }, 1500);
-
-          return;
+          // Log in starts with this email, so it isn't typed twice.
+          useSignInEmail.setState({ email });
+          return setError("root", { type: ALREADY_EXISTS, message: t("user_already_exist") });
         }
 
         if (error.code === "DISPOSABLE_EMAIL") {
-          return Toast({ message: t("disposable_email"), type: "error", duration: 3000 });
+          return setError("email", { message: t("disposable_email") }, { shouldFocus: true });
         }
 
-        return Toast({
-          message: t("invalid_body"),
-          type: "error",
-          duration: 1500,
+        // Not about what was typed: it stays above the button until the next try.
+        return setError("root", {
+          message: error.status === 429 ? te("too_many_attempts") : t("invalid_body"),
         });
       }
 
@@ -111,6 +114,11 @@ function RegisterForm() {
       window.location.assign(getPathname({ href: PATH_NAMES.HOME, locale }));
     },
 
+    // No answer at all: the request never got there.
+    onError() {
+      setError("root", { message: te("no_connection") });
+    },
+
     onSettled() {
       // Deblock the register button
       updateButtonBloqued();
@@ -118,13 +126,6 @@ function RegisterForm() {
   });
 
   async function onSubmit(data: RegisterInputs) {
-    if (data.email.length === 0) {
-      return setFocus("email");
-    }
-    if (data.password.length === 0) {
-      return setFocus("password");
-    }
-
     if (attempsToRegister === MAX_ATTEMPTS_TO_REGISTER) {
       // Block the button
       updateButtonBloqued();
@@ -152,7 +153,8 @@ function RegisterForm() {
       <Form
         classes="mb-4 flex flex-col justify-center gap-4"
         id="registerForm"
-        autoComplete="off"
+        // The app's own messages, in its language, instead of the browser's.
+        noValidate
         onSubmit={handleSubmit(onSubmit)}
       >
         <header className="flex flex-col gap-1">
@@ -162,10 +164,43 @@ function RegisterForm() {
           <p className="text-sm text-ink-muted">{t("subtitle")}</p>
         </header>
         <Stack spacing={4} orientation="vertical">
-          <Input basis="basis-0" type="email" label={tf("email")} {...register("email")} />
-          <Input basis="basis-0" type="password" label={tf("password")} {...register("password")} />
+          <Input
+            basis="basis-0"
+            type="email"
+            label={tf("email")}
+            autoComplete="username"
+            isError={!!errors.email}
+            description={errors.email?.message}
+            {...register("email")}
+          />
+          <Input
+            basis="basis-0"
+            type="password"
+            label={tf("password")}
+            autoComplete="new-password"
+            showPassword
+            isError={!!errors.password}
+            description={errors.password?.message}
+            {...register("password")}
+          />
         </Stack>
         <List errors={passedErrors} password={passwordWatched} />
+        {errors.root?.message ? (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {errors.root.message}
+            {errors.root.type === ALREADY_EXISTS ? (
+              <>
+                {" "}
+                <Link
+                  href={PATH_NAMES.LOGIN}
+                  className="hit-y relative text-accent underline underline-offset-4"
+                >
+                  {t("login_link")}
+                </Link>
+              </>
+            ) : null}
+          </p>
+        ) : null}
       </Form>
     </>
   );

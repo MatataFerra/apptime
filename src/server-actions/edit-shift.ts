@@ -1,10 +1,9 @@
 "use server";
 
-import type { Tax } from "@prisma/client";
 import { z } from "zod";
 
 import { ownEmployerId } from "@/services/Employer/owned";
-import SalaryItems from "@/services/SalaryItems";
+import SalaryItems, { type SalaryItemKind } from "@/services/SalaryItems";
 import ShiftService from "@/services/Shift";
 import { HourlyRecord, ProductionRecord } from "@/services/Shift/server";
 import UserService from "@/services/User";
@@ -15,8 +14,13 @@ import { isProductionShift } from "@/utils/helpers/isProductionShift";
 
 import prisma from "#/prisma/client";
 
-/** A new rate for one of the shift's taxes, for this shift only. */
-export type TaxRateChange = { id: number; value: number };
+/** What an edit does to a shift's taxes, or to its contributions. */
+export type SalaryItemEdits = {
+  /** Ids to take off the shift. */
+  remove: number[];
+  /** New rates by id, for this shift only. */
+  rateChanges: { id: number; value: number }[];
+};
 
 /*
  * What an edit can change. Everything else on the shift (its id, container,
@@ -44,14 +48,20 @@ const ProductionEdit = z.object({
   itemQuantity: z.number().min(0).nullish(),
 });
 
-const RateChanges = z
-  .array(z.object({ id: z.number().int().positive(), value: z.number().min(0).max(100) }).strict())
-  .max(20);
+const ItemId = z.number().int().positive();
+const ItemEdits = z
+  .object({
+    remove: z.array(ItemId).max(50),
+    rateChanges: z
+      .array(z.object({ id: ItemId, value: z.number().min(0).max(100) }).strict())
+      .max(20),
+  })
+  .default({ remove: [], rateChanges: [] });
+const Edits = z.object({ taxes: ItemEdits, contributions: ItemEdits });
 
 export default async function onEditShift(
   data: ProductionType | HourlyType,
-  taxes?: Tax[] | null,
-  rateChanges?: TaxRateChange[] | null
+  itemEdits: { taxes?: SalaryItemEdits; contributions?: SalaryItemEdits } = {}
 ) {
   const currentUser = await UserService.getSessionOwner();
 
@@ -59,8 +69,8 @@ export default async function onEditShift(
     return null;
   }
 
-  const changes = RateChanges.safeParse(rateChanges ?? []);
-  if (!changes.success) return null;
+  const edits = Edits.safeParse(itemEdits);
+  if (!edits.success) return null;
 
   // Decided once and used for both the ownership check and the write. (The
   // shift services each had their own test, so an itemValue of 0 or null
@@ -73,9 +83,10 @@ export default async function onEditShift(
 
   try {
     // Only the user's own shift can be edited, and it stays theirs.
+    const item = { select: { id: true, name: true, description: true } };
     const query = {
       where: { id, shift: { userId } },
-      select: { id: true, taxes: { select: { id: true, name: true, description: true } } },
+      select: { id: true, taxes: item, contributions: item },
     };
     const owned =
       shiftKind === "production"
@@ -96,29 +107,37 @@ export default async function onEditShift(
       .closeShift()
       .build();
 
-    const options = { deleteTaxes: taxes ?? [] };
     const updateShift =
       shiftKind === "production"
-        ? await new ProductionRecord(buildShift as ProductionType, options).update(owned.id)
-        : await new HourlyRecord(buildShift as HourlyType, options).update(owned.id);
+        ? await new ProductionRecord(buildShift as ProductionType).update(owned.id)
+        : await new HourlyRecord(buildShift as HourlyType).update(owned.id);
 
-    // A rate changed here only applies to this shift: it moves to a tax
-    // with the new rate and the original stays as it is for the others.
-    const removed = new Set((taxes ?? []).map((tax) => tax.id));
-    const relinks = [];
-    for (const change of changes.data) {
-      const tax = owned.taxes.find((t) => t.id === change.id);
-      if (!tax || removed.has(tax.id)) continue;
-      const target = await SalaryItems.findOrCreate("tax", userId, {
-        name: tax.name,
-        value: change.value,
-        description: tax.description,
-      });
-      if (target !== tax.id) {
-        relinks.push(SalaryItems.relink("tax", shiftKind, owned.id, tax.id, target));
+    // Only what this shift has can be taken off or changed.
+    const links = [];
+    const kinds: [SalaryItemKind, typeof owned.taxes, SalaryItemEdits][] = [
+      ["tax", owned.taxes, edits.data.taxes],
+      ["contribution", owned.contributions, edits.data.contributions],
+    ];
+    for (const [kind, current, { remove, rateChanges }] of kinds) {
+      const removed = current.filter((item) => remove.includes(item.id)).map((item) => item.id);
+      if (removed.length > 0) links.push(SalaryItems.unlink(kind, shiftKind, owned.id, removed));
+
+      // A rate changed here only applies to this shift: it moves to an item
+      // with the new rate and the original stays as it is for the others.
+      for (const change of rateChanges) {
+        const item = current.find((i) => i.id === change.id);
+        if (!item || removed.includes(item.id)) continue;
+        const target = await SalaryItems.findOrCreate(kind, userId, {
+          name: item.name,
+          value: change.value,
+          description: item.description,
+        });
+        if (target !== item.id) {
+          links.push(SalaryItems.relink(kind, shiftKind, owned.id, item.id, target));
+        }
       }
     }
-    if (relinks.length > 0) await prisma.$transaction(relinks);
+    if (links.length > 0) await prisma.$transaction(links);
 
     return updateShift;
   } catch (error) {

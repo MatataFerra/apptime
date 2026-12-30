@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { cn } from "@/utils/helpers/styleMerger";
+
 /** A full-width text field inside a stacked Row, matching the number fields. */
 export const FIELD =
   "h-11 w-full rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem] text-ink outline-hidden transition-colors placeholder:text-ink-subtle focus:border-accent";
@@ -31,12 +33,18 @@ export function Section({
 export function Row({
   label,
   hint,
+  error,
+  messageId,
   htmlFor,
   stacked,
   children,
 }: {
   label: string;
   hint?: string;
+  /** Takes the hint's place. */
+  error?: string;
+  /** On the hint or error, for the control's aria-describedby. */
+  messageId?: string;
   htmlFor?: string;
   stacked?: boolean;
   children: ReactNode;
@@ -53,7 +61,15 @@ export function Row({
         <label htmlFor={htmlFor} className="text-[0.9375rem] text-ink">
           {label}
         </label>
-        {hint ? <p className="text-[0.8125rem] text-ink-muted">{hint}</p> : null}
+        {(error ?? hint) ? (
+          <p
+            id={messageId}
+            role={error ? "alert" : undefined}
+            className={cn("text-[0.8125rem]", error ? "text-destructive" : "text-ink-muted")}
+          >
+            {error ?? hint}
+          </p>
+        ) : null}
       </div>
       {children}
     </div>

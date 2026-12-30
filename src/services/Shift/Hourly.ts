@@ -6,7 +6,6 @@ import type { HourlyType, SalaryItemInput } from "@/types";
 import { DEFAULT_HOLIDAY_RATE } from "@/utils/constants";
 
 export type HourlyOptions = {
-  deleteTaxes?: Tax[];
   createTaxes?: SalaryItemInput[];
   /** Owner of the shift; new taxes are created for this user. */
   userId?: string;
@@ -164,21 +163,6 @@ class HourlyService implements HourlyInterface {
     const minute = Math.round((float - hour) * 60);
 
     return `${hour.toString().padStart(2, "0")}:${minute}`;
-  }
-  /*  
-    ============================================================
-    Private methods
-    ============================================================
-  */
-
-  protected getTaxesIds(taxes: Tax[]): number[] {
-    const idTaxes = taxes.reduce((acc: number[], curr) => {
-      const { id } = curr;
-
-      return [...acc, id];
-    }, []);
-
-    return idTaxes;
   }
 }
 

@@ -17,7 +17,7 @@ function Features() {
   const t = useTranslations("modules");
 
   return (
-    <div className="grid w-full grid-cols-3 gap-3">
+    <div className="grid w-full grid-cols-3 gap-3 max-[22.5rem]:gap-2">
       {ITEMS.map(({ path, key }) => {
         const { theme, icon: Icon } = MODULES[path];
         const colors = MODULE_THEMES[theme];
@@ -28,13 +28,15 @@ function Features() {
             href={path}
             data-testid={`option-card-${path.split("/")[1]}`}
             className={cn(
-              "flex min-h-28 flex-col justify-between gap-5 rounded-xl p-4 transition-transform active:scale-[0.97]",
+              "flex min-h-28 flex-col justify-between gap-5 rounded-xl p-4 transition-transform active:scale-[0.97] max-[22.5rem]:p-3",
               colors.soft,
               colors.ink
             )}
           >
             <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
-            <span className="text-[0.9375rem] font-semibold">{t(`${key}.title`)}</span>
+            <span className="text-[0.9375rem] font-semibold max-[22.5rem]:text-[0.8125rem]">
+              {t(`${key}.title`)}
+            </span>
           </Link>
         );
       })}

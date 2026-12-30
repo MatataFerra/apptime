@@ -9,13 +9,14 @@ import {
   TaxesSkeleton,
 } from "@/components/structures/share/FormSkeleton";
 
-/** Inputs: name, employer, start | finish, value | quantity, currency, holiday. */
+/** Inputs: name, employer, start, finish, value | quantity, currency, holiday. */
 export function InputsSkeleton() {
   return (
     <FormSkeleton>
       <FieldSkeleton />
       <RowSkeleton />
-      <FieldPairSkeleton />
+      <FieldSkeleton label="w-12" />
+      <FieldSkeleton label="w-12" />
       <FieldPairSkeleton />
       <RowSkeleton label="w-16" />
       <HolidaySkeleton />

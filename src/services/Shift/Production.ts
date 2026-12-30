@@ -5,7 +5,6 @@ import type { ProductionType, SalaryItemInput } from "@/types";
 import { DEFAULT_HOLIDAY_RATE } from "@/utils/constants";
 
 export type HourlyOptions = {
-  deleteTaxes?: Tax[];
   createTaxes?: SalaryItemInput[];
   /** Owner of the shift; new taxes are created for this user. */
   userId?: string;
@@ -128,22 +127,6 @@ class ProductionService implements ProductionInterface {
     }
 
     return itemValue * itemQuantity * publicHolidayRate;
-  }
-
-  /*  
-    ============================================================
-    Private methods
-    ============================================================
-  */
-
-  protected getTaxesIds(taxes: Tax[]): number[] {
-    const idTaxes = taxes.reduce((acc: number[], curr) => {
-      const { id } = curr;
-
-      return [...acc, id];
-    }, []);
-
-    return idTaxes;
   }
 }
 

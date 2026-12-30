@@ -35,6 +35,7 @@ import Batch from "@/components/structures/Production/Batch";
 import { renderWithIntl } from "#/__test__/utils/intl";
 
 beforeEach(() => {
+  sessionStorage.clear();
   mocks.save.mockReset();
   mocks.save.mockResolvedValue({ created: 3, skipped: [] });
 });
@@ -48,6 +49,19 @@ describe("Production, several days", () => {
     );
   });
 
+  test("the quantities come back after leaving", () => {
+    const { unmount } = renderWithIntl(<Batch />);
+    fireEvent.change(screen.getByLabelText("First shift starts"), {
+      target: { value: "2026-10-05T07:00" },
+    });
+    fireEvent.change(screen.getByLabelText("Quantity, Tuesday 6 October"), {
+      target: { value: "9" },
+    });
+    unmount();
+    renderWithIntl(<Batch />);
+    expect(screen.getByLabelText("Quantity, Tuesday 6 October")).toHaveValue(9);
+  });
+
   test("the default quantity fills every day and each day can be changed", async () => {
     const user = userEvent.setup();
     renderWithIntl(<Batch />);
@@ -56,11 +70,13 @@ describe("Production, several days", () => {
       target: { value: "2026-10-05T07:00" },
     });
     fireEvent.change(screen.getByLabelText("Repeat until"), { target: { value: "2026-10-07" } });
-    await user.type(screen.getByLabelText(/^Value per item/), "38");
+    await user.type(screen.getByLabelText(/^Value per piece/), "38");
 
     // No quantity yet: every day is flagged and saving is blocked.
     expect(screen.getByText(/3 days have no quantity/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Review 3 shifts" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Review 3 shifts" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByLabelText("Quantity per day")).toHaveFocus();
 
     await user.type(screen.getByLabelText("Quantity per day"), "4");
     const tuesday = screen.getByLabelText("Quantity, Tuesday 6 October");
@@ -69,12 +85,12 @@ describe("Production, several days", () => {
     await user.type(tuesday, "6.5");
 
     // 4 + 6.5 + 4 bins at $38.
-    expect(screen.getByText("14.5 items · $551.00")).toBeInTheDocument();
+    expect(screen.getByText("14.5 pieces · $551.00")).toBeInTheDocument();
 
     // Unticking a day leaves its quantity out of the totals.
     const list = screen.getByRole("list");
     await user.click(within(list).getAllByRole("checkbox")[2]);
-    expect(screen.getByText("10.5 items · $399.00")).toBeInTheDocument();
+    expect(screen.getByText("10.5 pieces · $399.00")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Review 2 shifts" }));
     await user.click(await screen.findByRole("button", { name: "Save 2 shifts" }));

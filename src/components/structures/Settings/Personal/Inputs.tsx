@@ -18,7 +18,7 @@ function Inputs() {
 
   return (
     <>
-      <Row label={t("city")} hint={t("city_hint")} htmlFor="city" stacked>
+      <Row label={t("city")} htmlFor="city" stacked>
         {isLoading ? (
           <Skeleton classes="h-11 w-full rounded-xl" />
         ) : (

@@ -28,7 +28,8 @@
     },
     "dashboard": {
       "title": "Dashboard",
-      "subtitle": "Your hours and earnings, all in one place."
+      "subtitle": "Your hours and earnings, all in one place.",
+      "description": "Your hours and earnings"
     },
     "estimate": {
       "title": "Estimate",
@@ -63,7 +64,8 @@
       "your_money": "Your money",
       "account": "Account",
       "reports": "Reports"
-    }
+    },
+    "close": "Close"
   },
   "validation": {
     "required": "This field is required",
@@ -76,6 +78,7 @@
   },
   "errors": {
     "generic": "Something went wrong, please try again",
+    "no_connection": "We couldn't connect. Check your connection and try again.",
     "too_many_attempts": "Too many attempts. Please try again in a while.",
     "email_not_sent": "We couldn't send the email. Please try again.",
     "password_invalid": "Password is not valid",
@@ -107,31 +110,34 @@
     "fields": {
       "email": "Email",
       "password": "Password",
-      "confirm_password": "Confirm password"
+      "confirm_password": "Confirm password",
+      "show_password": "Show password"
     },
     "login": {
       "title": "Log in",
       "subtitle": "Your hours and pay, right where you left them.",
-      "submit": "Login",
-      "register_link": "Register an account",
+      "submit": "Log in",
+      "register_link": "Create an account",
       "forgot_link": "Forgot password?",
       "wrong_password": "User or password are not valid"
     },
     "register": {
       "title": "Create your account",
       "subtitle": "Start logging shifts in under a minute.",
-      "submit": "Register",
-      "login_link": "Login",
+      "submit": "Create account",
+      "login_link": "Log in",
       "invalid_body": "Something went wrong while registering, please try again",
-      "user_already_exist": "This user already exists",
+      "user_already_exist": "This email already has an account.",
       "successful": "Account created. Confirm your email: we sent you a link.",
       "max_attempts": "Too many attempts, please wait before trying again",
       "disposable_email": "Temporary email addresses can't be used. Sign up with an email you'll keep."
     },
     "forgot": {
+      "title": "Recover your account",
+      "subtitle": "We'll send you a link to choose a new password.",
       "email_label": "Please enter your email",
       "email_placeholder": "username@gmail.com",
-      "submit": "Send email to reset password",
+      "submit": "Send link",
       "email_sent": "Email sent",
       "success": "The email has been sent, please check your inbox."
     },
@@ -155,7 +161,8 @@
       "not_sent": "We couldn't send it. Try again in a moment.",
       "too_many": "Too many emails to this address. Try again in an hour.",
       "sign_out": "Sign out"
-    }
+    },
+    "back_to_login": "Back to log in"
   },
   "email": {
     "fallback": "Button not working? Copy this link into your browser:",
@@ -217,6 +224,8 @@
     "saved": "Shift saved",
     "save_failed": "Couldn't save the shift",
     "try_again": "Please try again.",
+    "form_kept": "What you entered is still in the form.",
+    "form_kept_try_again": "What you entered is still in the form. Please try again.",
     "your_shift": "Your shift",
     "minutes": "{count} min",
     "fields": {
@@ -229,7 +238,7 @@
       "job_name": "Name of your job",
       "time_worked": "Time worked",
       "pieces": "Pieces",
-      "item_value": "Value per item",
+      "item_value": "Value per piece",
       "item_value_hint": "Per bin, box or piece",
       "quantity": "Quantity",
       "paid_in": "Paid in",
@@ -254,7 +263,7 @@
       "worked_holiday": "Worked the holiday"
     },
     "overlap": "It overlaps a shift you already logged",
-    "overlap_description": "{name}, {start} to {end}. Change the hours: two jobs the same day are fine if they don't overlap.",
+    "overlap_description": "It overlaps {name}, {start} to {end}. Change the hours: two jobs the same day are fine if they don't overlap.",
     "processing": "Your request is being processed",
     "please_wait": "Please wait a moment...",
     "created": "Shift created successfully",
@@ -267,10 +276,13 @@
       "after_taxes": "After taxes",
       "taxes": "Taxes",
       "edit": "Edit",
-      "save": "Save shift"
+      "save": "Save shift",
+      "earned": "You earned"
     },
-    "check_dates": "Check the dates",
-    "check_dates_description": "The shift couldn't be created with these dates.",
+    "draft": {
+      "restored": "We kept what you were entering.",
+      "start_over": "Start over"
+    },
     "errors": {
       "finish_before_start": "Finish date must be after start date",
       "finish_time_before_start": "Finish time must be after start time",
@@ -314,14 +326,14 @@
       "overlap_hint": "{count, plural, one {# day runs into a shift you already logged and won't be saved.} other {# days run into shifts you already logged and won't be saved.}}",
       "saving": "{count, plural, one {Saving # shift…} other {Saving # shifts…}}",
       "saving_hint": "You can keep using the app; we'll let you know when it's done.",
-      "review_button": "{count, plural, =0 {Choose some days} one {Review # shift} other {Review # shifts}}",
+      "review_button": "{count, plural, =0 {Review shifts} one {Review # shift} other {Review # shifts}}",
       "save": "{count, plural, one {Save # shift} other {Save # shifts}}",
       "created": "{count, plural, =0 {No shifts saved} one {# shift saved} other {# shifts saved}}",
       "skipped": "{count, plural, one {# day skipped: it overlaps a saved shift.} other {# days skipped: they overlap saved shifts.}}",
       "quantity_default": "Quantity per day",
       "quantity_hint": "Fills every day; change any day below",
       "quantity_for": "Quantity, {day}",
-      "items": "{count, plural, one {# item} other {# items}}",
+      "items": "{count, plural, one {# piece} other {# pieces}}",
       "quantity_missing": "{count, plural, one {# day has no quantity: fill it in or untick it.} other {# days have no quantity: fill them in or untick them.}}",
       "edit_hours": "Change hours, {day}",
       "day_start": "Starts",
@@ -336,13 +348,16 @@
         "too_long": "A shift can't be longer than 24 hours",
         "until_before_start": "Pick a date on or after the first shift",
         "range_too_long": "Up to {max} days at a time",
-        "no_weekdays": "Choose at least one day of the week"
+        "no_weekdays": "Choose at least one day of the week",
+        "no_matching_days": "None of these days fall between those dates",
+        "none_chosen": "No days left to save: tick at least one or change the dates."
       }
-    }
+    },
+    "minutes_not_deducted": "{count} min, not deducted"
   },
   "home": {
-    "popover": "When state is offline it means that the user doesn't start any shift yet",
-    "popover_label": "Shift state info",
+    "popover": "“On the clock” means a shift is running. It keeps counting with the app closed, until you tap Finish shift.",
+    "popover_label": "What this status means",
     "month_earned": "{amount} this month",
     "header": {
       "greeting_name": "Hi {name}, this is week {week}.",
@@ -351,7 +366,8 @@
     "sections": {
       "modules": "Modules",
       "log_work": "Log work",
-      "see_money": "See your money"
+      "see_money": "See your money",
+      "reports": "Reports"
     },
     "theme": {
       "to_light": "Switch to light mode",
@@ -360,7 +376,8 @@
     "week": {
       "title": "This week",
       "range": "{from} to {to}",
-      "earned": "earned",
+      "earned": "earned before tax",
+      "after_tax": "after tax",
       "worked": "worked",
       "shifts": "{count, plural, one {shift} other {shifts}}",
       "per_day": "Earnings per day",
@@ -369,7 +386,9 @@
       "other_currency": "shifts in another currency",
       "no_shifts": "no shifts",
       "converted": "Includes shifts in {currencies} converted at each day's rate.",
-      "also_earned": "Earned in {currency}. Also this week: {others}."
+      "also_earned": "Earned in {currency}. Also this week: {others}.",
+      "planned": "Planned: {amounts} in {count, plural, one {# shift} other {# shifts}}",
+      "planned_tag": "Planned"
     },
     "live": {
       "in_progress": "Shift in progress",
@@ -381,7 +400,9 @@
       "confirm": "Finish this shift?",
       "keep_going": "Keep going",
       "finish_at": "Finish at {time}",
-      "finish": "Finish shift"
+      "finish": "Finish shift",
+      "too_short": "It started less than a minute ago.",
+      "discard": "Discard shift"
     },
     "repeat": {
       "label": "Repeat your last Fast charge",
@@ -397,6 +418,24 @@
       "of": "{earned} of {goal}",
       "remaining": "{amount} to go · {days, plural, =0 {last day} one {# day left} other {# days left}}",
       "reached": "Goal reached. Nice work!"
+    },
+    "first": {
+      "title": "Log your first shift",
+      "description": "After that, this is where you'll see what you earn each week.",
+      "paid_in": "You're paid in",
+      "ways": "Ways to log work",
+      "ways_hint": {
+        "track": "While you work",
+        "fast_charge": "A shift you've finished",
+        "production": "Per bin, box or piece"
+      }
+    },
+    "signed_out": {
+      "title": "Your shifts and your pay, in one place",
+      "description": "Log hours or pieces and see what you earn, before and after tax, and the days that count for your visa.",
+      "register": "Create account",
+      "log_in": "Log in",
+      "no_account": "Estimate and Compare work without an account."
     }
   },
   "no_mobile": {
@@ -450,7 +489,7 @@
       "after_three": "After 3 shifts"
     },
     "start": {
-      "trigger": "Start Shift",
+      "trigger": "Start shift",
       "start": "Start shift",
       "save_and_start": "Save config & start",
       "creating": "Shift is being created",
@@ -479,7 +518,9 @@
       "closing": "Closing shift",
       "saving": "Saving your hours…",
       "saved_description": "Nice work, it's in your history.",
-      "failed": "Couldn't finish the shift"
+      "failed": "Couldn't finish the shift",
+      "discarded": "Shift discarded",
+      "discard_failed": "Couldn't discard the shift"
     }
   },
   "notes": {
@@ -544,6 +585,8 @@
     "add": "Add contribution",
     "cancel": "Cancel",
     "presets_title": "Common by country",
+    "presets_more": "Other countries ({count})",
+    "presets_all": "See options ({count})",
     "fields": {
       "name": "Name",
       "name_placeholder": "Holiday pay",
@@ -622,7 +665,8 @@
   },
   "dashboard": {
     "stats": {
-      "earned_in": "Earned in {month}",
+      "earned_in": "Earned in {month}, before tax",
+      "after_tax": "<strong>{amount}</strong> after tax",
       "converted": "Includes shifts in {currencies} converted at each day's rate.",
       "also": "Also: {others}",
       "previous": "{month}: {amount}",
@@ -631,14 +675,17 @@
       "progress": "This month compared with {month}",
       "change": "{change}% vs {month} 1 to {day}",
       "no_previous": "No earnings in {month} to compare with.",
-      "hours_worked": "hours worked",
-      "shifts_saved": "shifts saved",
-      "average_per_day": "average per day",
+      "hours_in": "hours in {month}",
+      "shifts_in": "{count, plural, one {shift} other {shifts}} in {month}",
+      "in_total": "{value} in total",
+      "in_month": "in {month}",
+      "average_per_day": "per day worked",
       "last_shift": "last shift",
-      "none_yet": "None yet"
+      "none_yet": "None yet",
+      "planned": "Planned: {amounts} in {count, plural, one {# shift} other {# shifts}}"
     },
     "charts": {
-      "empty": "Your charts show up after your first saved shift.",
+      "empty": "Your charts show up after the first shift you work.",
       "legend": "Legend",
       "weekly_title": "Earned per week",
       "last_weeks": "Last {count} weeks",
@@ -669,8 +716,7 @@
       "employer_archived": "(removed)",
       "hourly_shift": "Hourly shift",
       "piece_shift": "Per piece shift",
-      "hourly_detail": "{hours} · {rate}/h",
-      "pieces_detail": "{count, plural, one {# piece} other {# pieces}} × {value}",
+      "pieces_detail": "{count, plural, one {# piece} other {# pieces}}",
       "holiday_worked": "Holiday, worked {rate, number}×",
       "holiday_off": "Holiday, day off",
       "net": "{amount} net",
@@ -679,7 +725,9 @@
       "empty_employer": "No shifts match those filters.",
       "shifts": "{count, plural, one {# shift} other {# shifts}}",
       "show_more": "Show more ({count, plural, one {# shift} other {# shifts}})",
-      "show_less": "Show less"
+      "show_less": "Show less",
+      "planned": "{count} planned",
+      "planned_tag": "Planned"
     },
     "selection": {
       "select": "Select",
@@ -718,6 +766,8 @@
     "dialog": {
       "deleting": "Deleting shift...",
       "deleted": "Shift deleted successfully!",
+      "delete_failed": "Couldn't delete the shift",
+      "delete_failed_description": "It's still in your history. Please try again.",
       "keep": "Keep it",
       "confirm_delete": "Delete shift",
       "delete": "Delete",
@@ -745,7 +795,9 @@
       "change_rate": "Change %",
       "will_remove": "Tax will be removed",
       "save_to_apply": "Save changes to apply it.",
-      "remove": "Remove"
+      "remove": "Remove",
+      "kept_contribution": "Contribution kept",
+      "will_remove_contribution": "Contribution will be removed"
     }
   },
   "admin": {
@@ -764,7 +816,8 @@
       "discard": "Discard",
       "saved": "Changes saved",
       "failed": "Couldn't save the changes",
-      "failed_hint": "Check your connection and try again; your changes are still here."
+      "failed_hint": "Check your connection and try again; your changes are still here.",
+      "save_short": "Save"
     },
     "preferences": {
       "saved": "Saved",
@@ -781,7 +834,7 @@
       "language": "Language",
       "time_format": "Time",
       "date_format": "Date",
-      "auto": "Language",
+      "auto": "Automatic",
       "hours_12": "12 h",
       "hours_24": "24 h",
       "example": "Now: {example}"
@@ -799,8 +852,9 @@
       "monday": "Monday",
       "sunday": "Sunday",
       "none": "None",
-      "item_value": "Value per item",
-      "item_value_hint": "Fills Production."
+      "item_value": "Value per piece",
+      "item_value_hint": "Fills Production.",
+      "out_of_range": "It has to be a number from {min, number} to {max, number}."
     },
     "work": {
       "title": "Work and calculations",
@@ -831,7 +885,6 @@
       "name_hint": "Your full name",
       "about_you": "About you",
       "city": "City",
-      "city_hint": "Your city",
       "country": "Country",
       "select_country": "Select your country",
       "search_country": "Search your country"
@@ -988,7 +1041,8 @@
         "no_postcode": "add the postcode to check",
         "recovery": "only in declared areas: check on Home Affairs",
         "no_work_type": "choose the kind of work"
-      }
+      },
+      "only_name": "Only the name is required. The rest can wait."
     },
     "paste": {
       "label": "Paste anything with their details: an email signature, a payslip, the job ad",
@@ -1056,7 +1110,7 @@
     "my_taxes": "My taxes",
     "my_contributions": "My contributions",
     "taxes_description": "The ones you can pick when you save a shift.",
-    "empty": "None yet. Add one when you save a shift and it shows up here.",
+    "empty": "None yet.",
     "fields": {
       "name": "Name",
       "rate": "Rate",
@@ -1086,7 +1140,9 @@
     "not_used": "Not used yet",
     "edit_label": "Edit {name}",
     "remove_label": "Remove {name}",
-    "my_contributions_description": "Added to the pay of the shifts that use them. You add them from each shift's form."
+    "my_contributions_description": "Added to the pay of the shifts that use them.",
+    "add_tax": "Add a tax",
+    "add_contribution": "Add a contribution"
   },
   "extensions": {
     "program_label": "Visa",
@@ -1118,7 +1174,7 @@
     "period": {
       "label": "Period",
       "pick": "Pick the dates",
-      "hint": "Only shifts in this period count. Shifts without an employer inside it count too, in red.",
+      "hint": "Only shifts in this period count. Those without an employer count too, as days to confirm.",
       "from_first": "From the first shift in {country}"
     },
     "countries": {
@@ -1131,14 +1187,16 @@
       "remaining": "{count, plural, one {# day to go} other {# days to go}}",
       "reached": "Target reached",
       "confirmed": "Confirmed",
-      "assumed": "Assumed",
-      "hours": "{hours} h worked",
+      "assumed": "To confirm",
+      "hours": "{hours}h worked",
       "progress": "Days counted towards {target}",
       "not_eligible": "{count, plural, one {# day worked doesn't count: the work doesn't qualify for this visa or there.} other {# days worked don't count: the work doesn't qualify for this visa or there.}}"
     },
     "assumed_notice": {
       "title": "{count, plural, one {# day to confirm} other {# days to confirm}}",
-      "body": "They count, but something is missing: the shift's employer (with its country), or the employer's kind of work and postcode. Complete them in the Dashboard or in Employers."
+      "body": "They count, but something is missing or needs a check:",
+      "no_employer": "{count, plural, one {# shift without an employer} other {# shifts without an employer}}",
+      "choose_employer": "Choose who it was for"
     },
     "excluded": "{count, plural, one {# shift for an employer in another country is left out.} other {# shifts for employers in other countries are left out.}}",
     "gaps": {
@@ -1152,10 +1210,10 @@
       "description": "What the visa form asks for each one.",
       "no_employer": "Shifts without employer",
       "no_country": "No country set",
-      "assumed_badge": "Assumed",
+      "assumed_badge": "To confirm",
       "days": "{count, plural, one {# day} other {# days}}",
       "shifts": "{count, plural, one {# shift} other {# shifts}}",
-      "hours": "{hours} h",
+      "hours": "{hours}h",
       "dates": "Dates",
       "tax_id": "ABN / NZBN",
       "address": "Address",
@@ -1177,7 +1235,7 @@
     "calendar": {
       "title": "Day by day",
       "confirmed": "Worked",
-      "assumed": "Without employer",
+      "assumed": "To confirm",
       "filled": "Full-time week",
       "day_label": "{date}: {status}",
       "not_eligible": "Doesn't count"
@@ -1204,5 +1262,10 @@
       "417": "Working Holiday",
       "462": "Work and Holiday"
     }
+  },
+  "not_found": {
+    "title": "We can't find this page",
+    "body": "The address doesn't exist or has moved.",
+    "home": "Go to Home"
   }
 }

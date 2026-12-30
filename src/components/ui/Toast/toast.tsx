@@ -4,13 +4,16 @@ import { Cross2Icon } from "@radix-ui/react-icons";
 import * as ToastPrimitives from "@radix-ui/react-toast";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import CloseLabel from "@/components/ui/CloseLabel";
+
 import { cn } from "@/utils/helpers/styleMerger";
 
 const ToastProvider = ToastPrimitives.Provider;
 
 /**
  * Toasts sit at the bottom, clear of the header: a long one ("Saving 9
- * shifts…") must not cover the menu and the way home.
+ * shifts…") must not cover the menu and the way home. On a form with a
+ * sticky button they sit above it: it's what "try again" asks to tap.
  */
 const ToastViewport = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Viewport>,
@@ -19,7 +22,7 @@ const ToastViewport = React.forwardRef<
   <ToastPrimitives.Viewport
     ref={ref}
     className={cn(
-      "fixed inset-x-0 bottom-0 z-100 mx-auto flex max-h-screen w-full max-w-md flex-col gap-2 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] outline-hidden",
+      "fixed inset-x-0 bottom-0 z-100 mx-auto flex max-h-screen w-full max-w-md flex-col gap-2 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] outline-hidden [body:has([data-sticky-action])_&]:bottom-20",
       className
     )}
     {...props}
@@ -73,7 +76,7 @@ const ToastAction = React.forwardRef<
   <ToastPrimitives.Action
     ref={ref}
     className={cn(
-      "inline-flex h-8 shrink-0 items-center justify-center rounded-full bg-white/10 px-3 text-sm font-semibold text-ink-inverse transition-colors hover:bg-white/20 disabled:pointer-events-none disabled:opacity-50",
+      "hit-y relative inline-flex h-8 shrink-0 items-center justify-center rounded-full bg-white/10 px-3 text-sm font-semibold text-ink-inverse transition-colors hover:bg-white/20 disabled:pointer-events-none disabled:opacity-50",
       className
     )}
     {...props}
@@ -88,14 +91,14 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-inverse/50 transition-colors hover:bg-white/10 hover:text-ink-inverse focus-visible:outline-2 focus-visible:outline-live",
+      "hit-y absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-inverse/50 transition-colors hover:bg-white/10 hover:text-ink-inverse focus-visible:outline-2 focus-visible:outline-live",
       className
     )}
     toast-close=""
     {...props}
   >
     <Cross2Icon className="size-4" />
-    <span className="sr-only">Dismiss</span>
+    <CloseLabel />
   </ToastPrimitives.Close>
 ));
 ToastClose.displayName = ToastPrimitives.Close.displayName;

@@ -17,12 +17,13 @@
   --background: #f4f6f5; /* paper */
   --surface: #ffffff; /* cards, sheets, inputs */
   --surface-sunken: #eaeeec; /* wells, secondary buttons, skeletons */
+  --surface-raised: #ffffff; /* the picked option inside a well */
   --surface-inverse: #14211c; /* the tracker monitor */
 
   /* text */
   --foreground: #14211c; /* ink */
   --foreground-muted: #5b6963;
-  --foreground-subtle: #8a9690;
+  --foreground-subtle: #616e68;
   --foreground-inverse: #f4f6f5;
 
   /* lines */
@@ -42,10 +43,10 @@
   --week-bar-track: #8fdcbb;
   --week-bar-fast: #efc77a;
   --week-bar-production: #e3b4ca;
-  --destructive: #c2412d;
+  --destructive: #b53a28;
   --destructive-foreground: #ffffff;
   --destructive-soft: #f8e3df;
-  --warning: #a86b12;
+  --warning: #8f5a0e;
   --warning-soft: #f6ead3;
 
   --ring: #0e7a57;
@@ -78,6 +79,8 @@
   --series-hourly: #0e7a57;
   /* Text and icons on a module's strong colour (bg-track, bg-fast...) */
   --on-module: #ffffff;
+  /* Amber is too light for white: 2.9:1, against 5.6:1 with ink */
+  --on-fast: #14211c;
   --series-production: #d36aa0;
 }
 
@@ -86,11 +89,12 @@
   --background: #0f1714;
   --surface: #17221e;
   --surface-sunken: #1f2c27;
+  --surface-raised: #3a4c44;
   --surface-inverse: #22332c;
 
   --foreground: #e8eeeb;
   --foreground-muted: #a3b1ab;
-  --foreground-subtle: #73827b;
+  --foreground-subtle: #8a9891;
   --foreground-inverse: #f4f6f5;
 
   --border: #273631;
@@ -133,6 +137,7 @@
   --chart-5: #8d9ef0;
   --series-hourly: #1f9c6c;
   --on-module: #0f1714;
+  --on-fast: #0f1714;
   --series-production: #b0457f;
 }
 
@@ -144,6 +149,7 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
   --color-surface-inverse: var(--surface-inverse);
   --color-ink: var(--foreground);
   --color-ink-muted: var(--foreground-muted);
@@ -189,6 +195,7 @@
   --color-fast-bright: var(--fast-bright);
   --color-series-hourly: var(--series-hourly);
   --color-on-module: var(--on-module);
+  --color-on-fast: var(--on-fast);
   --color-series-production: var(--series-production);
   --color-destructive-bright: var(--destructive-bright);
   --color-insight-bright: var(--insight-bright);
@@ -493,6 +500,34 @@
   letter-spacing: -0.01em;
 }
 
+/*
+ * A 44px touch area around a control that looks smaller. The control has to be
+ * positioned (`relative`). `hit-y` only grows up and down, for controls that
+ * sit side by side.
+ */
+@utility hit-area {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+}
+@utility hit-y {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: max(100%, 2.75rem);
+    transform: translateY(-50%);
+  }
+}
+
 /* condensed display titles */
 @utility display-title {
   font-family: var(--font-display);
@@ -513,6 +548,11 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    /* The sticky header plus a label: a focused field never ends up under it. */
+    scroll-padding-top: 5.5rem;
+  }
+  html:has([data-sticky-action]) {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 
   body {

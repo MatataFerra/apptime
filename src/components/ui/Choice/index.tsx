@@ -63,7 +63,7 @@ export const ChoiceTrigger = forwardRef<
       className={cn(
         "flex min-w-0 items-center gap-1.5 border text-left outline-hidden transition-colors focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-accent/15",
         variant === "pill"
-          ? "h-9 max-w-56 rounded-full pr-2.5 pl-3.5 text-sm"
+          ? "hit-y relative h-10 max-w-56 rounded-full pr-2.5 pl-3.5 text-sm"
           : "h-11 w-full rounded-xl pr-2.5 pl-3 text-[0.9375rem]",
         open ? "border-ink bg-surface" : "border-border-strong bg-surface hover:bg-surface-sunken",
         tone === "changed" && "font-semibold text-accent",

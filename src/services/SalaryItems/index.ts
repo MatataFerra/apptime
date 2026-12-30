@@ -57,6 +57,15 @@ const SalaryItems = {
     });
   },
 
+  /** Takes items off one shift; the rows stay for the others. Not awaited, like `relink`. */
+  unlink(kind: SalaryItemKind, shiftKind: ShiftKind, shiftId: number, ids: number[]) {
+    return shifts(shiftKind).update({
+      where: { id: shiftId },
+      data: { [relation(kind)]: { disconnect: ids.map((id) => ({ id })) } },
+      select: { id: true },
+    });
+  },
+
   /** The user's shifts that use the item, with their start date. */
   async shiftsUsing(kind: SalaryItemKind, userId: string, itemId: number) {
     const where = { shift: { userId }, [relation(kind)]: { some: { id: itemId } } };

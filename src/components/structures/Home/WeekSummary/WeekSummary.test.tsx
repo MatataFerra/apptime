@@ -18,6 +18,7 @@ function job(
     end: new Date(2026, 9, day, to),
     earned,
     publicHoliday: false,
+    planned: false,
   };
 }
 
@@ -39,11 +40,13 @@ const days = shifts.map((list, i) => ({
   shifts: list,
 }));
 const week = { from: days[0].date, to: days[6].date, earned: 851, minutes: 1935, shifts: 5, days };
+const ahead = vi.hoisted(() => ({ earned: 0, shifts: 0 }));
 
 vi.mock("@/services/Summary", async (orig) => ({
   ...(await orig<typeof import("@/services/Summary")>()),
   summarizeWeek: () => week,
-  summarizePeriod: () => ({ earned: 851 }),
+  summarizePeriod: (...args: unknown[]) =>
+    (args[4] as { planned?: boolean } | undefined)?.planned ? ahead : { earned: 851 },
 }));
 vi.mock("@/hooks/useUser", () => ({ default: () => ({ data: { config: {} }, isLoading: false }) }));
 const loading = vi.hoisted(() => ({ shifts: false, rates: false }));
@@ -121,6 +124,16 @@ describe("WeekSummary", () => {
     expect(screen.queryByText("$851.00")).toBeNull();
     expect(screen.getByRole("list", { name: "Earnings per day" })).toHaveAttribute("aria-busy");
     loading.rates = false;
+    vi.useRealTimers();
+  });
+
+  test("shifts still ahead go on their own line, not in the total", async () => {
+    Object.assign(ahead, { earned: 234, shifts: 1 });
+    await renderOn(new Date(2026, 9, 22, 10), "es");
+
+    expect(screen.getByText("$851.00")).toBeInTheDocument();
+    expect(screen.getByText("Planeado: $234 en 1 turno")).toBeInTheDocument();
+    Object.assign(ahead, { earned: 0, shifts: 0 });
     vi.useRealTimers();
   });
 

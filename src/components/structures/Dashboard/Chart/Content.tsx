@@ -28,7 +28,8 @@ function Content() {
     );
   }
 
-  const entries = historyEntries(hourly, production);
+  // Both charts are about money earned: shifts saved ahead of time wait their turn.
+  const entries = historyEntries(hourly, production).filter((entry) => !entry.planned);
 
   if (!entries.length) {
     return (

@@ -47,21 +47,8 @@ export class HourlyRecord extends HourlyService {
   }
 
   async update(id: number) {
-    const { deleteTaxes, createTaxes, userId } = this.options || {};
+    const { createTaxes, userId } = this.options || {};
 
-    // Delete case
-    if (this.getTaxesIds(deleteTaxes ?? []).length > 0) {
-      return prisma.hourly.update({
-        where: { id },
-        data: {
-          ...this.shift,
-          taxes: { disconnect: deleteTaxes?.map((tax) => ({ id: tax.id })) },
-          contributions: {},
-        },
-      });
-    }
-
-    // Create case
     if (userId && createTaxes && createTaxes.length > 0) {
       await this.addtaxes(createTaxes, userId);
     }
@@ -105,21 +92,8 @@ export class ProductionRecord extends ProductionService {
   }
 
   async update(id: number) {
-    const { deleteTaxes, createTaxes, userId } = this.options || {};
+    const { createTaxes, userId } = this.options || {};
 
-    // Delete case
-    if (this.getTaxesIds(deleteTaxes ?? []).length > 0) {
-      return prisma.production.update({
-        where: { id },
-        data: {
-          ...this.shift,
-          taxes: { disconnect: deleteTaxes?.map((tax) => ({ id: tax.id })) },
-          contributions: {},
-        },
-      });
-    }
-
-    // Create case
     if (userId && createTaxes && createTaxes.length > 0) {
       await this.addtaxes(createTaxes, userId);
     }

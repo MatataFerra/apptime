@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -57,8 +56,6 @@ function ResetForm() {
   const { token } = useParams<Params>();
   const passwordWatched = useWatch({ control, name: "password" }) ?? "";
   const { passedErrors } = usePasswordErrors(passwordWatched);
-  const [changeType, setChangeType] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
 
   async function onSubmit(data: ResetInputs) {
     if (data.password.length === 0) {
@@ -72,10 +69,12 @@ function ResetForm() {
       return setFocus("confirmPassword");
     }
 
-    onResetPassword({
+    const saving = onResetPassword({
       password: data.password,
       token: token,
-    }).then((res) => {
+    }).catch(() => null);
+
+    saving.then((res) => {
       if (!res?.response) {
         Toast({
           type: "error",
@@ -101,16 +100,15 @@ function ResetForm() {
       <Form
         classes="mb-4 flex flex-col justify-center gap-4"
         id="resetPassword"
-        autoComplete="off"
         onSubmit={handleSubmit(onSubmit)}
       >
         <Stack spacing={4} orientation="vertical">
           <Input
             basis="basis-0"
-            type={changeType ? "text" : "password"}
+            type="password"
             label={tf("password")}
+            autoComplete="new-password"
             showPassword
-            onShowPasswordChange={() => setChangeType((prev) => !prev)}
             {...register("password", {
               onChange() {
                 clearErrors("confirmPassword");
@@ -119,11 +117,11 @@ function ResetForm() {
           />
           <Input
             basis="basis-0"
-            type={showConfirm ? "text" : "password"}
+            type="password"
             label={tf("confirm_password")}
             isError={!!errors.confirmPassword?.message}
+            autoComplete="new-password"
             showPassword
-            onShowPasswordChange={() => setShowConfirm((prev) => !prev)}
             description={
               errors.confirmPassword?.message ? errors.confirmPassword?.message : undefined
             }

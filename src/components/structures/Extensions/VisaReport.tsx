@@ -43,7 +43,7 @@ const DEFAULT_DAYS_BACK = 90;
 /**
  * Visa extension report: pick the visa and the period, and see the days of
  * work done there, who for, the breaks over three weeks and every day on a
- * calendar. Shifts without an employer inside the period count, in red.
+ * calendar. Shifts without an employer inside the period count, marked to confirm.
  */
 function VisaReport() {
   const t = useTranslations("extensions");
@@ -121,7 +121,7 @@ function VisaReport() {
       ) : (
         <>
           <ReportSummary report={report} />
-          <AssumedNotice days={report.assumedDays} />
+          <AssumedNotice report={report} byId={byId} />
           <ReportGaps report={report} />
           <ReportEmployers report={report} byId={byId} />
           <ReportCalendar report={report} weekStartsOn={weekStartsOn} />

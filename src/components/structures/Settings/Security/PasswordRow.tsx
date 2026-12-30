@@ -25,7 +25,7 @@ function PasswordRow({ hasPassword }: { hasPassword: boolean }) {
   const t = useTranslations("settings.security");
   const te = useTranslations("errors");
   const queryClient = useQueryClient();
-  const ids = { current: useId(), next: useId(), repeat: useId() };
+  const ids = { current: useId(), next: useId(), repeat: useId(), mismatch: useId() };
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -139,12 +139,15 @@ function PasswordRow({ hasPassword }: { hasPassword: boolean }) {
               required
               autoComplete="new-password"
               aria-invalid={mismatch}
+              aria-describedby={mismatch ? ids.mismatch : undefined}
               className={FIELD}
               value={repeat}
               onChange={(e) => setRepeat(e.target.value)}
             />
             {mismatch ? (
-              <p className="text-[0.8125rem] text-destructive">{t("password_mismatch")}</p>
+              <p id={ids.mismatch} className="text-[0.8125rem] text-destructive">
+                {t("password_mismatch")}
+              </p>
             ) : null}
           </div>
           <div className="grid grid-cols-2 gap-2">

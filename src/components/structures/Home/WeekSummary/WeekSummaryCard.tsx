@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 
 import { BarSlot, type CalendarDay, DayDate, EmptyBar } from "./shared";
 import WeekDays from "./WeekDays";
-import { WeekEarned, WeekLegend, WeekRange, WeekTotals } from "./WeekStats";
+import { WeekEarned, WeekLegend, WeekNet, WeekRange, WeekTotals } from "./WeekStats";
 import WeekSummaryProvider from "./WeekSummaryProvider";
 
 /**
@@ -49,9 +49,12 @@ function WeekSummaryCard({ range, days }: { range: string; days: CalendarDay[] }
           </span>
         </header>
 
-        <dl className="-mt-1 flex flex-col-reverse gap-1">
-          <dt className="text-[0.8125rem] text-ink-inverse/60">{t("earned")}</dt>
-          <WeekEarned />
+        <dl className="-mt-1 flex flex-col gap-1 text-[0.8125rem] text-ink-inverse/60">
+          <div className="flex flex-col-reverse gap-1">
+            <dt>{t("earned")}</dt>
+            <WeekEarned />
+          </div>
+          <WeekNet />
         </dl>
 
         <WeekDays placeholder={placeholder} />

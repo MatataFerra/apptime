@@ -44,7 +44,10 @@ function Logo({ withText, classes }: Props) {
     <Link
       href={PATH_NAMES.HOME}
       aria-label={t("home_label")}
-      className={cn("flex items-center gap-1.5 rounded-md text-ink select-none", classes)}
+      className={cn(
+        "hit-y relative flex items-center gap-1.5 rounded-md text-ink select-none",
+        classes
+      )}
     >
       <LogoMark className="size-7" />
       {withText ? (

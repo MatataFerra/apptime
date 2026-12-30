@@ -1,6 +1,7 @@
-import { forwardRef, type Ref } from "react";
+import { forwardRef, type Ref, useId, useState } from "react";
 
-import { EyeClosedIcon, EyeOpenIcon } from "@radix-ui/react-icons";
+import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { InputProps } from "@/types/forms";
 
@@ -23,6 +24,33 @@ import { cn } from "@/utils/helpers/styleMerger";
  * @returns
  */
 
+/** The eye in a password field: shows what was typed, or hides it again. */
+function RevealButton({
+  fieldId,
+  revealed,
+  onToggle,
+}: {
+  fieldId?: string;
+  revealed: boolean;
+  onToggle: () => void;
+}) {
+  const t = useTranslations("auth.fields");
+  const Icon = revealed ? EyeOff : Eye;
+
+  return (
+    <button
+      type="button"
+      aria-label={t("show_password")}
+      aria-pressed={revealed}
+      aria-controls={fieldId}
+      onClick={onToggle}
+      className="relative order-3 hit-area shrink-0 rounded-md text-ink-muted hover:text-ink"
+    >
+      <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+    </button>
+  );
+}
+
 const input = forwardRef(function Input(
   {
     variant = "default",
@@ -37,24 +65,18 @@ const input = forwardRef(function Input(
     labelClasses,
     containerClasses,
     showPassword = false,
-    onShowPasswordChange,
     ...props
   }: InputProps,
   ref: Ref<HTMLInputElement>
 ) {
+  const descriptionId = useId();
+  const [revealed, setRevealed] = useState(false);
+
   if (label && !props.name && process.env.NODE_ENV === "development") {
     // eslint-disable-next-line no-console
     console.log(
       "\x1b[31m%s\x1b[0m",
       "Input component with label: " + "'" + label + "'" + " must have a name prop"
-    );
-  }
-
-  if (showPassword && !onShowPasswordChange && process.env.NODE_ENV === "development") {
-    // eslint-disable-next-line no-console
-    console.log(
-      "\x1b[31m%s\x1b[0m",
-      "showPassword is true, the input needs to be controlled with onShowPasswordChange()"
     );
   }
 
@@ -85,12 +107,15 @@ const input = forwardRef(function Input(
         <input
           id={props.name}
           ref={ref}
-          type={type}
+          type={showPassword && revealed ? "text" : type}
+          {...(showPassword ? { autoCapitalize: "none", spellCheck: false } : {})}
           autoComplete="off"
+          aria-invalid={isError || undefined}
+          aria-describedby={description ? descriptionId : undefined}
           className={cn(
             variant === "underline"
               ? "border-b-2 border-b-border transition-colors hover:border-b-border-strong focus:border-b-accent"
-              : "border-none",
+              : cn("border-none", type !== "radio" && type !== "checkbox" && "-my-2 min-h-11"),
             "h-full w-full bg-transparent text-ink outline-hidden placeholder:text-ink-subtle",
             measurePlace === "left" ? "order-2" : "order-1"
           )}
@@ -107,23 +132,16 @@ const input = forwardRef(function Input(
           </span>
         )}
         {showPassword ? (
-          <>
-            <label htmlFor={"eye-" + props.name} className="order-2 cursor-pointer text-ink-muted">
-              <input
-                hidden
-                type="checkbox"
-                id={"eye-" + props.name}
-                className="peer"
-                onChange={onShowPasswordChange}
-              />
-              <EyeClosedIcon className={cn("block", "peer-checked:hidden")} />
-              <EyeOpenIcon className={cn("hidden", "peer-checked:block")} />
-            </label>
-          </>
+          <RevealButton
+            fieldId={props.name}
+            revealed={revealed}
+            onToggle={() => setRevealed((shown) => !shown)}
+          />
         ) : null}
       </div>
       {description && (
         <small
+          id={descriptionId}
           className={cn(
             "mt-1 block text-xs",
             isError ? "text-destructive" : "text-ink-muted"

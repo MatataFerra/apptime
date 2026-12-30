@@ -26,7 +26,7 @@ function ShiftState() {
   useInterval(() => setMinutes(elapsedMinutes(start)), 5000);
 
   if (shiftUnclosed.isLoading) {
-    return <p className="figure text-[5.25rem] leading-[0.9] text-ink-inverse/25">–</p>;
+    return <p className="figure text-[5.25rem] leading-[0.9] text-ink-inverse/40">–</p>;
   }
 
   if (isEmpty(shiftUnclosed.shift)) {

@@ -1,9 +1,9 @@
 import { format } from "date-fns";
 import isEmpty from "lodash/isEmpty";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import Pay from "@/services/Pay";
-import ShiftService from "@/services/Shift";
+import { formatHours, isPlanned } from "@/services/Summary";
 
 import type { ShiftType } from "@/types";
 
@@ -24,6 +24,7 @@ function TableDialogContent({ shift }: Props) {
   const format$ = useMoney();
   const t = useTranslations("shift");
   const locale = useDateLocale();
+  const language = useLocale();
   function when(date?: string | null) {
     if (!date) return "–";
     const d = new Date(date);
@@ -43,6 +44,7 @@ function TableDialogContent({ shift }: Props) {
   const gross = pay.gross() ?? 0;
   const net = pay.netPay() ?? gross;
   const hasTaxes = !isEmpty(shift.taxes);
+  const breaks = production ? 0 : (shift.unpaidBreaks ?? 0);
 
   const rows: { label: string; value: string }[] = [
     ...(employer ? [{ label: t("fields.employer"), value: employer.name }] : []),
@@ -55,8 +57,20 @@ function TableDialogContent({ shift }: Props) {
         }
       : {
           label: t("fields.time_worked"),
-          value: shift.amount ? `${ShiftService.convertAmountInDecimal(shift.amount)}h` : "–",
+          value: shift.amount ? formatHours(shift.amount, language, 2) : "–",
         },
+    // Without it the hours times the rate don't add up to the pay. A shift
+    // shorter than its break is paid whole (see HourlyService), so it says so.
+    ...(breaks > 0
+      ? [
+          {
+            label: t("fields.unpaid_breaks"),
+            value: t((shift.amount ?? 0) < breaks ? "minutes_not_deducted" : "minutes", {
+              count: breaks,
+            }),
+          },
+        ]
+      : []),
     ...(!production
       ? [{ label: t("fields.hourly_rate"), value: money(Number(shift.hourValue ?? 0)) }]
       : []),
@@ -87,7 +101,9 @@ function TableDialogContent({ shift }: Props) {
 
       <section className="flex flex-col gap-3 rounded-xl bg-surface-inverse p-4 text-ink-inverse">
         <div className="flex flex-col gap-1">
-          <span className="text-[0.8125rem] text-ink-inverse/70">{t("earned")}</span>
+          <span className="text-[0.8125rem] text-ink-inverse/70">
+            {isPlanned(shift) ? t("review.earn") : t("earned")}
+          </span>
           <span className="figure text-[2.5rem] leading-none text-live">{money(gross)}</span>
         </div>
         {hasTaxes ? (

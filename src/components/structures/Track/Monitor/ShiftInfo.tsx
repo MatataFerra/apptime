@@ -7,7 +7,12 @@ import { useInterval } from "usehooks-ts";
 
 import DateHumanizer from "@/services/Date";
 import ShiftService from "@/services/Shift";
-import { formatHours, runningShiftEarnings, usualShiftMinutes } from "@/services/Summary";
+import {
+  formatHours,
+  isPlanned,
+  runningShiftEarnings,
+  usualShiftMinutes,
+} from "@/services/Summary";
 
 import useMoney from "@/hooks/useMoney";
 import useTrack from "@/hooks/useTrack";
@@ -30,7 +35,7 @@ function ShiftTrackInfo() {
   const hourly = user?.shifts?.hourly ?? [];
   const usual = usualShiftMinutes(hourly);
   const lastClosed = hourly
-    .filter((s) => s.isClosed)
+    .filter((s) => s.isClosed && !isPlanned(s))
     .sort((a, b) => new Date(a.startDate).valueOf() - new Date(b.startDate).valueOf())
     .at(-1);
   const lastLabel = lastClosed?.startDate
@@ -69,7 +74,7 @@ function ShiftTrackInfo() {
           <div className="flex flex-col gap-0.5">
             <dt className="text-xs text-ink-inverse/60">{t("usual")}</dt>
             <dd className="figure text-[1.625rem] leading-tight">
-              {usual ? formatHours(usual) : "–"}
+              {usual ? formatHours(usual, locale) : "–"}
             </dd>
           </div>
         </dl>
@@ -85,7 +90,9 @@ function ShiftTrackInfo() {
       </div>
       <div className="flex flex-col gap-0.5">
         <dt className="text-xs text-ink-inverse/60">{t("usual")}</dt>
-        <dd className="text-sm font-medium">{usual ? formatHours(usual) : t("after_three")}</dd>
+        <dd className="text-sm font-medium">
+          {usual ? formatHours(usual, locale) : t("after_three")}
+        </dd>
       </div>
     </dl>
   );

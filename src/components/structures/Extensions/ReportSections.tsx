@@ -13,7 +13,7 @@ import {
   min as minDate,
   startOfMonth,
 } from "date-fns";
-import { Ban, CircleAlert, MoonStar } from "lucide-react";
+import { Ban, ChevronRight, CircleAlert, MoonStar } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
@@ -25,8 +25,11 @@ import {
 
 import type { SavedEmployer } from "@/types";
 
+import { PATH_NAMES } from "@/utils/constants/pathnames";
 import { cn } from "@/utils/helpers/styleMerger";
 import useDateLocale from "@/hooks/useDateLocale";
+
+import { Link } from "@/i18n/navigation";
 
 /** 7.5 -> "7.5", 8 -> "8" (in the app's language). */
 function useHours() {
@@ -96,12 +99,12 @@ export function ReportSummary({ report }: { report: VisaReport }) {
         >
           <div className="h-full bg-insight" style={{ width: share(report.confirmedDays) }} />
           <div
-            className="h-full bg-destructive"
+            className="h-full bg-warning holiday-hatch"
             style={{ width: share(Math.min(report.assumedDays, target - report.confirmedDays)) }}
           />
         </div>
 
-        <dl className="grid grid-cols-3 gap-2 text-[0.8125rem]">
+        <dl className="flex flex-wrap items-end gap-x-5 gap-y-2 text-[0.8125rem]">
           <div className="flex flex-col gap-0.5">
             <dt className="flex items-center gap-1.5 text-ink-muted">
               <span className="size-2 rounded-full bg-insight" aria-hidden="true" />
@@ -113,19 +116,19 @@ export function ReportSummary({ report }: { report: VisaReport }) {
           </div>
           <div className="flex flex-col gap-0.5">
             <dt className="flex items-center gap-1.5 text-ink-muted">
-              <span className="size-2 rounded-full bg-destructive" aria-hidden="true" />
+              <span className="size-2 rounded-full bg-warning" aria-hidden="true" />
               {t("assumed")}
             </dt>
             <dd
               className={cn(
                 "text-[0.9375rem] font-semibold tabular-nums",
-                report.assumedDays > 0 ? "text-destructive" : "text-ink"
+                report.assumedDays > 0 ? "text-warning" : "text-ink"
               )}
             >
               {report.assumedDays}
             </dd>
           </div>
-          <div className="flex flex-col items-end justify-end text-right">
+          <div className="ml-auto">
             <dd className="text-ink-muted tabular-nums">
               {t("hours", { hours: hours(report.minutes) })}
             </dd>
@@ -133,7 +136,7 @@ export function ReportSummary({ report }: { report: VisaReport }) {
         </dl>
         {report.notEligibleDays > 0 ? (
           <p
-            className="flex items-center gap-1.5 border-t border-border pt-3 text-[0.8125rem] text-warning"
+            className="flex items-center gap-1.5 border-t border-border pt-3 text-[0.8125rem] text-ink-muted"
             data-testid="visa-not-eligible"
           >
             <Ban className="size-3.5 shrink-0" aria-hidden="true" />
@@ -145,20 +148,73 @@ export function ReportSummary({ report }: { report: VisaReport }) {
   );
 }
 
-/** The red warning: days that only count because they're inside the period. */
-export function AssumedNotice({ days }: { days: number }) {
+/** Where what a block misses is filled in; null when there's nothing to fill in, only to check. */
+function completeHref({ employerId, reason }: ReportEmployerBlock) {
+  if (employerId === null) return `${PATH_NAMES.DASHBOARD}?employer=none`;
+  return reason === "recovery" ? null : `${PATH_NAMES.EMPLOYERS}?edit=${employerId}`;
+}
+
+/**
+ * Days that count but still miss something, with a way to complete each
+ * one. Amber, not red: nothing is wrong with them.
+ */
+export function AssumedNotice({
+  report,
+  byId,
+}: {
+  report: VisaReport;
+  byId: Map<number, SavedEmployer>;
+}) {
   const t = useTranslations("extensions.assumed_notice");
+  const te = useTranslations("extensions.employers");
+  const days = report.assumedDays;
   if (days === 0) return null;
+  const blocks = report.employers.filter((block) => block.status === "assumed");
+
+  function describe(block: ReportEmployerBlock) {
+    if (block.employerId === null) {
+      return [t("no_employer", { count: block.shifts }), t("choose_employer")];
+    }
+    const reason =
+      block.reason && block.reason !== "no_employer"
+        ? te(`reasons.${block.reason}`, { postcode: "" })
+        : "";
+    return [byId.get(block.employerId)?.name ?? "", reason];
+  }
 
   return (
     <div
       role="note"
-      className="flex gap-3 rounded-xl bg-destructive-soft px-4 py-3 text-[0.8125rem] text-ink"
+      className="flex gap-3 rounded-xl bg-warning-soft px-4 py-3 text-[0.8125rem] text-ink"
     >
-      <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
-      <div className="flex flex-col gap-0.5">
-        <p className="font-semibold text-destructive">{t("title", { count: days })}</p>
+      <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="font-semibold text-warning">{t("title", { count: days })}</p>
         <p className="text-ink-muted">{t("body")}</p>
+        <ul className="mt-1 divide-y divide-warning/20">
+          {blocks.map((block) => {
+            const [title, missing] = describe(block);
+            const href = completeHref(block);
+            const text = (
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-semibold text-ink">{title}</span>
+                <span className="text-ink-muted">{missing}</span>
+              </span>
+            );
+            return (
+              <li key={String(block.employerId)}>
+                {href ? (
+                  <Link href={href} className="flex min-h-11 items-center gap-2 py-2">
+                    {text}
+                    <ChevronRight className="size-4 shrink-0 text-warning" aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <span className="flex min-h-11 items-center py-2">{text}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );
@@ -211,7 +267,7 @@ function EmployerCard({
   const hours = useHours();
   const assumed = block.status === "assumed";
   const notEligible = block.status === "not_eligible";
-  const tone = assumed ? "text-destructive" : notEligible ? "text-warning" : "text-ink";
+  const tone = assumed ? "text-warning" : notEligible ? "text-ink-muted" : "text-ink";
   const workPostcode = employer?.workPostcode?.trim() ? employer.workPostcode : null;
 
   const name = employer?.name ?? t("no_employer");
@@ -247,8 +303,8 @@ function EmployerCard({
     <article
       className={cn(
         "flex flex-col gap-3 px-4 py-3.5",
-        assumed && "bg-destructive-soft/40",
-        notEligible && "bg-warning-soft/40"
+        assumed && "bg-warning-soft/40",
+        notEligible && "bg-surface-sunken/50"
       )}
       data-testid="visa-employer"
     >
@@ -274,11 +330,11 @@ function EmployerCard({
             {t("days", { count: block.days })}
           </span>
           {assumed ? (
-            <span className="rounded-full bg-destructive-soft px-2 py-0.5 text-xs font-semibold text-destructive">
+            <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning">
               {t("assumed_badge")}
             </span>
           ) : notEligible ? (
-            <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning">
+            <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-xs font-semibold text-ink-muted">
               {t("not_eligible_badge")}
             </span>
           ) : null}
@@ -324,12 +380,13 @@ export function ReportEmployers({
   );
 }
 
+/** Told apart by more than colour: to confirm is dashed, doesn't count is struck through. */
 const DAY_STYLES = {
   confirmed: "bg-insight text-on-module",
-  assumed: "bg-destructive text-white",
+  assumed: "border border-dashed border-warning bg-warning-soft font-semibold text-warning",
   filled: "bg-insight-soft text-insight-ink",
-  filledAssumed: "bg-destructive-soft text-destructive",
-  not_eligible: "bg-warning-soft text-warning ring-1 ring-warning/40 ring-inset",
+  filledAssumed: "border border-dashed border-warning/60 text-warning",
+  not_eligible: "bg-surface-sunken text-ink-muted line-through",
 } as const;
 
 function dayStyle(day: ReportDay) {
@@ -339,7 +396,7 @@ function dayStyle(day: ReportDay) {
 
 /**
  * Month grids of the period, each counted day coloured: worked (confirmed),
- * without employer (red) or added by a full-time week (soft).
+ * to confirm (dashed amber) or added by a full-time week (soft).
  */
 export function ReportCalendar({
   report,
@@ -404,7 +461,7 @@ export function ReportCalendar({
                       key={date.valueOf()}
                       className={cn(
                         "flex aspect-square items-center justify-center rounded-md tabular-nums",
-                        day ? dayStyle(day) : outside ? "text-ink-subtle/50" : "text-ink-muted",
+                        day ? dayStyle(day) : outside ? "text-ink-subtle" : "text-ink-muted",
                         !day && isSameDay(date, new Date()) && "ring-1 ring-border-strong"
                       )}
                       aria-label={

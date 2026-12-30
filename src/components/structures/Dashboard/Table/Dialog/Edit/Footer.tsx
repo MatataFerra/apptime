@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import Toast from "@/services/Toast";
 
-import { useTaxesHandlerDelete } from "@/components/structures/Dashboard/Table/Dialog/store/taxesHandlerDelete";
+import { useSalaryItemEdits } from "@/components/structures/Dashboard/Table/Dialog/store/salaryItemEdits";
 import Button from "@/components/ui/Button";
 import { DialogFooter } from "@/components/ui/Dialog";
 
@@ -12,7 +12,7 @@ import { useTableStore } from "@/store/useTableStore";
 
 function Footer() {
   const { setStep } = useTableStore((state) => state);
-  const { reset } = useTaxesHandlerDelete((state) => state);
+  const { reset } = useSalaryItemEdits();
   const t = useTranslations("dashboard.dialog");
 
   return (

@@ -22,7 +22,7 @@ function EmployerListSkeleton({ rows = 3 }: { rows?: number }) {
               </div>
               {/* Edit and remove: icon-sized marks in the buttons' 40px boxes */}
               {[0, 1].map((icon) => (
-                <div key={icon} className="flex size-10 shrink-0 items-center justify-center">
+                <div key={icon} className="flex size-11 shrink-0 items-center justify-center">
                   <Skeleton classes="size-4 rounded" />
                 </div>
               ))}

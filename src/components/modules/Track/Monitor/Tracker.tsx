@@ -38,7 +38,7 @@ function Tracker() {
         <div className="flex flex-col gap-2">
           <span className="text-sm text-ink-inverse/70">{t("off")}</span>
           <p
-            className="figure text-[5.25rem] leading-[0.9] text-ink-inverse/25"
+            className="figure text-[5.25rem] leading-[0.9] text-ink-inverse/40"
             aria-label={t("elapsed", { hours: 0, mins: 0 })}
           >
             0<span className="mr-[0.2em] text-[0.48em]">h</span>00

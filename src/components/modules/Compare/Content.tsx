@@ -4,8 +4,8 @@ function Content() {
   return (
     <>
       <Title />
-      <Form />
       <Report />
+      <Form />
     </>
   );
 }

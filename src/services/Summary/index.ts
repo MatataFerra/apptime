@@ -10,6 +10,7 @@ import {
   subMonths,
 } from "date-fns";
 
+import Pay from "@/services/Pay";
 import ShiftService from "@/services/Shift";
 
 import type { HourlyType, ProductionType } from "@/types";
@@ -26,10 +27,13 @@ export type DayShift = {
   end: Date | null;
   earned: number;
   publicHoliday: boolean;
+  /** Saved ahead of time: not worked yet, so not earned either. */
+  planned: boolean;
 };
 
 export type DaySummary = {
   date: Date;
+  /** Every shift that day, planned ones too: it's the height of the day's bar. */
   hourly: number;
   production: number;
   publicHoliday: boolean;
@@ -40,12 +44,19 @@ export type DaySummary = {
 export type PeriodSummary = {
   from: Date;
   to: Date;
+  /** Before taxes. */
   earned: number;
+  /** After each shift's own taxes; the same as `earned` when none has any. */
+  net: number;
   minutes: number;
   shifts: number;
 };
 
-export type WeekSummary = PeriodSummary & { days: DaySummary[] };
+export type WeekSummary = PeriodSummary & {
+  days: DaySummary[];
+  /** The week's shifts still ahead, apart from what's earned. */
+  planned: PeriodSummary;
+};
 
 const WEEK_STARTS_ON = { sunday: 0, monday: 1 } as const;
 
@@ -70,6 +81,22 @@ export function shiftEarnings(shift: AnyShift) {
   return Number.isFinite(value) ? value : 0;
 }
 
+/**
+ * A saved shift that hasn't finished yet: planned work, so no total counts
+ * it as earned. One from the live clock counts from its start, since
+ * rounding can put its finish a few minutes ahead.
+ */
+export function isPlanned(
+  shift: Pick<AnyShift, "startDate" | "endDate"> & { source?: string | null },
+  now = new Date()
+) {
+  const until = shift.source === "track" ? shift.startDate : shift.endDate || shift.startDate;
+  return new Date(until).valueOf() > now.valueOf();
+}
+
+/** Which shifts a total covers: the worked ones, or (`planned`) those still ahead of `now`. */
+type Scope = { now?: Date; planned?: boolean };
+
 function closedIn<T extends AnyShift>(shifts: T[] | undefined | null, from: Date, to: Date) {
   return (shifts ?? []).filter((shift) => {
     const date = shiftDate(shift);
@@ -79,23 +106,56 @@ function closedIn<T extends AnyShift>(shifts: T[] | undefined | null, from: Date
   });
 }
 
+function inScope<T extends AnyShift>(shifts: T[], { now = new Date(), planned = false }: Scope) {
+  return shifts.filter((shift) => isPlanned(shift, now) === planned);
+}
+
+/** Shifts worked between two dates; with `planned`, the ones saved but still ahead. */
 export function summarizePeriod(
   hourly: HourlyType[] | undefined | null,
   production: ProductionType[] | undefined | null,
   from: Date,
-  to: Date
+  to: Date,
+  scope: Scope = {}
 ): PeriodSummary {
-  const shifts: AnyShift[] = [...closedIn(hourly, from, to), ...closedIn(production, from, to)];
+  const shifts: AnyShift[] = inScope<AnyShift>(
+    [...closedIn(hourly, from, to), ...closedIn(production, from, to)],
+    scope
+  );
 
   return shifts.reduce<PeriodSummary>(
-    (acc, shift) => ({
-      ...acc,
-      earned: acc.earned + shiftEarnings(shift),
-      minutes: acc.minutes + shiftMinutes(shift),
-      shifts: acc.shifts + 1,
-    }),
-    { from, to, earned: 0, minutes: 0, shifts: 0 }
+    (acc, shift) => {
+      const earned = shiftEarnings(shift);
+      return {
+        ...acc,
+        earned: acc.earned + earned,
+        net: acc.net + Pay.afterTax(earned, shift.taxes ?? []),
+        minutes: acc.minutes + shiftMinutes(shift),
+        shifts: acc.shifts + 1,
+      };
+    },
+    { from, to, earned: 0, net: 0, minutes: 0, shifts: 0 }
   );
+}
+
+/** Days with at least one worked shift: two shifts the same day count once. */
+export function countWorkedDays(
+  hourly: HourlyType[] | undefined | null,
+  production: ProductionType[] | undefined | null,
+  from: Date,
+  to: Date,
+  scope: Scope = {}
+) {
+  const shifts: AnyShift[] = inScope<AnyShift>(
+    [...closedIn(hourly, from, to), ...closedIn(production, from, to)],
+    scope
+  );
+  return new Set(shifts.map((shift) => startOfDay(shiftDate(shift)).valueOf())).size;
+}
+
+/** Whether taxes take anything off, so showing the net adds something. */
+export function hasTaxes({ earned, net }: Pick<PeriodSummary, "earned" | "net">) {
+  return net < earned - 0.005;
 }
 
 /** The week containing `now`, with one entry per day split by shift type. */
@@ -106,7 +166,8 @@ export function summarizeWeek(
 ): WeekSummary {
   const from = startOfWeek(now, { weekStartsOn });
   const to = endOfWeek(now, { weekStartsOn });
-  const period = summarizePeriod(hourly, production, from, to);
+  const period = summarizePeriod(hourly, production, from, to, { now });
+  const planned = summarizePeriod(hourly, production, from, to, { now, planned: true });
 
   const days: DaySummary[] = Array.from({ length: 7 }, (_, i) => {
     const date = addDays(from, i);
@@ -133,6 +194,7 @@ export function summarizeWeek(
         end: shift.endDate ? new Date(shift.endDate) : null,
         earned: shiftEarnings(shift),
         publicHoliday: !!shift.isPublicHoliday,
+        planned: isPlanned(shift, now),
       }))
       .sort((a, b) => a.start.valueOf() - b.start.valueOf());
 
@@ -145,7 +207,7 @@ export function summarizeWeek(
     };
   });
 
-  return { ...period, days };
+  return { ...period, days, planned };
 }
 
 export type MonthComparison = {
@@ -170,7 +232,7 @@ export function compareWithPreviousMonth(
   production: ProductionType[] | undefined | null,
   now = new Date()
 ): MonthComparison {
-  const current = summarizePeriod(hourly, production, startOfMonth(now), now);
+  const current = summarizePeriod(hourly, production, startOfMonth(now), now, { now });
 
   const prevStart = startOfMonth(subMonths(now, 1));
   const prevMonthEnd = endOfMonth(prevStart);
@@ -181,8 +243,8 @@ export function compareWithPreviousMonth(
       sameDay.valueOf() + (now.valueOf() - startOfDay(now).valueOf())
     )
   );
-  const previous = summarizePeriod(hourly, production, prevStart, prevEnd);
-  const previousFull = summarizePeriod(hourly, production, prevStart, prevMonthEnd);
+  const previous = summarizePeriod(hourly, production, prevStart, prevEnd, { now });
+  const previousFull = summarizePeriod(hourly, production, prevStart, prevMonthEnd, { now });
 
   const change =
     previous.earned > 0
@@ -270,9 +332,14 @@ export function moneyAxisWidth(max: number, currency = "USD", locale = "en-US") 
   return Math.max(40, Math.ceil(label.length * 6.5) + 14);
 }
 
-export function formatHours(minutes: number) {
-  const hours = minutes / 60;
-  return `${Number.isInteger(hours) ? hours : hours.toFixed(1)}h`;
+/** "8.5h", "8,5h": decimals as the app's language writes them. */
+export function formatHours(minutes: number, locale = "en", decimals = 1) {
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: "hour",
+    unitDisplay: "narrow",
+    maximumFractionDigits: decimals,
+  }).format(minutes / 60);
 }
 
 export type GoalPeriod = "week" | "month";

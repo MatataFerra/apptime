@@ -20,6 +20,7 @@ function GoalSection() {
   return (
     <Section title={t("title")} description={t("description", { currency })}>
       <NumberSetting
+        setting="earningsGoal"
         label={t("amount")}
         hint={t("amount_hint")}
         value={config?.earningsGoal}

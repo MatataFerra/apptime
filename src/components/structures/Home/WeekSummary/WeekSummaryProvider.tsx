@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, type ReactNode, use, useMemo, useSyncExternalStore } from "react";
+import { createContext, type ReactNode, use, useMemo } from "react";
 
 import {
   summarizePeriod,
@@ -9,6 +9,7 @@ import {
   type WeekSummary,
 } from "@/services/Summary";
 
+import useHydrated from "@/hooks/useHydrated";
 import useMoney from "@/hooks/useMoney";
 import useShiftsInCurrency from "@/hooks/useShiftsInCurrency";
 import useUser from "@/hooks/useUser";
@@ -33,23 +34,12 @@ export type WeekState = {
   money: Money;
   /** What else was earned this week, in currencies without a rate. */
   otherEarnings: { code: string; earned: number }[];
+  /** Shifts saved for later this week, per currency: not part of what's earned. */
+  planned: { code: string; earned: number; shifts: number }[];
   convertedFrom: string[];
 };
 
 const WeekContext = createContext<WeekState | null>(null);
-
-function subscribeToNothing() {
-  return () => {};
-}
-
-/** False on the server and while hydrating, true after. */
-function useHydrated() {
-  return useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false
-  );
-}
 
 /**
  * Computes this week once for every island of the card (earned, days,
@@ -80,7 +70,12 @@ function WeekSummaryProvider({ children }: { children: ReactNode }) {
   // unless only another one earned something this week.
   const earnedByCurrency = [currency, ...otherCurrencies].map((code) => {
     const { hourly, production } = shiftsIn(code);
-    return { code, earned: summarizePeriod(hourly, production, worked.from, worked.to).earned };
+    const { from, to } = worked;
+    return {
+      code,
+      earned: summarizePeriod(hourly, production, from, to).earned,
+      planned: summarizePeriod(hourly, production, from, to, { planned: true }),
+    };
   });
   const headline =
     earnedByCurrency.find((c) => c.code === currency && c.earned > 0)?.code ??
@@ -101,6 +96,9 @@ function WeekSummaryProvider({ children }: { children: ReactNode }) {
     headline,
     money,
     otherEarnings: earnedByCurrency.filter((c) => c.code !== headline && c.earned > 0),
+    planned: earnedByCurrency
+      .filter((c) => c.planned.earned > 0)
+      .map(({ code, planned }) => ({ code, earned: planned.earned, shifts: planned.shifts })),
     convertedFrom,
   };
 

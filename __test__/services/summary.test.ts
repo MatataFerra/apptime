@@ -2,7 +2,11 @@ import { describe, expect, test } from "vitest";
 
 import {
   compareWithPreviousMonth,
+  countWorkedDays,
+  hasTaxes,
+  isPlanned,
   runningShiftEarnings,
+  summarizePeriod,
   summarizeWeek,
   usualShiftMinutes,
   weekStartsOnIndex,
@@ -76,6 +80,62 @@ describe("Summary service", () => {
     expect(week.days[1].hourly).toBeCloseTo(80, 2);
     expect(week.days[1].production).toBeCloseTo(30, 2);
     expect(week.days[2].hourly).toBe(0);
+  });
+
+  test("net takes each shift's own taxes off", () => {
+    const from = new Date(2026, 9, 1);
+    const to = new Date(2026, 9, 31, 23, 59);
+    const tax = [{ name: "Working holiday", value: 15 }] as unknown as HourlyType["taxes"];
+    const taxed = summarizePeriod(
+      [hourly("2026-10-12T09:00:00", 8, { taxes: tax }), hourly("2026-10-13T09:00:00", 5)],
+      [],
+      from,
+      to
+    );
+    expect(taxed.earned).toBeCloseTo(260, 2);
+    expect(taxed.net).toBeCloseTo(160 * 0.85 + 100, 2);
+    expect(hasTaxes(taxed)).toBe(true);
+
+    const untaxed = summarizePeriod([hourly("2026-10-12T09:00:00", 8)], [], from, to);
+    expect(untaxed.net).toBe(untaxed.earned);
+    expect(hasTaxes(untaxed)).toBe(false);
+  });
+
+  test("shifts still ahead are planned, never part of what's earned", () => {
+    const now = new Date(2026, 9, 14, 12, 0); // Wednesday noon
+    const shifts = [
+      hourly("2026-10-13T08:00:00", 8),
+      hourly("2026-10-14T08:00:00", 8), // under way until 16:00
+      hourly("2026-10-15T08:00:00", 8),
+    ];
+    const week = summarizeWeek(shifts, [], { now, weekStartsOn: 1 });
+
+    expect(week).toMatchObject({ earned: 160, minutes: 480, shifts: 1 });
+    expect(week.planned).toMatchObject({ earned: 320, minutes: 960, shifts: 2 });
+    // The days keep every shift, each one saying which it is.
+    expect(week.days.flatMap((d) => d.shifts.map((s) => s.planned))).toEqual([false, true, true]);
+    expect(compareWithPreviousMonth(shifts, [], now).current.earned).toBe(160);
+  });
+
+  test("a live shift rounded a few minutes ahead isn't planned", () => {
+    const now = new Date(2026, 9, 14, 15, 55);
+    const span = hourly("2026-10-14T08:00:00", 8, { source: "track" });
+    expect(isPlanned(span, now)).toBe(false);
+    expect(isPlanned({ ...span, source: "fast" }, now)).toBe(true);
+  });
+
+  test("two shifts the same day are one worked day", () => {
+    const shifts = [
+      hourly("2026-10-12T07:00:00", 4),
+      hourly("2026-10-12T18:00:00", 4),
+      hourly("2026-10-13T09:00:00", 5),
+      hourly("2026-09-30T09:00:00", 5), // out of the period
+      hourly("2026-10-14T09:00:00", 5, { isClosed: false }),
+    ];
+    const pieces = [production("2026-10-13T14:00:00", 10, 3)];
+    const range = [new Date(2026, 9, 1), new Date(2026, 9, 31)] as const;
+    expect(countWorkedDays(shifts, pieces, ...range)).toBe(2);
+    expect(countWorkedDays(undefined, undefined, ...range)).toBe(0);
   });
 
   test("compares this month so far with the same days of last month", () => {

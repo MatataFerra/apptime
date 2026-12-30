@@ -10,6 +10,7 @@ import { useInterval } from "usehooks-ts";
 import { runningShiftEarnings } from "@/services/Summary";
 
 import { PATH_NAMES } from "@/utils/constants/pathnames";
+import { underAMinute } from "@/utils/helpers/underAMinute";
 import useDateLocale from "@/hooks/useDateLocale";
 import useFinishShift from "@/hooks/useFinishShift";
 import useHourlyShifts from "@/hooks/useHourlyShifts";
@@ -31,7 +32,7 @@ function LiveShift() {
   const t = useTranslations("home.live");
   const locale = useDateLocale();
   const { data: hourly } = useHourlyShifts();
-  const { finish, finishing } = useFinishShift();
+  const { finish, discard, finishing } = useFinishShift();
   const [now, setNow] = useState(() => new Date());
   const [confirming, setConfirming] = useState(false);
   // Hidden as soon as the save succeeds, before the shift list refetches.
@@ -53,6 +54,7 @@ function LiveShift() {
     return format(date, "p", { locale });
   }
   const startedAt = clock(start);
+  const mistake = underAMinute(start, now);
 
   return (
     <section
@@ -71,17 +73,17 @@ function LiveShift() {
         </span>
 
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[0.8125rem] font-medium text-on-module/75">
+          <span className="text-[0.8125rem] font-medium text-on-module/90">
             {t("since", { time: startedAt })}
           </span>
           <span className="flex items-baseline gap-2.5">
             <span className="figure text-[1.75rem] leading-none">
               {hours}
-              <span className="mr-[0.15em] text-[0.6em] text-on-module/60">h</span>
+              <span className="mr-[0.15em] text-[0.6em] text-on-module/75">h</span>
               {String(mins).padStart(2, "0")}
-              <span className="text-[0.6em] text-on-module/60">m</span>
+              <span className="text-[0.6em] text-on-module/75">m</span>
             </span>
-            <span className="truncate text-sm text-on-module/80">
+            <span className="truncate text-sm text-on-module/90">
               {earned > 0
                 ? t("so_far", { amount: money(earned, { currency: running.currency }) })
                 : running.name || t("hourly_shift")}
@@ -107,25 +109,32 @@ function LiveShift() {
           {t("saving")}
         </div>
       ) : confirming ? (
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("confirm")}>
-          <button
-            type="button"
-            onClick={() => setConfirming(false)}
-            className="h-11 rounded-xl bg-on-module/15 text-sm font-semibold transition-colors hover:bg-on-module/25"
-          >
-            {t("keep_going")}
-          </button>
-          <button
-            type="button"
-            onClick={async () => {
-              setConfirming(false);
-              if (await finish(running)) setClosedId(running.id);
-            }}
-            className="h-11 rounded-xl bg-surface text-sm font-semibold text-ink transition-transform active:scale-[0.98]"
-          >
-            {t("finish_at", { time: clock(now) })}
-          </button>
-        </div>
+        <>
+          {mistake ? (
+            <p role="status" className="text-center text-sm text-on-module/90">
+              {t("too_short")}
+            </p>
+          ) : null}
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("confirm")}>
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              className="h-11 rounded-xl bg-on-module/15 text-sm font-semibold transition-colors hover:bg-on-module/25"
+            >
+              {t("keep_going")}
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                setConfirming(false);
+                if (await (mistake ? discard : finish)(running)) setClosedId(running.id);
+              }}
+              className="h-11 rounded-xl bg-surface text-sm font-semibold text-ink transition-transform active:scale-[0.98]"
+            >
+              {mistake ? t("discard") : t("finish_at", { time: clock(now) })}
+            </button>
+          </div>
+        </>
       ) : (
         <button
           type="button"

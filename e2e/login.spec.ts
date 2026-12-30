@@ -13,7 +13,7 @@ test("should show passwords errors", async ({ page }) => {
   await page.getByRole("textbox").first().fill(USER_CREDENTIALS.email);
   await page.getByRole("textbox").last().fill(USER_CREDENTIALS.wrong_password);
 
-  await page.getByRole("button", { name: "Login" }).click({
+  await page.getByRole("button", { name: "Log in" }).click({
     force: true,
   });
 

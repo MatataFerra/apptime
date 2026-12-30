@@ -10,4 +10,6 @@ export const HomeCardOption = dynamic(() => import("@/components/ui/OptionCard")
 });
 export const MonthEarned = dynamic(() => import("@/components/structures/Home/MonthEarned"), {
   ssr: false,
+  // Holds the line, so the title doesn't move when the amount arrives.
+  loading: () => <>&nbsp;</>,
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { type ChangeEvent, useEffect, useState } from "react";
-import { useFormContext, useWatch } from "react-hook-form";
+import { useFormContext, useFormState, useWatch } from "react-hook-form";
 
 import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -9,20 +9,22 @@ import { useTranslations } from "next-intl";
 
 import Toast from "@/services/Toast";
 
-import { FastChargeFormCheckDataSchema, type HourlyType, type SavedEmployer } from "@/types";
+import type { HourlyType, SavedEmployer } from "@/types";
 import type { SuccessApiResponse } from "@/types/api_response";
 import type { FastChargeInputs } from "@/types/forms";
 
 import { observer } from "@/components/structures/SalaryItems/observer";
 import CurrencySelect from "@/components/structures/ShiftForms/CurrencySelect";
 import DatalistShiftNames from "@/components/structures/ShiftForms/Datalist";
+import DraftNotice from "@/components/structures/ShiftForms/DraftNotice";
 import EmployerSelect from "@/components/structures/ShiftForms/EmployerSelect";
 import HolidayChoice, {
   fromHolidayValue,
   toHolidayValue,
 } from "@/components/structures/ShiftForms/HolidayChoice";
 import { useDatalistStore } from "@/components/structures/ShiftForms/store/useDatalistStore";
-import useOverlapGuard from "@/components/structures/ShiftForms/useOverlapGuard";
+import useDraft from "@/components/structures/ShiftForms/useDraft";
+import useOverlap from "@/components/structures/ShiftForms/useOverlap";
 import Input from "@/components/ui/Input";
 import Stack from "@/components/ui/Stack";
 import Text from "@/components/ui/Text";
@@ -30,6 +32,7 @@ import Text from "@/components/ui/Text";
 import { currencySymbol } from "@/utils/constants/currencies";
 import { USE_QUERY_KEYS } from "@/utils/constants/use-query";
 import { defaultFinish, needsDefaultFinish } from "@/utils/helpers/defaultFinish";
+import { lastShiftDay } from "@/utils/helpers/lastShiftDay";
 import useDefaultEmployer from "@/hooks/useDefaultEmployer";
 import useFormatAndAddTime from "@/hooks/useFormatAndAddTime";
 import useGetUniqueSalaryItems from "@/hooks/useGetUniqueSalaryItems";
@@ -51,7 +54,13 @@ function joinDateTime(date?: string | null, time?: string | null) {
   return date && time ? `${date}T${time}` : "";
 }
 
-function Inputs() {
+/** Something typed by hand; a prefilled rate alone isn't a draft. */
+function hasDraft() {
+  const { name, startDate, finishDate } = useFastChargeStore.getState().values;
+  return !!(name || startDate || finishDate);
+}
+
+function InputsForm({ onStartOver }: { onStartOver: () => void }) {
   useZodI18n();
   /*
     Custom hook to get the values from the form
@@ -67,7 +76,6 @@ function Inputs() {
       currency: shiftCurrency,
       employerId: shiftEmployerId,
     },
-    setIsFormReady,
     setDialogState,
   } = useFastChargeStore((state) => state);
 
@@ -86,20 +94,15 @@ function Inputs() {
   /*
     Use data and methods from the useForm hook
   */
-  const {
-    reset,
-    control,
-    register,
-    setValue,
-    getValues,
-    handleSubmit,
-    formState: { errors },
-  } = useFormContext<FastChargeInputs>();
+  const { reset, control, register, setValue, getValues, handleSubmit, clearErrors } =
+    useFormContext<FastChargeInputs>();
   // useWatch, not watch(): the React Compiler would memoize watch() and freeze the value.
   const nameWatch = useWatch({ control, name: "name" });
   const hourValueWatch = useWatch({ control, name: "hour-value" });
   const isPublicHolidayWatch = useWatch({ control, name: "is-public-holiday" });
   const isPublicHolidayWorkedWatch = useWatch({ control, name: "is-public-holiday-worked" });
+  // Same reason for the errors: formState from the context freezes, useFormState doesn't.
+  const { errors } = useFormState({ control });
 
   const defaultCurrency = useCurrency();
   const t = useTranslations("shift");
@@ -107,7 +110,6 @@ function Inputs() {
   const { data: user } = useUser();
   const { data: hourly } = useHourlyShifts();
   const { data: production } = useProductionShifts();
-  const isFree = useOverlapGuard(hourly, production);
   const { names } = useShiftNames({ hourly, production }, nameWatch);
 
   /*
@@ -126,11 +128,6 @@ function Inputs() {
   const { setDone } = observer();
 
   /*
-    ================================================================================
-    ================================================================================
-  */
-
-  /*
     Custom hook to format the date and time
   */
 
@@ -144,37 +141,37 @@ function Inputs() {
     time: finishTime ?? "",
   });
 
-  /*
-    Watch the values of the form fields
-  */
+  /** While saving, the new shift is already in the list: it would clash with itself. */
+  const [saving, setSaving] = useState(false);
+  const clash = useOverlap(formatStart, formatEnd);
+  const overlap = saving ? null : clash;
+  const finishError = errors["finish-date"]?.message ?? errors["finish-time"]?.message ?? overlap;
 
-  useEffect(() => {
-    const data = {
-      startDate: formatStart,
-      finishDate: formatEnd,
-      hourValue: hourValueWatch,
-    };
+  // Before the prefills below: they only fill what the draft left empty.
+  const draft = useDraft(
+    () => taxes.length > 0 || contributions.length > 0 || hasDraft(),
+    () => {
+      const { values } = useFastChargeStore.getState();
+      setValue("name", values.name ?? "");
+      setValue("hour-value", values.hourValue ?? "");
+      setValue("unpaid-breaks", values.unpaidBreaks ?? "");
+      setValue("is-public-holiday", values.fastHoliday ?? false);
+      setValue("is-public-holiday-worked", values.fastWorked ?? false);
+      setValue("start-date", values.startDate ?? "");
+      setValue("start-time", values.startTime ?? "");
+      setValue("finish-date", values.finishDate ?? "");
+      setValue("finish-time", values.finishTime ?? "");
+    },
+    resetStoreValues
+  );
 
-    // Check if the data from form is valid
-    const checkData = FastChargeFormCheckDataSchema.safeParse(data);
-
-    // If the data is valid, set the form as ready and release the button to submit
-    if (checkData.success) {
-      setIsFormReady(true);
-    } else {
-      setIsFormReady(false);
-    }
-  }, [formatEnd, formatStart, hourValueWatch, setIsFormReady]);
-
-  /*
-    ================================================================================
-    ================================================================================
-  */
-
-  /*
-    ================================================================================
-    ================================================================================
-  */
+  function startOver() {
+    resetStoreValues();
+    clearTaxes();
+    clearContributions();
+    reset();
+    onStartOver();
+  }
 
   /** Picking an employer (by hand or the default from Settings) brings its rate and currency. */
   function pickEmployer(employer: SavedEmployer | null) {
@@ -187,7 +184,9 @@ function Inputs() {
     }
     if (employer.defaultCurrency) setStoreValue({ currency: employer.defaultCurrency });
   }
-  useDefaultEmployer(shiftEmployerId, pickEmployer);
+  useDefaultEmployer(shiftEmployerId, (employer) => {
+    if (!draft.restored) pickEmployer(employer);
+  });
 
   // Prefill the rate and breaks saved in Settings, without overwriting what was typed.
   const savedRate = user?.config?.hourValue;
@@ -222,6 +221,8 @@ function Inputs() {
 
   // "Edit" on the home's repeat card: that shift, moved to today.
   useRepeatPrefill(hourly, (shift, start, end) => {
+    // The shift asked for replaces the draft.
+    draft.dismiss();
     const opts = { shouldValidate: true, shouldDirty: true };
     const hourValue = String(shift.hourValue);
     const breaks = String(shift.unpaidBreaks ?? 0);
@@ -265,13 +266,15 @@ function Inputs() {
       employerId: shiftEmployerId ?? null,
     };
 
-    if (!isFree(parseData)) return;
+    // Submit doesn't open the review on a clash; this is for one that came up meanwhile.
+    if (clash) return setDialogState(false);
+    setSaving(true);
 
     Toast({
       type: "loading",
       message: t("processing"),
       description: t("please_wait"),
-      duration: 2500,
+      duration: Infinity,
     });
 
     const previousUserData = queryClient.getQueryData<SuccessApiResponse<HourlyType[]>>([
@@ -370,7 +373,10 @@ function Inputs() {
 
     setDialogState(false);
 
-    onCreateHourlyShift(parseData).then((response) => {
+    // A dropped connection rejects: same as a refusal, never silence.
+    const request = onCreateHourlyShift(parseData).catch(() => null);
+
+    request.then((response) => {
       setDone(true);
       if (response?.response) {
         Toast({
@@ -379,36 +385,19 @@ function Inputs() {
           message: t("created"),
         });
 
-        resetStoreValues();
-        clearTaxes();
-        clearContributions();
-
-        return reset();
+        // Fresh fields: after reset() alone, typing the same number again isn't noticed.
+        return startOver();
       }
 
-      queryClient.invalidateQueries({
-        queryKey: [USE_QUERY_KEYS.USER, user?.email],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: [USE_QUERY_KEYS.SALARY],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: [USE_QUERY_KEYS.HOURLY],
-      });
-
-      // reset state if the shift was not created
-      queryClient.cancelQueries({ queryKey: [USE_QUERY_KEYS.HOURLY] }).then(() => {
+      // Undo the optimistic rows, then ask the server what's really there.
+      Promise.all([
+        queryClient.cancelQueries({ queryKey: [USE_QUERY_KEYS.HOURLY] }),
+        queryClient.cancelQueries({ queryKey: [USE_QUERY_KEYS.SALARY] }),
+      ]).then(() => {
         queryClient.setQueryData([USE_QUERY_KEYS.HOURLY], {
           ...previousUserData,
           hourly: previousUserData?.hourly,
         });
-
-        return { previousUserData };
-      });
-
-      queryClient.cancelQueries({ queryKey: [USE_QUERY_KEYS.SALARY] }).then(() => {
         queryClient.setQueryData([USE_QUERY_KEYS.SALARY], {
           ...previousSalaryItemsData,
           salaryItems: {
@@ -416,27 +405,24 @@ function Inputs() {
           },
         });
 
-        return { previousSalaryItemsData };
+        setSaving(false);
+        queryClient.invalidateQueries({ queryKey: [USE_QUERY_KEYS.USER, user?.email] });
+        queryClient.invalidateQueries({ queryKey: [USE_QUERY_KEYS.HOURLY] });
+        queryClient.invalidateQueries({ queryKey: [USE_QUERY_KEYS.SALARY] });
       });
 
-      setDialogState(false);
-
-      resetStoreValues();
-      clearTaxes();
-      clearContributions();
-
-      reset();
-
+      // The form keeps what was typed, so trying again is one tap.
+      const overlap = !!response && "overlap" in response;
       Toast({
         type: "error",
-        message: t("save_failed"),
-        description: t("try_again"),
-        duration: 3000,
+        message: overlap ? t("overlap") : t("save_failed"),
+        description: overlap ? t("form_kept") : t("form_kept_try_again"),
+        duration: 6000,
       });
     });
   }
 
-  const [thisYear] = useState(() => String(new Date().getFullYear()));
+  const [lastDay] = useState(() => lastShiftDay());
 
   return (
     <>
@@ -448,6 +434,7 @@ function Inputs() {
         wrap
         onSubmit={handleSubmit(onSubmit)}
       >
+        {draft.restored ? <DraftNotice onStartOver={startOver} /> : null}
         <Stack as="fieldset" orientation="vertical" classes="relative w-full">
           <Input
             label={t("fields.job_name")}
@@ -490,7 +477,7 @@ function Inputs() {
           type="datetime-local"
           isError={!!(errors["start-date"] || errors["start-time"])}
           description={errors["start-date"]?.message ?? errors["start-time"]?.message}
-          max={`${thisYear}-12-31T23:59`}
+          max={`${lastDay}T23:59`}
           value={joinDateTime(startDate, startTime)}
           onChange={(e: ChangeEvent<HTMLInputElement>) => {
             const start = e.target.value;
@@ -509,21 +496,24 @@ function Inputs() {
           label={t("fields.finish")}
           name="finish-datetime"
           type="datetime-local"
-          isError={!!(errors["finish-date"] || errors["finish-time"])}
-          description={errors["finish-date"]?.message ?? errors["finish-time"]?.message}
-          max={`${thisYear}-12-31T23:59`}
+          isError={!!finishError}
+          description={finishError ?? undefined}
+          max={`${lastDay}T23:59`}
           value={joinDateTime(finishDate, finishTime)}
           onChange={(e: ChangeEvent<HTMLInputElement>) => setDateTime("finish", e.target.value)}
         />
         <Input
           label={t("fields.hourly_rate")}
           type="number"
-          step="0.01"
+          step="any"
           min={0}
           measure={currencySymbol(shiftCurrency || defaultCurrency)}
           measurePlace="left"
+          isError={!!errors["hour-value"]}
+          description={errors["hour-value"]?.message}
           {...register("hour-value", {
             onChange: (e: ChangeEvent<HTMLInputElement>) => {
+              clearErrors("hour-value");
               setStoreValue({ hourValue: e.target.value });
             },
           })}
@@ -558,6 +548,12 @@ function Inputs() {
       </Stack>
     </>
   );
+}
+
+/** "Start over" mounts the fields again, so the prefills from Settings run as on a first visit. */
+function Inputs() {
+  const [round, setRound] = useState(0);
+  return <InputsForm key={round} onStartOver={() => setRound((n) => n + 1)} />;
 }
 
 export default Inputs;

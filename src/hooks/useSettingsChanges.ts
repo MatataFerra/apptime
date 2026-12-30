@@ -10,12 +10,14 @@ import type { UserType } from "@/types";
 import { useDetailsDirty, useHasUnsavedSettings } from "@/providers/SettingsDraft";
 
 import { USE_QUERY_KEYS } from "@/utils/constants/use-query";
+import { showField } from "@/utils/helpers/showField";
 import { applyTheme, isThemePreference } from "@/utils/theme";
 import { usePersistPreferences } from "@/hooks/usePreferences";
 import useUser from "@/hooks/useUser";
 
+import type { PreferencesPatch } from "@/server-actions/update-preferences";
 import onUpdateSettings from "@/server-actions/update-settings";
-import { usePreferencesDraft } from "@/store/usePreferencesDraft";
+import { settingFieldId, usePreferencesDraft } from "@/store/usePreferencesDraft";
 import { useSettingsStore } from "@/store/useSettingsStore";
 
 type UserResponse = { user?: UserType; response: boolean; message: string };
@@ -73,6 +75,12 @@ function useSettingsChanges() {
 
   async function save() {
     if (saving) return;
+    // A value out of range: go to its field, which says what fits.
+    const [invalid] = Object.keys(usePreferencesDraft.getState().rejected);
+    if (invalid) {
+      showField(settingFieldId(invalid as keyof PreferencesPatch));
+      return;
+    }
     setSaving(true);
     const [prefs, details] = await Promise.all([
       savePreferences(),

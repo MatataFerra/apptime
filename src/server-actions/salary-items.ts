@@ -27,6 +27,8 @@ const UpdateSchema = z
   })
   .strict();
 
+const CreateSchema = UpdateSchema.omit({ id: true, from: true });
+
 const RemoveSchema = z.object({ kind: Kind, id: z.number().int().positive() }).strict();
 
 async function sessionUserId() {
@@ -39,6 +41,19 @@ async function sessionUserId() {
 /** Both models have the same shape, so one delegate type covers them. */
 function model(kind: SalaryItemKind) {
   return (kind === "tax" ? prisma.tax : prisma.contribution) as typeof prisma.tax;
+}
+
+/** Save a tax to pick later. One with the same name and rate is reused, or brought back. */
+export async function onCreateSalaryItem(input: z.input<typeof CreateSchema>) {
+  const userId = await sessionUserId();
+  if (!userId) return { ok: false as const, error: "not_signed_in" };
+
+  const parsed = CreateSchema.safeParse(input);
+  if (!parsed.success) return { ok: false as const, error: "check_name_rate" };
+  const { kind, name, value, description } = parsed.data;
+
+  await SalaryItems.findOrCreate(kind, userId, { name, value, description: description || null });
+  return { ok: true as const };
 }
 
 /**

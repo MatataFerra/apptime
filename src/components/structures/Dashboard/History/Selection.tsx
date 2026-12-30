@@ -98,7 +98,7 @@ export function SelectionHeader({
           type="button"
           onClick={stop}
           aria-label={t("cancel")}
-          className="flex size-9 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunken hover:text-ink"
+          className="hit-area relative flex size-9 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunken hover:text-ink"
         >
           <X className="size-5" aria-hidden="true" />
         </button>
@@ -114,7 +114,7 @@ export function SelectionHeader({
       <button
         type="button"
         onClick={() => setMany(visible.map(keyOf), !all)}
-        className="h-9 rounded-full px-3 text-sm font-medium text-accent hover:bg-surface-sunken"
+        className="hit-y relative h-9 rounded-full px-3 text-sm font-medium text-accent hover:bg-surface-sunken"
       >
         {all ? t("select_none") : t("select_all")}
       </button>

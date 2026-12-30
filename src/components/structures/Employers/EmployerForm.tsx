@@ -377,6 +377,8 @@ function EmployerForm({
           </p>
         ) : null}
 
+        <p className="text-[0.8125rem] text-ink-muted">{t("only_name")}</p>
+
         {(filled.size > 0 || currencyFilled) && !helper ? (
           <p className="rounded-xl bg-accent-soft/40 px-3 py-2 text-[0.8125rem] text-ink">
             {t("filled_hint")}
@@ -451,12 +453,13 @@ function EmployerForm({
                 step="any"
                 value={rate}
                 aria-invalid={shown.defaultRate ? true : undefined}
+                aria-describedby={shown.defaultRate ? `${rateId}-error` : undefined}
                 onChange={(e) => setRate(e.target.value)}
                 className="w-full min-w-0 bg-transparent text-right text-[0.9375rem] text-ink tabular-nums outline-hidden"
               />
             </span>
             {shown.defaultRate ? (
-              <span className="text-[0.8125rem] text-destructive">
+              <span id={`${rateId}-error`} className="text-[0.8125rem] text-destructive">
                 {errorMessage(shown.defaultRate)}
               </span>
             ) : null}

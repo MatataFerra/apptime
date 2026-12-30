@@ -9,7 +9,7 @@ import {
 import type { Locale as DateLocale } from "date-fns/locale";
 
 import Pay from "@/services/Pay";
-import { shiftEarnings, shiftMinutes } from "@/services/Summary";
+import { isPlanned, shiftEarnings, shiftMinutes } from "@/services/Summary";
 
 import type { HourlyType, ProductionType } from "@/types";
 
@@ -35,6 +35,8 @@ export type HistoryEntry = {
   currency: string | null;
   /** Who the shift was for; null when not set. */
   employerId: number | null;
+  /** Saved ahead of time: listed, but not part of what's earned. */
+  planned: boolean;
 };
 
 /** "all", only the shifts without an employer ("none"), or one employer's id. */
@@ -66,10 +68,15 @@ export function countByEmployer(entries: HistoryEntry[]) {
 export type MonthGroup = {
   key: string;
   label: string;
-  /** Total per currency, the default currency first. Amounts are never added across currencies. */
-  totals: { currency: string; amount: number }[];
+  /** Earned per currency, the default currency first. Amounts are never added across currencies. */
+  totals: CurrencyTotal[];
+  /** The same for the shifts still ahead, never mixed with what's earned. */
+  planned: CurrencyTotal[];
+  /** Worked and planned, newest first. */
   entries: HistoryEntry[];
 };
+
+type CurrencyTotal = { currency: string; amount: number };
 
 /** Whether an entry is in `currency`, counting shifts without one as the default. */
 export function inCurrency(
@@ -80,7 +87,11 @@ export function inCurrency(
   return (entry.currency ?? fallback) === currency;
 }
 
-function toEntry(shift: HourlyType | ProductionType, kind: ShiftKind): HistoryEntry | null {
+function toEntry(
+  shift: HourlyType | ProductionType,
+  kind: ShiftKind,
+  now: Date
+): HistoryEntry | null {
   const date = new Date(shift.startDate);
   if (!shift.isClosed || isNaN(date.valueOf())) return null;
   const earned = shiftEarnings(shift);
@@ -98,44 +109,51 @@ function toEntry(shift: HourlyType | ProductionType, kind: ShiftKind): HistoryEn
     holidayRate: shift.holidayRate ?? DEFAULT_HOLIDAY_RATE,
     currency: shift.currency ?? null,
     employerId: shift.employerId ?? null,
+    planned: isPlanned(shift, now),
   };
 }
 
 /** Closed shifts of both kinds, newest first. */
 export function historyEntries(
   hourly: HourlyType[] | undefined | null,
-  production: ProductionType[] | undefined | null
+  production: ProductionType[] | undefined | null,
+  now = new Date()
 ) {
   return [
-    ...(hourly ?? []).map((s) => toEntry(s, "hourly")),
-    ...(production ?? []).map((s) => toEntry(s, "production")),
+    ...(hourly ?? []).map((s) => toEntry(s, "hourly", now)),
+    ...(production ?? []).map((s) => toEntry(s, "production", now)),
   ]
     .filter((e): e is HistoryEntry => e !== null)
     .sort((a, b) => b.date.valueOf() - a.date.valueOf());
 }
 
+function totalsByCurrency(entries: HistoryEntry[], fallback: string): CurrencyTotal[] {
+  const sums = new Map<string, number>();
+  for (const entry of entries) {
+    const currency = entry.currency ?? fallback;
+    sums.set(currency, (sums.get(currency) ?? 0) + entry.earned);
+  }
+  return [...sums.entries()]
+    .map(([currency, amount]) => ({ currency, amount: round(amount) }))
+    .sort((a, b) => Number(b.currency === fallback) - Number(a.currency === fallback));
+}
+
 /**
  * Entries grouped by calendar month (newest first), with each month's
- * total per currency. `fallback` is the currency of shifts saved without one.
+ * totals per currency. `fallback` is the currency of shifts saved without one.
  */
 export function groupByMonth(
   entries: HistoryEntry[],
   fallback = "USD",
   locale?: DateLocale
 ): MonthGroup[] {
-  const groups = new Map<
-    string,
-    { label: string; sums: Map<string, number>; entries: HistoryEntry[] }
-  >();
+  const groups = new Map<string, { label: string; entries: HistoryEntry[] }>();
   for (const entry of entries) {
     const key = format(entry.date, "yyyy-MM");
     const group = groups.get(key) ?? {
       label: format(startOfMonth(entry.date), "LLLL yyyy", { locale }),
-      sums: new Map<string, number>(),
       entries: [],
     };
-    const currency = entry.currency ?? fallback;
-    group.sums.set(currency, (group.sums.get(currency) ?? 0) + entry.earned);
     group.entries.push(entry);
     groups.set(key, group);
   }
@@ -143,9 +161,14 @@ export function groupByMonth(
     key,
     label: g.label,
     entries: g.entries,
-    totals: [...g.sums.entries()]
-      .map(([currency, amount]) => ({ currency, amount: round(amount) }))
-      .sort((a, b) => Number(b.currency === fallback) - Number(a.currency === fallback)),
+    totals: totalsByCurrency(
+      g.entries.filter((e) => !e.planned),
+      fallback
+    ),
+    planned: totalsByCurrency(
+      g.entries.filter((e) => e.planned),
+      fallback
+    ),
   }));
 }
 

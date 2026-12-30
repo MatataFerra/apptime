@@ -23,7 +23,7 @@ function ChartCard({
     >
       <header className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <h3 className="text-[0.9375rem] font-semibold text-ink">{title}</h3>
+          <h2 className="text-[0.9375rem] font-semibold text-ink">{title}</h2>
           {subtitle ? <p className="text-[0.8125rem] text-ink-muted">{subtitle}</p> : null}
         </div>
         {figure}

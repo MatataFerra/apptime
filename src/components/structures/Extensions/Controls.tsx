@@ -64,7 +64,7 @@ export function ProgramPicker({
               data-testid={`visa-program-${program.id}`}
               onClick={() => onChange(program.id)}
               className={cn(
-                "flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:bg-surface-sunken focus-visible:outline-hidden",
+                "flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                 selected ? "bg-insight-soft/60" : "hover:bg-surface-sunken"
               )}
             >
@@ -127,7 +127,9 @@ export function RulePicker({
             onClick={() => onChange(rule)}
             className={cn(
               "h-10 rounded-lg px-2 text-sm font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-accent/15 focus-visible:outline-hidden",
-              rule === value ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+              rule === value
+                ? "bg-surface-raised text-ink shadow-sm"
+                : "text-ink-muted hover:text-ink"
             )}
           >
             {t(`rules.${rule}.label`)}
@@ -172,7 +174,9 @@ export function SubclassPicker({
             onClick={() => onChange(subclass)}
             className={cn(
               "flex h-11 flex-col items-center justify-center rounded-lg px-2 leading-tight transition-colors focus-visible:ring-3 focus-visible:ring-accent/15 focus-visible:outline-hidden",
-              subclass === value ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"
+              subclass === value
+                ? "bg-surface-raised text-ink shadow-sm"
+                : "text-ink-muted hover:text-ink"
             )}
           >
             <span className="text-sm font-semibold">{subclass}</span>
@@ -278,7 +282,7 @@ export function PeriodPicker({
           <button
             type="button"
             onClick={onReset}
-            className="flex h-8 items-center gap-1.5 rounded-full px-1 text-[0.8125rem] font-semibold text-accent"
+            className="hit-y relative flex h-8 items-center gap-1.5 rounded-full px-1 text-[0.8125rem] font-semibold text-accent"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             {t("period.from_first", { country: t(`countries.${country}`) })}

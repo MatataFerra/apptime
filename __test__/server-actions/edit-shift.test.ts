@@ -10,6 +10,7 @@ const db = vi.hoisted(() => {
   }
   return {
     tax: model(),
+    contribution: model(),
     hourly: model(),
     production: model(),
     $transaction: vi.fn((ops: unknown[]) => Promise.all(ops)),
@@ -79,11 +80,12 @@ describe("onEditShift", () => {
     db.hourly.findFirst.mockResolvedValue({
       id: 11,
       taxes: [{ id: 1, name: "Income tax", description: "PAYE" }],
+      contributions: [],
     });
     db.tax.findFirst.mockResolvedValue(null);
     db.tax.create.mockResolvedValue({ id: 2 });
 
-    await onEditShift(shift, [], [{ id: 1, value: 17.5 }]);
+    await onEditShift(shift, { taxes: { remove: [], rateChanges: [{ id: 1, value: 17.5 }] } });
 
     // The shift stays in the user's own container.
     expect(db.hourly.update.mock.calls[0][0].data.shiftId).toBe(7);
@@ -99,9 +101,39 @@ describe("onEditShift", () => {
     expect(db.tax.update).not.toHaveBeenCalled();
   });
 
+  test("contributions change rate or come off, for this shift only", async () => {
+    db.hourly.findFirst.mockResolvedValue({
+      id: 11,
+      taxes: [],
+      contributions: [
+        { id: 3, name: "Super", description: null },
+        { id: 4, name: "Casual loading", description: null },
+      ],
+    });
+    db.contribution.findFirst.mockResolvedValue(null);
+    db.contribution.create.mockResolvedValue({ id: 9 });
+
+    await onEditShift(shift, {
+      contributions: { remove: [4], rateChanges: [{ id: 3, value: 11 }] },
+    });
+
+    const links = db.hourly.update.mock.calls.slice(1).map(([call]) => call.data);
+    expect(links).toEqual([
+      { contributions: { disconnect: [{ id: 4 }] } },
+      { contributions: { disconnect: { id: 3 }, connect: { id: 9 } } },
+    ]);
+    expect(db.contribution.update).not.toHaveBeenCalled();
+  });
+
+  test("the unpaid break can be changed", async () => {
+    db.hourly.findFirst.mockResolvedValue({ id: 11, taxes: [], contributions: [] });
+    await onEditShift({ ...shift, unpaidBreaks: 45 });
+    expect(db.hourly.update.mock.calls[0][0].data.unpaidBreaks).toBe(45);
+  });
+
   test("a tax that isn't on the shift is ignored", async () => {
-    db.hourly.findFirst.mockResolvedValue({ id: 11, taxes: [] });
-    await onEditShift(shift, [], [{ id: 5, value: 1 }]);
+    db.hourly.findFirst.mockResolvedValue({ id: 11, taxes: [], contributions: [] });
+    await onEditShift(shift, { taxes: { remove: [5], rateChanges: [{ id: 5, value: 1 }] } });
     expect(db.tax.create).not.toHaveBeenCalled();
     expect(db.hourly.update).toHaveBeenCalledTimes(1);
   });
@@ -111,7 +143,7 @@ describe("onEditShift", () => {
   test.each([0, null])(
     "a production shift with itemValue %s is checked and written as production",
     async (itemValue) => {
-      db.production.findFirst.mockResolvedValue({ id: 11, taxes: [] });
+      db.production.findFirst.mockResolvedValue({ id: 11, taxes: [], contributions: [] });
       await onEditShift({ ...productionShift, itemValue } as ProductionType);
       expect(db.production.findFirst).toHaveBeenCalled();
       expect(db.production.update).toHaveBeenCalledTimes(1);
@@ -121,7 +153,7 @@ describe("onEditShift", () => {
   );
 
   test("server-owned fields sent by the client aren't written", async () => {
-    db.hourly.findFirst.mockResolvedValue({ id: 11, taxes: [] });
+    db.hourly.findFirst.mockResolvedValue({ id: 11, taxes: [], contributions: [] });
     await onEditShift({
       ...shift,
       holidayRate: 9,

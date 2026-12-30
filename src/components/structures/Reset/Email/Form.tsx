@@ -19,7 +19,7 @@ import { useRouter } from "@/i18n/navigation";
 import onSendEmailToResetPassword from "@/server-actions/send-email-reset-password";
 
 const RegisterSchema = z.object({
-  email: z.string().email(),
+  email: z.string().min(1).email(),
 });
 
 type ResetInputs = {
@@ -42,7 +42,9 @@ function ResetForm() {
   });
 
   async function onSubmit(data: ResetInputs) {
-    onSendEmailToResetPassword(data.email, locale).then((res) => {
+    const sending = onSendEmailToResetPassword(data.email, locale).catch(() => null);
+
+    sending.then((res) => {
       if (!res?.response) {
         Toast({
           type: "error",
@@ -67,17 +69,25 @@ function ResetForm() {
     <>
       <Form
         classes="mb-4 flex flex-col justify-center gap-4"
-        autoComplete="off"
         onSubmit={handleSubmit(onSubmit)}
         id="emailReset"
+        noValidate
       >
+        <header className="mb-2 flex flex-col gap-1">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
+            {t("title")}
+          </h1>
+          <p className="text-sm text-ink-muted">{t("subtitle")}</p>
+        </header>
         <Stack spacing={4} orientation="vertical">
           <Input
             basis="basis-0"
             type="email"
+            autoComplete="username"
             label={t("email_label")}
             placeholder={t("email_placeholder")}
             isError={!!errors["email"]?.message}
+            description={errors["email"]?.message}
             {...register("email")}
           />
         </Stack>

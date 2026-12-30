@@ -79,7 +79,7 @@ function FieldRow({
                 type="button"
                 onClick={onReset}
                 aria-label={t("undo_field", { field: label })}
-                className="flex size-6 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunken hover:text-ink"
+                className="hit-area relative flex size-6 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunken hover:text-ink"
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" />
               </button>
@@ -193,7 +193,7 @@ function TextInput({
         placeholder={common === MIXED ? t("mixed") : undefined}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
-          "h-9 min-w-0 rounded-full border border-border-strong bg-surface px-3.5 text-sm text-ink placeholder:font-normal placeholder:text-ink-muted",
+          "h-10 min-w-0 rounded-full border border-border-strong bg-surface px-3.5 text-sm text-ink placeholder:font-normal placeholder:text-ink-muted",
           numeric ? "w-28 text-right tabular-nums" : "w-44",
           changed ? "font-semibold text-accent" : "font-semibold"
         )}

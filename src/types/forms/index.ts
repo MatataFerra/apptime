@@ -42,8 +42,8 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
   description?: string;
   measure?: string;
   measurePlace?: "left" | "right";
+  /** A button to see what was typed, for `type="password"`. */
   showPassword?: boolean;
-  onShowPasswordChange?: () => void;
 }
 
 export interface InputMeasureProps extends InputProps {

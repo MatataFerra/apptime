@@ -37,10 +37,10 @@ export type ReportEmployer = {
  * - confirmed: the shift's employer is in the program's country and its work
  *   counts there.
  * - assumed: counted, but not proven: no employer (or no country), or the
- *   employer lacks the kind of work or postcode to check it (shown in red
- *   until the user completes it).
+ *   employer lacks the kind of work or postcode to check it (shown as
+ *   "to confirm" until the user completes it).
  * - not_eligible: the employer's work doesn't count for this visa, or not
- *   where it's done; left out of the total (shown in amber).
+ *   where it's done; left out of the total.
  */
 export type EntryStatus = "confirmed" | "assumed" | "not_eligible";
 

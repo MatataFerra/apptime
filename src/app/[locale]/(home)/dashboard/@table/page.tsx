@@ -9,11 +9,16 @@ export default async function Table() {
   const t = await getTranslations("dashboard.history");
 
   return (
-    <Stack orientation="horizontal" alignItems="center" justifyContent="between" classes="w-full">
-      <Text as="h2" classes="line-clamp-1 text-[0.9375rem] font-semibold">
+    <Stack
+      orientation="horizontal"
+      alignItems="center"
+      justifyContent="between"
+      classes="w-full flex-wrap gap-y-1"
+    >
+      <Text as="h2" classes="shrink-0 text-[0.9375rem] font-semibold">
         {t("title")}
       </Text>
-      <Stack alignItems="center" classes="gap-1">
+      <Stack alignItems="center" classes="ml-auto gap-1">
         <SelectToggle />
         <PickupDate />
       </Stack>

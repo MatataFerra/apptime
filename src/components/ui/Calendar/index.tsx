@@ -36,15 +36,15 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         nav: "absolute inset-x-0 top-0 flex items-center justify-between",
         button_previous: cn(
           buttonVariants({ variant: "outline" }),
-          "z-10 size-7 bg-transparent p-0 opacity-50 hover:opacity-100 disabled:opacity-25"
+          "relative hit-area z-10 size-7 bg-transparent p-0 opacity-70 hover:opacity-100 disabled:opacity-25"
         ),
         button_next: cn(
           buttonVariants({ variant: "outline" }),
-          "z-10 size-7 bg-transparent p-0 opacity-50 hover:opacity-100 disabled:opacity-25"
+          "relative hit-area z-10 size-7 bg-transparent p-0 opacity-70 hover:opacity-100 disabled:opacity-25"
         ),
         month_grid: "w-full border-collapse",
         weekdays: "flex",
-        weekday: "w-8 text-[0.8rem] font-normal text-muted-foreground",
+        weekday: "w-9 text-[0.8rem] font-normal text-muted-foreground",
         week: "mt-2 flex w-full",
         // aria-selected is on the cell itself in v10 (it was on the button before).
         day: cn(
@@ -55,7 +55,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         ),
         day_button: cn(
           buttonVariants({ variant: "ghost" }),
-          "size-8 p-0 font-normal aria-selected:opacity-100"
+          "relative hit-y size-9 p-0 font-normal aria-selected:opacity-100"
         ),
         range_start: "rounded-l-md",
         range_end: "rounded-r-md",
@@ -65,7 +65,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         range_middle:
           "[&>button]:bg-transparent! [&>button]:text-ink! [&>button]:hover:bg-accent-soft!",
         today: "[&>button]:bg-accent-soft [&>button]:text-ink",
-        outside: "text-muted-foreground opacity-50 aria-selected:opacity-30",
+        outside: "[&>button]:text-ink-subtle",
         disabled: "text-muted-foreground opacity-50",
         hidden: "invisible",
         ...classNames,

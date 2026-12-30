@@ -12,12 +12,16 @@ import Toast from "@/services/Toast";
 import Button from "@/components/ui/Button";
 
 import { authClient } from "@/utils/auth/client";
+import { GOOGLE_SIGN_IN } from "@/utils/constants";
 
 import { authErrorKey, SECURITY_KEYS } from "./shared";
 
 type Account = { id: string; providerId: string };
 
-/** Email + password and Google: which are set up, and link or unlink Google. */
+/**
+ * Email + password and Google: which are set up, and link or unlink Google.
+ * An account already linked keeps its row even while Google is off.
+ */
 function LoginMethods({ accounts }: { accounts: Account[] }) {
   const t = useTranslations("settings.security");
   const te = useTranslations("errors");
@@ -69,46 +73,48 @@ function LoginMethods({ accounts }: { accounts: Account[] }) {
           <span className="flex-1 text-sm text-ink">{t("method_password")}</span>
           <Status on={hasPassword} />
         </li>
-        <li className="flex min-h-11 items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-surface-sunken">
-            <Image src="/assets/google-logo.webp" alt="" width={16} height={16} />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-sm text-ink">{t("method_google")}</span>
-            {!google ? (
-              <span className="text-xs text-ink-muted">{t("google_same_email")}</span>
-            ) : !hasPassword ? (
-              <span className="text-xs text-ink-muted">{t("unlink_needs_password")}</span>
-            ) : null}
-          </span>
-          {google ? (
-            hasPassword ? (
+        {google || GOOGLE_SIGN_IN ? (
+          <li className="flex min-h-11 items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-surface-sunken">
+              <Image src="/assets/google-logo.webp" alt="" width={16} height={16} />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-sm text-ink">{t("method_google")}</span>
+              {!google ? (
+                <span className="text-xs text-ink-muted">{t("google_same_email")}</span>
+              ) : !hasPassword ? (
+                <span className="text-xs text-ink-muted">{t("unlink_needs_password")}</span>
+              ) : null}
+            </span>
+            {google ? (
+              hasPassword ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  classes="w-auto shrink-0 text-destructive"
+                  disabled={busy}
+                  onClick={onUnlink}
+                >
+                  {t("unlink")}
+                </Button>
+              ) : (
+                <Status on />
+              )
+            ) : (
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                classes="w-auto shrink-0 text-destructive"
+                classes="w-auto shrink-0"
                 disabled={busy}
-                onClick={onUnlink}
+                onClick={onLink}
               >
-                {t("unlink")}
+                {t("link")}
               </Button>
-            ) : (
-              <Status on />
-            )
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              classes="w-auto shrink-0"
-              disabled={busy}
-              onClick={onLink}
-            >
-              {t("link")}
-            </Button>
-          )}
-        </li>
+            )}
+          </li>
+        ) : null}
       </ul>
     </div>
   );

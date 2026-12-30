@@ -16,13 +16,15 @@ import { PATH_NAMES } from "@/utils/constants/pathnames";
 
 /**
  * Colour family per module. Classes are written out in full so Tailwind
- * picks them up; `band` is the CSS variable the page header blends into.
+ * picks them up; `band` is the CSS variable the page header blends into and
+ * `on` the text and icons over `strong`.
  */
 export const MODULE_THEMES = {
   track: {
     band: "var(--track-soft)",
     soft: "bg-track-soft",
     strong: "bg-track",
+    on: "text-on-module",
     ink: "text-track-ink",
     text: "text-track",
   },
@@ -30,6 +32,7 @@ export const MODULE_THEMES = {
     band: "var(--fast-soft)",
     soft: "bg-fast-soft",
     strong: "bg-fast",
+    on: "text-on-fast",
     ink: "text-fast-ink",
     text: "text-fast",
   },
@@ -37,6 +40,7 @@ export const MODULE_THEMES = {
     band: "var(--production-soft)",
     soft: "bg-production-soft",
     strong: "bg-production",
+    on: "text-on-module",
     ink: "text-production-ink",
     text: "text-production",
   },
@@ -44,6 +48,7 @@ export const MODULE_THEMES = {
     band: "var(--insight-soft)",
     soft: "bg-insight-soft",
     strong: "bg-insight",
+    on: "text-on-module",
     ink: "text-insight-ink",
     text: "text-insight",
   },
@@ -51,6 +56,7 @@ export const MODULE_THEMES = {
     band: "var(--background)",
     soft: "bg-surface-sunken",
     strong: "bg-primary",
+    on: "text-primary-foreground",
     ink: "text-ink-muted",
     text: "text-ink",
   },

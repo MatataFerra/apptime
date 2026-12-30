@@ -13,7 +13,7 @@ import { datePattern } from "@/utils/helpers/dateFormats";
 import { cn } from "@/utils/helpers/styleMerger";
 import useDateLocale from "@/hooks/useDateLocale";
 
-import type { BatchSchedule } from "./useBatchSchedule";
+import { type BatchSchedule, PREVIEW_ID } from "./useBatchSchedule";
 
 /** Written out in full so Tailwind picks them up. */
 const CHECKBOX_ACCENT = {
@@ -42,16 +42,16 @@ const EDITED_TEXT = {
 function BatchPreview({ schedule, theme, summary, renderExtra, editTimes = false }: Props) {
   const tb = useTranslations("shift.batch");
   const dateLocale = useDateLocale();
-  const { days, chosen, clashes, left, edited } = schedule;
+  const { days, chosen, clashes, left, edited, nothingChosen } = schedule;
   /** The day whose hours are open for editing. */
   const [editing, setEditing] = useState<string | null>(null);
 
   if (days.length === 0) return null;
 
   return (
-    <section aria-labelledby="batch-preview" className="w-full">
+    <section aria-labelledby={PREVIEW_ID} className="w-full">
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h2 id="batch-preview" className="text-sm font-medium text-ink">
+        <h2 id={PREVIEW_ID} tabIndex={-1} className="text-sm font-medium text-ink outline-hidden">
           {tb("preview", { count: chosen.length, total: days.length })}
         </h2>
         <span className="text-sm text-ink-muted">{summary}</span>
@@ -72,11 +72,11 @@ function BatchPreview({ schedule, theme, summary, renderExtra, editTimes = false
             </>
           );
           return (
-            <li key={day.key} className="px-3 py-1.5 text-sm">
-              <div className="flex min-h-8 items-center gap-3">
+            <li key={day.key} className="px-3 text-sm">
+              <div className="flex min-h-11 items-center gap-3">
                 <label
                   className={cn(
-                    "flex flex-1 items-center gap-3 py-0.5",
+                    "flex min-h-11 flex-1 items-center gap-3",
                     clash ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                     !on && !clash && "text-ink-muted line-through"
                   )}
@@ -108,7 +108,7 @@ function BatchPreview({ schedule, theme, summary, renderExtra, editTimes = false
                     aria-label={tb("edit_hours", { day: dayName })}
                     onClick={() => setEditing(open ? null : day.key)}
                     className={cn(
-                      "-mr-1.5 flex items-center gap-1.5 rounded-md px-1.5 py-1 tabular-nums transition-colors hover:bg-surface-sunken",
+                      "hit-y relative -mr-1.5 flex items-center gap-1.5 rounded-md px-1.5 py-1 tabular-nums transition-colors hover:bg-surface-sunken",
                       own ? EDITED_TEXT[theme] : "text-ink-muted"
                     )}
                   >
@@ -138,6 +138,11 @@ function BatchPreview({ schedule, theme, summary, renderExtra, editTimes = false
           );
         })}
       </ul>
+      {nothingChosen ? (
+        <p role="alert" className="mt-1.5 text-xs text-destructive">
+          {tb("errors.none_chosen")}
+        </p>
+      ) : null}
       {clashes.size > 0 ? (
         <p className="mt-1.5 text-xs text-ink-muted">
           {tb("overlap_hint", { count: clashes.size })}

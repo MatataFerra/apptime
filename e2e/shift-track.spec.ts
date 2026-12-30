@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("textbox").first().fill("usuario2@example.com");
   await page.getByRole("textbox").last().fill("Secreto2!");
 
-  await page.getByRole("button", { name: "Login" }).click({
+  await page.getByRole("button", { name: "Log in" }).click({
     force: true,
   });
 
