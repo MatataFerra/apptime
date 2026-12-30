@@ -9,6 +9,7 @@ import type { FastChargeInputs } from "@/types/forms";
 
 import Dialog from "@/components/structures/FastCharge/Dialog";
 import StickyAction from "@/components/structures/share/StickyAction";
+import useOverlap from "@/components/structures/ShiftForms/useOverlap";
 import Box from "@/components/ui/Box";
 import Button from "@/components/ui/Button";
 
@@ -37,6 +38,8 @@ function Submit() {
     date: finishDate ?? "",
     time: finishTime ?? "",
   });
+
+  const clash = useOverlap(formatStart, formatEnd);
 
   /** Says what's wrong next to the field, and takes the user there. */
   function reject(field: keyof FastChargeInputs, message: string, inputId: string = field) {
@@ -70,6 +73,12 @@ function Submit() {
 
     // check if name field has white spaces at the beginning
     if (name && /^\s+/.test(name)) return reject("name", t("errors.name_invalid"));
+
+    // The form already says which shift is in the way.
+    if (clash) {
+      setFormError(true);
+      return showField("finish-datetime");
+    }
 
     setDialogState(true);
     setFormError(false);

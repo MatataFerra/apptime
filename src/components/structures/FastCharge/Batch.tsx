@@ -13,10 +13,16 @@ import ShiftService from "@/services/Shift";
 import type { SavedEmployer } from "@/types";
 
 import Drawer from "@/components/modules/FastCharge/Drawer";
+import {
+  clearBatchDraft,
+  readBatchDraft,
+  useKeepBatchDraft,
+} from "@/components/structures/share/batch/batchDraft";
 import BatchPreview from "@/components/structures/share/batch/BatchPreview";
 import BatchScheduleFields from "@/components/structures/share/batch/BatchScheduleFields";
 import useBatchSave from "@/components/structures/share/batch/useBatchSave";
 import {
+  type ScheduleDraft,
   toNumber,
   toShiftDates,
   useBatchSchedule,
@@ -25,6 +31,7 @@ import ShiftReviewDialog from "@/components/structures/share/ShiftReviewDialog";
 import StickyAction from "@/components/structures/share/StickyAction";
 import CurrencySelect from "@/components/structures/ShiftForms/CurrencySelect";
 import DatalistShiftNames from "@/components/structures/ShiftForms/Datalist";
+import DraftNotice from "@/components/structures/ShiftForms/DraftNotice";
 import EmployerSelect from "@/components/structures/ShiftForms/EmployerSelect";
 import { useDatalistStore } from "@/components/structures/ShiftForms/store/useDatalistStore";
 import Button from "@/components/ui/Button";
@@ -32,6 +39,7 @@ import Input from "@/components/ui/Input";
 import Stack from "@/components/ui/Stack";
 
 import { currencySymbol } from "@/utils/constants/currencies";
+import { showField } from "@/utils/helpers/showField";
 import useDefaultEmployer from "@/hooks/useDefaultEmployer";
 import useHourlyShifts from "@/hooks/useHourlyShifts";
 import useMoney, { useCurrency } from "@/hooks/useMoney";
@@ -40,9 +48,20 @@ import useShiftNames from "@/hooks/useShiftNames";
 import useUser from "@/hooks/useUser";
 
 import onCreateHourlyBatch from "@/server-actions/hourly-batch";
+import { DRAFT_KEYS } from "@/store/draftStorage";
 import { useHourlyTaxesOrContributionsStore } from "@/store/useTaxOrContributionStore";
 
 const FORM_ID = "fast-charge-batch";
+const DRAFT_KEY = DRAFT_KEYS.FAST_CHARGE_BATCH;
+
+type Draft = {
+  name: string;
+  employerId: number | null;
+  currency: string | null;
+  typedRate: string | null;
+  typedBreaks: string | null;
+  schedule: ScheduleDraft;
+};
 
 /**
  * Fast charge for a stretch of days: the first shift's hours, repeated on the
@@ -50,9 +69,10 @@ const FORM_ID = "fast-charge-batch";
  * Saturday) or be left out before saving, and
  * days that run into a saved shift are never saved twice.
  */
-function Batch() {
+function BatchForm({ onStartOver }: { onStartOver: () => void }) {
   const t = useTranslations("shift");
   const tb = useTranslations("shift.batch");
+  const tv = useTranslations("validation");
   const money = useMoney();
   const defaultCurrency = useCurrency();
 
@@ -60,15 +80,19 @@ function Batch() {
   const { data: hourly } = useHourlyShifts();
   const { data: production } = useProductionShifts();
 
-  const [name, setName] = useState("");
-  const [employerId, setEmployerId] = useState<number | null>(null);
-  const [currency, setCurrency] = useState<string | null>(null);
+  const [saved] = useState(() => readBatchDraft<Draft>(DRAFT_KEY));
+  const [restored, setRestored] = useState(saved !== null);
+  const [name, setName] = useState(saved?.name ?? "");
+  const [employerId, setEmployerId] = useState<number | null>(saved?.employerId ?? null);
+  const [currency, setCurrency] = useState<string | null>(saved?.currency ?? null);
   /** null until typed: the value saved in Settings shows instead. */
-  const [typedRate, setHourValue] = useState<string | null>(null);
-  const [typedBreaks, setUnpaidBreaks] = useState<string | null>(null);
+  const [typedRate, setHourValue] = useState<string | null>(saved?.typedRate ?? null);
+  /** Tapped "Review" with the rate empty. */
+  const [rateAsked, setRateAsked] = useState(false);
+  const [typedBreaks, setUnpaidBreaks] = useState<string | null>(saved?.typedBreaks ?? null);
   const [review, setReview] = useState(false);
   const batch = useBatchSave("hourly");
-  const schedule = useBatchSchedule();
+  const schedule = useBatchSchedule(saved?.schedule);
   const { chosen } = schedule;
 
   const { names } = useShiftNames({ hourly, production }, name);
@@ -117,15 +141,44 @@ function Batch() {
     if (employer.defaultRate != null) setHourValue(String(employer.defaultRate));
     if (employer.defaultCurrency) setCurrency(employer.defaultCurrency);
   }
-  useDefaultEmployer(employerId, pickEmployer);
+  useDefaultEmployer(employerId, (employer) => {
+    if (!restored) pickEmployer(employer);
+  });
 
   function reset() {
     setName("");
     setEmployerId(null);
     setCurrency(null);
     schedule.reset();
+    setRestored(false);
+    setRateAsked(false);
     clearTaxes();
     clearContributions();
+    // By hand too: leaving the page while it saves unmounts the form.
+    clearBatchDraft(DRAFT_KEY);
+  }
+
+  function startOver() {
+    clearTaxes();
+    clearContributions();
+    clearBatchDraft(DRAFT_KEY);
+    onStartOver();
+  }
+
+  useKeepBatchDraft<Draft>(
+    DRAFT_KEY,
+    { name, employerId, currency, typedRate, typedBreaks, schedule: schedule.draft },
+    !!(name || schedule.start || schedule.finish)
+  );
+
+  /** Opens the review, or marks what's missing and goes to the first one. */
+  function onReview() {
+    if (!hourValue) {
+      setRateAsked(true);
+      showField("batch-rate");
+    }
+    // Last, so a missing date (higher up) ends up focused.
+    if (schedule.check() && hourValue) setReview(true);
   }
 
   async function onSave(event: FormEvent) {
@@ -164,6 +217,7 @@ function Batch() {
         classes="w-full"
         onSubmit={onSave}
       >
+        {restored ? <DraftNotice onStartOver={startOver} /> : null}
         <Stack as="fieldset" orientation="vertical" classes="relative w-full">
           <Input
             label={t("fields.job_name")}
@@ -195,10 +249,12 @@ function Batch() {
           label={t("fields.hourly_rate")}
           name="batch-rate"
           type="number"
-          step="0.01"
+          step="any"
           min={0}
           measure={currencySymbol(currency || defaultCurrency)}
           measurePlace="left"
+          isError={rateAsked && !hourValue}
+          description={rateAsked && !hourValue ? tv("required") : undefined}
           value={hourValue}
           onChange={(e) => setHourValue(e.target.value)}
         />
@@ -226,7 +282,7 @@ function Batch() {
       <StickyAction>
         <ShiftReviewDialog
           open={review}
-          onOpenChange={setReview}
+          onOpenChange={(open) => (open ? onReview() : setReview(false))}
           formId={FORM_ID}
           theme="fast"
           ended={chosen.every((day) => isPast(day.end))}
@@ -256,8 +312,7 @@ function Batch() {
             type="button"
             variant="primary"
             classes="h-14 w-full rounded-2xl text-base font-semibold"
-            disabled={chosen.length === 0 || batch.saving}
-            onClick={() => setReview(true)}
+            disabled={batch.saving}
           >
             {batch.saving ? (
               <>
@@ -272,6 +327,12 @@ function Batch() {
       </StickyAction>
     </Stack>
   );
+}
+
+/** "Start over" mounts the form again, so the prefills from Settings run as on a first visit. */
+function Batch() {
+  const [round, setRound] = useState(0);
+  return <BatchForm key={round} onStartOver={() => setRound((n) => n + 1)} />;
 }
 
 export default Batch;

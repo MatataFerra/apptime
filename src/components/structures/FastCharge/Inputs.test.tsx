@@ -5,12 +5,16 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ create: vi.fn(), toast: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  create: vi.fn(),
+  toast: vi.fn(),
+  hourly: [] as { name: string; startDate: string; endDate: string }[],
+}));
 
 vi.mock("@/services/Toast", () => ({ default: mocks.toast }));
 vi.mock("@/server-actions/hourly-job", () => ({ default: mocks.create }));
 vi.mock("@/hooks/useUser", () => ({ default: () => ({ data: { config: {} } }) }));
-vi.mock("@/hooks/useHourlyShifts", () => ({ default: () => ({ data: [] }) }));
+vi.mock("@/hooks/useHourlyShifts", () => ({ default: () => ({ data: mocks.hourly }) }));
 vi.mock("@/hooks/useProductionShifts", () => ({ default: () => ({ data: [] }) }));
 vi.mock("@/hooks/useDefaultEmployer", () => ({ default: () => undefined }));
 vi.mock("@/hooks/useGetUniqueSalaryItems", () => ({
@@ -118,4 +122,42 @@ test("reviewing with fields missing marks them and goes to the first one", async
   expect((await screen.findAllByText("This field is required")).length).toBeGreaterThan(1);
   expect(screen.getByLabelText("Start")).toHaveFocus();
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("hours that run into a saved shift are flagged before the review", async () => {
+  mocks.hourly = [
+    {
+      name: "Thinning",
+      startDate: new Date(2026, 9, 26, 12).toString(),
+      endDate: new Date(2026, 9, 26, 18).toString(),
+    },
+  ];
+  useFastChargeStore.getState().reset();
+  mocks.toast.mockClear();
+  renderForm(
+    <>
+      <Inputs />
+      <Submit />
+    </>
+  );
+  fireEvent.change(screen.getByLabelText("Hourly rate"), { target: { value: "30" } });
+  fireEvent.change(screen.getByLabelText("Start"), { target: { value: "2026-10-26T08:00" } });
+  expect(await screen.findByText(/^It overlaps Thinning/)).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Review shift" }));
+  expect(screen.getByLabelText("Finish")).toHaveFocus();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(mocks.toast).not.toHaveBeenCalled();
+
+  fireEvent.change(screen.getByLabelText("Finish"), { target: { value: "2026-10-26T12:00" } });
+  await waitFor(() => expect(screen.queryByText(/^It overlaps/)).toBeNull());
+  mocks.hourly = [];
+});
+
+test("a night shift on 31 December fits", () => {
+  const year = new Date().getFullYear();
+  useFastChargeStore.getState().reset();
+  renderForm(<Inputs />);
+  const finish = screen.getByLabelText("Finish") as HTMLInputElement;
+  expect(finish.max >= `${year + 1}-01-01T06:00`).toBe(true);
 });

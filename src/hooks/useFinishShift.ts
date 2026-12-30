@@ -10,6 +10,7 @@ import Toast from "@/services/Toast";
 import { invalidateShiftQueries } from "@/utils/helpers/invalidateShiftQueries";
 import useTrack from "@/hooks/useTrack";
 
+import onDeleteShiftsBatch from "@/server-actions/delete-shifts-batch";
 import onUpdateTrackJob from "@/server-actions/update-track";
 import { useNotes } from "@/store/useNotesStore";
 import { useShiftData } from "@/store/useShiftData";
@@ -19,6 +20,7 @@ import { useTrackTaxesOrContributionsStore } from "@/store/useTaxOrContributionS
  * Closes the running tracked shift: the Finish button in Track and the
  * live-shift card on Home both use it, so they save exactly the same thing
  * (name, taxes added during the shift, end time set on the server).
+ * `discard` is for one started by mistake: nothing is saved.
  */
 function useFinishShift() {
   const queryClient = useQueryClient();
@@ -36,6 +38,7 @@ function useFinishShift() {
     updateShiftStatus,
     updateShiftUnclosed,
     updateShift,
+    deleteShift,
     setIsClosing,
   } = useTrack();
   const [finishing, setFinishing] = useState(false);
@@ -93,7 +96,31 @@ function useFinishShift() {
     return false;
   }
 
-  return { finish, finishing };
+  async function discard(shift: Partial<Hourly> | null | undefined) {
+    if (!shift?.id || finishing) return false;
+
+    setFinishing(true);
+    setIsClosing(true);
+    const ids = { hourly: [shift.id], production: [] };
+    const response = await onDeleteShiftsBatch({ ids }).catch(() => null);
+
+    if (response) {
+      deleteShift(shift.id);
+      updateShiftStatus(false);
+      removelocalNote();
+    }
+    invalidateShiftQueries(queryClient);
+    setFinishing(false);
+    setIsClosing(false);
+    Toast(
+      response
+        ? { message: t("discarded"), type: "success" }
+        : { message: t("discard_failed"), type: "error", description: ts("try_again") }
+    );
+    return !!response;
+  }
+
+  return { finish, discard, finishing };
 }
 
 export default useFinishShift;

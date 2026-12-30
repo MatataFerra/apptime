@@ -261,7 +261,7 @@
       "worked_holiday": "Worked the holiday"
     },
     "overlap": "It overlaps a shift you already logged",
-    "overlap_description": "{name}, {start} to {end}. Change the hours: two jobs the same day are fine if they don't overlap.",
+    "overlap_description": "It overlaps {name}, {start} to {end}. Change the hours: two jobs the same day are fine if they don't overlap.",
     "processing": "Your request is being processed",
     "please_wait": "Please wait a moment...",
     "created": "Shift created successfully",
@@ -324,7 +324,7 @@
       "overlap_hint": "{count, plural, one {# day runs into a shift you already logged and won't be saved.} other {# days run into shifts you already logged and won't be saved.}}",
       "saving": "{count, plural, one {Saving # shift…} other {Saving # shifts…}}",
       "saving_hint": "You can keep using the app; we'll let you know when it's done.",
-      "review_button": "{count, plural, =0 {Choose some days} one {Review # shift} other {Review # shifts}}",
+      "review_button": "{count, plural, =0 {Review shifts} one {Review # shift} other {Review # shifts}}",
       "save": "{count, plural, one {Save # shift} other {Save # shifts}}",
       "created": "{count, plural, =0 {No shifts saved} one {# shift saved} other {# shifts saved}}",
       "skipped": "{count, plural, one {# day skipped: it overlaps a saved shift.} other {# days skipped: they overlap saved shifts.}}",
@@ -346,14 +346,16 @@
         "too_long": "A shift can't be longer than 24 hours",
         "until_before_start": "Pick a date on or after the first shift",
         "range_too_long": "Up to {max} days at a time",
-        "no_weekdays": "Choose at least one day of the week"
+        "no_weekdays": "Choose at least one day of the week",
+        "no_matching_days": "None of these days fall between those dates",
+        "none_chosen": "No days left to save: tick at least one or change the dates."
       }
     },
     "minutes_not_deducted": "{count} min, not deducted"
   },
   "home": {
-    "popover": "When state is offline it means that the user doesn't start any shift yet",
-    "popover_label": "Shift state info",
+    "popover": "“On the clock” means a shift is running. It keeps counting with the app closed, until you tap Finish shift.",
+    "popover_label": "What this status means",
     "month_earned": "{amount} this month",
     "header": {
       "greeting_name": "Hi {name}, this is week {week}.",
@@ -396,7 +398,9 @@
       "confirm": "Finish this shift?",
       "keep_going": "Keep going",
       "finish_at": "Finish at {time}",
-      "finish": "Finish shift"
+      "finish": "Finish shift",
+      "too_short": "It started less than a minute ago.",
+      "discard": "Discard shift"
     },
     "repeat": {
       "label": "Repeat your last Fast charge",
@@ -512,7 +516,9 @@
       "closing": "Closing shift",
       "saving": "Saving your hours…",
       "saved_description": "Nice work, it's in your history.",
-      "failed": "Couldn't finish the shift"
+      "failed": "Couldn't finish the shift",
+      "discarded": "Shift discarded",
+      "discard_failed": "Couldn't discard the shift"
     }
   },
   "notes": {

@@ -7,8 +7,12 @@ import { createJSONStorage } from "zustand/middleware";
 export const DRAFT_KEYS = {
   FAST_CHARGE: "draft-fast-charge",
   FAST_CHARGE_ITEMS: "draft-fast-charge-items",
+  FAST_CHARGE_BATCH: "draft-fast-charge-batch",
+  FAST_CHARGE_TAB: "draft-fast-charge-tab",
   PRODUCTION: "draft-production",
   PRODUCTION_ITEMS: "draft-production-items",
+  PRODUCTION_BATCH: "draft-production-batch",
+  PRODUCTION_TAB: "draft-production-tab",
 } as const;
 
 export function draftStorage<T>() {

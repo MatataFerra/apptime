@@ -23,7 +23,7 @@ import HolidayChoice, {
 } from "@/components/structures/ShiftForms/HolidayChoice";
 import { useDatalistStore } from "@/components/structures/ShiftForms/store/useDatalistStore";
 import useDraft from "@/components/structures/ShiftForms/useDraft";
-import useOverlapGuard from "@/components/structures/ShiftForms/useOverlapGuard";
+import useOverlap from "@/components/structures/ShiftForms/useOverlap";
 import Input from "@/components/ui/Input";
 import Stack from "@/components/ui/Stack";
 import Text from "@/components/ui/Text";
@@ -80,6 +80,8 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
   // useWatch, not watch(): the React Compiler would memoize watch() and freeze the value.
   const nameWatch = useWatch({ control, name: "name" });
   const isPublicHolidayWatch = useWatch({ control, name: "is-public-holiday" });
+  const startWatch = useWatch({ control, name: "start-date" });
+  const finishWatch = useWatch({ control, name: "finish-date" });
   const isWorkedWatch = useWatch({ control, name: "is-worked" });
   // Same reason for the errors: formState from the context freezes, useFormState doesn't.
   const { errors } = useFormState({ control });
@@ -93,8 +95,12 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
   const { data: user } = useUser();
   const { data: hourly } = useHourlyShifts();
   const { data: production } = useProductionShifts();
-  const isFree = useOverlapGuard(hourly, production);
   const { names } = useShiftNames({ hourly, production }, nameWatch);
+
+  /** While saving, the new shift is already in the list: it would clash with itself. */
+  const [saving, setSaving] = useState(false);
+  const clash = useOverlap(startWatch, finishWatch);
+  const finishError = errors["finish-date"]?.message ?? (saving ? null : clash);
 
   // Before the prefills below: they only fill what the draft left empty.
   const draft = useDraft(
@@ -165,7 +171,9 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
       employerId: shiftEmployerId ?? null,
     };
 
-    if (!isFree(parseData)) return;
+    // Submit doesn't open the review on a clash; this is for one that came up meanwhile.
+    if (clash) return setDialogState(false);
+    setSaving(true);
 
     Toast({
       type: "loading",
@@ -271,9 +279,9 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
     setDialogState(false);
 
     // A dropped connection rejects: same as a refusal, never silence.
-    const saving = onCreateProductionShift(parseData).catch(() => null);
+    const request = onCreateProductionShift(parseData).catch(() => null);
 
-    saving.then((response) => {
+    request.then((response) => {
       setDone(true);
       if (response?.response) {
         Toast({
@@ -282,12 +290,8 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
           duration: 3000,
         });
 
-        resetStoreValues();
-        clearTaxes();
-        clearContributions();
-        draft.dismiss();
-
-        return reset();
+        // Fresh fields: after reset() alone, typing the same number again isn't noticed.
+        return startOver();
       }
 
       // Undo the optimistic rows, then ask the server what's really there.
@@ -306,6 +310,7 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
           },
         });
 
+        setSaving(false);
         queryClient.invalidateQueries({ queryKey: [USE_QUERY_KEYS.USER, user?.email] });
         queryClient.invalidateQueries({ queryKey: [USE_QUERY_KEYS.PRODUCTION] });
         queryClient.invalidateQueries({ queryKey: [USE_QUERY_KEYS.SALARY] });
@@ -391,8 +396,8 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
             classes="h-full"
             label={t("fields.finish")}
             type="datetime-local"
-            isError={!!errors["finish-date"]}
-            description={errors["finish-date"]?.message}
+            isError={!!finishError}
+            description={finishError ?? undefined}
             {...register("finish-date", {
               onChange(e) {
                 clearErrors("finish-date");

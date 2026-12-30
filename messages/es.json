@@ -261,7 +261,7 @@
       "worked_holiday": "Trabajó el feriado"
     },
     "overlap": "Se superpone con un turno ya cargado",
-    "overlap_description": "{name}, de {start} a {end}. Cambia el horario: dos trabajos el mismo día están bien si no se pisan.",
+    "overlap_description": "Se superpone con {name}, de {start} a {end}. Cambia el horario: dos trabajos el mismo día están bien si no se pisan.",
     "processing": "Procesando tu solicitud",
     "please_wait": "Espera un momento...",
     "created": "Turno creado",
@@ -324,7 +324,7 @@
       "overlap_hint": "{count, plural, one {# día se superpone con un turno ya cargado y no se guardará.} other {# días se superponen con turnos ya cargados y no se guardarán.}}",
       "saving": "{count, plural, one {Guardando # turno…} other {Guardando # turnos…}}",
       "saving_hint": "Puedes seguir usando la app; te avisamos cuando termine.",
-      "review_button": "{count, plural, =0 {Elige algunos días} one {Revisar # turno} other {Revisar # turnos}}",
+      "review_button": "{count, plural, =0 {Revisar turnos} one {Revisar # turno} other {Revisar # turnos}}",
       "save": "{count, plural, one {Guardar # turno} other {Guardar # turnos}}",
       "created": "{count, plural, =0 {No se guardó ningún turno} one {# turno guardado} other {# turnos guardados}}",
       "skipped": "{count, plural, one {# día omitido: se superpone con un turno guardado.} other {# días omitidos: se superponen con turnos guardados.}}",
@@ -346,14 +346,16 @@
         "too_long": "Un turno no puede durar más de 24 horas",
         "until_before_start": "Elige una fecha igual o posterior al primer turno",
         "range_too_long": "Hasta {max} días por vez",
-        "no_weekdays": "Elige al menos un día de la semana"
+        "no_weekdays": "Elige al menos un día de la semana",
+        "no_matching_days": "Ninguno de estos días cae entre esas fechas",
+        "none_chosen": "No queda ningún día para guardar: marca al menos uno o cambia las fechas."
       }
     },
     "minutes_not_deducted": "{count} min, sin descontar"
   },
   "home": {
-    "popover": "Cuando el estado es offline, significa que el usuario todavía no inició ningún turno",
-    "popover_label": "Información del estado del turno",
+    "popover": "«Trabajando» indica que hay un turno en curso. Sigue contando con la app cerrada, hasta que toques Terminar turno.",
+    "popover_label": "Qué significa este estado",
     "month_earned": "{amount} este mes",
     "header": {
       "greeting_name": "Hola {name}, esta es la semana {week}.",
@@ -396,7 +398,9 @@
       "confirm": "¿Terminar este turno?",
       "keep_going": "Seguir",
       "finish_at": "Terminar a las {time}",
-      "finish": "Terminar turno"
+      "finish": "Terminar turno",
+      "too_short": "Empezó hace menos de un minuto.",
+      "discard": "Descartar turno"
     },
     "repeat": {
       "label": "Repetir tu última carga rápida",
@@ -512,7 +516,9 @@
       "closing": "Cerrando el turno",
       "saving": "Guardando tus horas…",
       "saved_description": "Buen trabajo, ya está en tu historial.",
-      "failed": "No se pudo terminar el turno"
+      "failed": "No se pudo terminar el turno",
+      "discarded": "Turno descartado",
+      "discard_failed": "No se pudo descartar el turno"
     }
   },
   "notes": {

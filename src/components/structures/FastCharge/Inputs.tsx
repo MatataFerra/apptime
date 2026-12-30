@@ -24,7 +24,7 @@ import HolidayChoice, {
 } from "@/components/structures/ShiftForms/HolidayChoice";
 import { useDatalistStore } from "@/components/structures/ShiftForms/store/useDatalistStore";
 import useDraft from "@/components/structures/ShiftForms/useDraft";
-import useOverlapGuard from "@/components/structures/ShiftForms/useOverlapGuard";
+import useOverlap from "@/components/structures/ShiftForms/useOverlap";
 import Input from "@/components/ui/Input";
 import Stack from "@/components/ui/Stack";
 import Text from "@/components/ui/Text";
@@ -32,6 +32,7 @@ import Text from "@/components/ui/Text";
 import { currencySymbol } from "@/utils/constants/currencies";
 import { USE_QUERY_KEYS } from "@/utils/constants/use-query";
 import { defaultFinish, needsDefaultFinish } from "@/utils/helpers/defaultFinish";
+import { lastShiftDay } from "@/utils/helpers/lastShiftDay";
 import useDefaultEmployer from "@/hooks/useDefaultEmployer";
 import useFormatAndAddTime from "@/hooks/useFormatAndAddTime";
 import useGetUniqueSalaryItems from "@/hooks/useGetUniqueSalaryItems";
@@ -109,7 +110,6 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
   const { data: user } = useUser();
   const { data: hourly } = useHourlyShifts();
   const { data: production } = useProductionShifts();
-  const isFree = useOverlapGuard(hourly, production);
   const { names } = useShiftNames({ hourly, production }, nameWatch);
 
   /*
@@ -140,6 +140,12 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
     date: finishDate ?? "",
     time: finishTime ?? "",
   });
+
+  /** While saving, the new shift is already in the list: it would clash with itself. */
+  const [saving, setSaving] = useState(false);
+  const clash = useOverlap(formatStart, formatEnd);
+  const overlap = saving ? null : clash;
+  const finishError = errors["finish-date"]?.message ?? errors["finish-time"]?.message ?? overlap;
 
   // Before the prefills below: they only fill what the draft left empty.
   const draft = useDraft(
@@ -260,7 +266,9 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
       employerId: shiftEmployerId ?? null,
     };
 
-    if (!isFree(parseData)) return;
+    // Submit doesn't open the review on a clash; this is for one that came up meanwhile.
+    if (clash) return setDialogState(false);
+    setSaving(true);
 
     Toast({
       type: "loading",
@@ -366,9 +374,9 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
     setDialogState(false);
 
     // A dropped connection rejects: same as a refusal, never silence.
-    const saving = onCreateHourlyShift(parseData).catch(() => null);
+    const request = onCreateHourlyShift(parseData).catch(() => null);
 
-    saving.then((response) => {
+    request.then((response) => {
       setDone(true);
       if (response?.response) {
         Toast({
@@ -377,12 +385,8 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
           message: t("created"),
         });
 
-        resetStoreValues();
-        clearTaxes();
-        clearContributions();
-        draft.dismiss();
-
-        return reset();
+        // Fresh fields: after reset() alone, typing the same number again isn't noticed.
+        return startOver();
       }
 
       // Undo the optimistic rows, then ask the server what's really there.
@@ -401,6 +405,7 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
           },
         });
 
+        setSaving(false);
         queryClient.invalidateQueries({ queryKey: [USE_QUERY_KEYS.USER, user?.email] });
         queryClient.invalidateQueries({ queryKey: [USE_QUERY_KEYS.HOURLY] });
         queryClient.invalidateQueries({ queryKey: [USE_QUERY_KEYS.SALARY] });
@@ -417,7 +422,7 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
     });
   }
 
-  const [thisYear] = useState(() => String(new Date().getFullYear()));
+  const [lastDay] = useState(() => lastShiftDay());
 
   return (
     <>
@@ -472,7 +477,7 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
           type="datetime-local"
           isError={!!(errors["start-date"] || errors["start-time"])}
           description={errors["start-date"]?.message ?? errors["start-time"]?.message}
-          max={`${thisYear}-12-31T23:59`}
+          max={`${lastDay}T23:59`}
           value={joinDateTime(startDate, startTime)}
           onChange={(e: ChangeEvent<HTMLInputElement>) => {
             const start = e.target.value;
@@ -491,16 +496,16 @@ function InputsForm({ onStartOver }: { onStartOver: () => void }) {
           label={t("fields.finish")}
           name="finish-datetime"
           type="datetime-local"
-          isError={!!(errors["finish-date"] || errors["finish-time"])}
-          description={errors["finish-date"]?.message ?? errors["finish-time"]?.message}
-          max={`${thisYear}-12-31T23:59`}
+          isError={!!finishError}
+          description={finishError ?? undefined}
+          max={`${lastDay}T23:59`}
           value={joinDateTime(finishDate, finishTime)}
           onChange={(e: ChangeEvent<HTMLInputElement>) => setDateTime("finish", e.target.value)}
         />
         <Input
           label={t("fields.hourly_rate")}
           type="number"
-          step="0.01"
+          step="any"
           min={0}
           measure={currencySymbol(shiftCurrency || defaultCurrency)}
           measurePlace="left"

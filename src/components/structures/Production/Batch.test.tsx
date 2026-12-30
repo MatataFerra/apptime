@@ -35,6 +35,7 @@ import Batch from "@/components/structures/Production/Batch";
 import { renderWithIntl } from "#/__test__/utils/intl";
 
 beforeEach(() => {
+  sessionStorage.clear();
   mocks.save.mockReset();
   mocks.save.mockResolvedValue({ created: 3, skipped: [] });
 });
@@ -46,6 +47,19 @@ describe("Production, several days", () => {
     expect(mocks.employerSelect).toHaveBeenLastCalledWith(
       expect.objectContaining({ allowCreate: true, newDefaults: { currency: "AUD" } })
     );
+  });
+
+  test("the quantities come back after leaving", () => {
+    const { unmount } = renderWithIntl(<Batch />);
+    fireEvent.change(screen.getByLabelText("First shift starts"), {
+      target: { value: "2026-10-05T07:00" },
+    });
+    fireEvent.change(screen.getByLabelText("Quantity, Tuesday 6 October"), {
+      target: { value: "9" },
+    });
+    unmount();
+    renderWithIntl(<Batch />);
+    expect(screen.getByLabelText("Quantity, Tuesday 6 October")).toHaveValue(9);
   });
 
   test("the default quantity fills every day and each day can be changed", async () => {
@@ -60,7 +74,9 @@ describe("Production, several days", () => {
 
     // No quantity yet: every day is flagged and saving is blocked.
     expect(screen.getByText(/3 days have no quantity/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Review 3 shifts" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Review 3 shifts" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByLabelText("Quantity per day")).toHaveFocus();
 
     await user.type(screen.getByLabelText("Quantity per day"), "4");
     const tuesday = screen.getByLabelText("Quantity, Tuesday 6 October");
