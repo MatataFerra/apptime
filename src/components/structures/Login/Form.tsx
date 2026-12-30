@@ -31,6 +31,7 @@ export default function FormLogin() {
   const [loading, setLoading] = useState(false);
   const t = useTranslations("auth.login");
   const tf = useTranslations("auth.fields");
+  const te = useTranslations("errors");
 
   function onSubmit({ email, password }: LoginInputs) {
     setLoading(true);
@@ -49,6 +50,8 @@ export default function FormLogin() {
 
     authClient.signIn
       .email({ email, password })
+      // No answer at all: the request never got there.
+      .catch(() => ({ error: { status: 0 } }))
       .then(({ error }) => {
         if (!error) {
           // Full load, so the server renders with the new session.
@@ -56,17 +59,18 @@ export default function FormLogin() {
           window.location.assign(safeRedirectPath(searchParams.get("redirect"), PATH_NAMES.HOME));
           return;
         }
-        if (error) {
-          return setError(
-            "password",
-            {
-              message: t("wrong_password"),
-            },
-            {
-              shouldFocus: true,
-            }
-          );
+        // 401: they don't match. 400: not an email the server accepts.
+        if (error.status === 401 || error.status === 400) {
+          return setError("password", { message: t("wrong_password") }, { shouldFocus: true });
         }
+        // The rest isn't about what was typed, so the fields stay unmarked.
+        const reason =
+          error.status === 429
+            ? "too_many_attempts"
+            : error.status === 0
+              ? "no_connection"
+              : "generic";
+        return setError("root", { message: te(reason) });
       })
       .finally(() => setLoading(false));
   }
@@ -111,6 +115,11 @@ export default function FormLogin() {
               {...register("password")}
             />
           </fieldset>
+          {errors.root?.message ? (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {errors.root.message}
+            </p>
+          ) : null}
           <div className="flex items-center justify-between text-sm">
             <Link
               className="font-medium text-accent underline-offset-4 hover:underline"

@@ -21,6 +21,7 @@ import {
   useBatchSchedule,
 } from "@/components/structures/share/batch/useBatchSchedule";
 import ShiftReviewDialog from "@/components/structures/share/ShiftReviewDialog";
+import StickyAction from "@/components/structures/share/StickyAction";
 import CurrencySelect from "@/components/structures/ShiftForms/CurrencySelect";
 import DatalistShiftNames from "@/components/structures/ShiftForms/Datalist";
 import EmployerSelect from "@/components/structures/ShiftForms/EmployerSelect";
@@ -221,50 +222,52 @@ function Batch() {
         summary={`${hoursText} · ${money(totals.gross, { currency })}`}
       />
 
-      <ShiftReviewDialog
-        open={review}
-        onOpenChange={setReview}
-        formId={FORM_ID}
-        theme="fast"
-        gross={totals.gross}
-        currency={currency}
-        afterTaxes={totals.afterTaxes}
-        taxes={taxes}
-        saveLabel={tb("save", { count: chosen.length })}
-        rows={[
-          { label: tb("shifts"), value: chosen.length },
-          { label: t("fields.time_worked"), value: hoursText },
-          ...(ownHours > 0
-            ? [{ label: tb("hours"), value: tb("edited_days", { count: ownHours }) }]
-            : []),
-          { label: t("fields.hourly_rate"), value: money(toNumber(hourValue), { currency }) },
-          ...(toNumber(unpaidBreaks)
-            ? [
-                {
-                  label: t("fields.unpaid_breaks"),
-                  value: t("minutes", { count: toNumber(unpaidBreaks) }),
-                },
-              ]
-            : []),
-        ]}
-      >
-        <Button
-          type="button"
-          variant="primary"
-          classes="h-14 w-full rounded-2xl text-base font-semibold"
-          disabled={chosen.length === 0 || batch.saving}
-          onClick={() => setReview(true)}
+      <StickyAction>
+        <ShiftReviewDialog
+          open={review}
+          onOpenChange={setReview}
+          formId={FORM_ID}
+          theme="fast"
+          gross={totals.gross}
+          currency={currency}
+          afterTaxes={totals.afterTaxes}
+          taxes={taxes}
+          saveLabel={tb("save", { count: chosen.length })}
+          rows={[
+            { label: tb("shifts"), value: chosen.length },
+            { label: t("fields.time_worked"), value: hoursText },
+            ...(ownHours > 0
+              ? [{ label: tb("hours"), value: tb("edited_days", { count: ownHours }) }]
+              : []),
+            { label: t("fields.hourly_rate"), value: money(toNumber(hourValue), { currency }) },
+            ...(toNumber(unpaidBreaks)
+              ? [
+                  {
+                    label: t("fields.unpaid_breaks"),
+                    value: t("minutes", { count: toNumber(unpaidBreaks) }),
+                  },
+                ]
+              : []),
+          ]}
         >
-          {batch.saving ? (
-            <>
-              <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
-              {tb("saving", { count: chosen.length })}
-            </>
-          ) : (
-            tb("review_button", { count: chosen.length })
-          )}
-        </Button>
-      </ShiftReviewDialog>
+          <Button
+            type="button"
+            variant="primary"
+            classes="h-14 w-full rounded-2xl text-base font-semibold"
+            disabled={chosen.length === 0 || batch.saving}
+            onClick={() => setReview(true)}
+          >
+            {batch.saving ? (
+              <>
+                <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
+                {tb("saving", { count: chosen.length })}
+              </>
+            ) : (
+              tb("review_button", { count: chosen.length })
+            )}
+          </Button>
+        </ShiftReviewDialog>
+      </StickyAction>
     </Stack>
   );
 }

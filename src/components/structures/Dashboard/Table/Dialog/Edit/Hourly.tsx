@@ -109,7 +109,9 @@ function TableDialogEditHourly({ shift, user }: Props) {
       return;
     }
 
-    onEditShift(shiftUpdated, taxesToDelete, rateChanges).then(async (res) => {
+    const saving = onEditShift(shiftUpdated, taxesToDelete, rateChanges).catch(() => null);
+
+    saving.then(async (res) => {
       Toast({
         type: "loading",
         message: t("updating"),

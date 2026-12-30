@@ -1,4 +1,7 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+import { DRAFT_KEYS, draftStorage } from "@/store/draftStorage";
 
 interface Production {
   values: {
@@ -36,7 +39,6 @@ interface Production {
     unpaidBreaks: boolean;
   };
 
-  isFormReady: boolean;
   dialog: boolean;
   formError: boolean;
 
@@ -45,70 +47,75 @@ interface Production {
   setFocus: (focus: keyof Production["focus"], value: boolean) => void;
   reset: () => void;
 
-  setIsFormReady: (value: boolean) => void;
   setDialogState: (value: boolean) => void;
   setFormError: (value: boolean) => void;
 }
 
-export const useProductionForm = create<Production>((set, get) => ({
-  values: {
-    startDate: "",
-    finishDate: "",
-    name: "",
-    itemValue: "",
-    itemQuantity: "",
-    startTime: "",
-    finishTime: "",
-    isPublicHoliday: false,
-    publicHolidayWorked: false,
-    unpaidBreaks: "",
-    currency: null,
-    employerId: null,
-  },
-
-  errors: {
-    startDate: false,
-    finishDate: false,
-    itemValue: false,
-    itemQuantity: false,
-    startTime: false,
-    finishTime: false,
-    unpaidBreaks: false,
-  },
-
-  focus: {
-    startDate: false,
-    finishDate: false,
-    itemValue: false,
-    itemQuantity: false,
-    startTime: false,
-    finishTime: false,
-    unpaidBreaks: false,
-  },
-
-  isFormReady: false,
-  dialog: false,
-  formError: false,
-
-  setValues: (values) => set({ values: { ...get().values, ...values } }),
-  setError: (error, value) => set({ errors: { ...get().errors, [error]: value } }),
-  setFocus: (focus, value) => set({ focus: { ...get().focus, [focus]: value } }),
-  reset: () =>
-    set({
+export const useProductionForm = create<Production>()(
+  persist(
+    (set, get) => ({
       values: {
         startDate: "",
         finishDate: "",
         name: "",
-        isPublicHoliday: false,
-        itemQuantity: "",
         itemValue: "",
+        itemQuantity: "",
+        startTime: "",
+        finishTime: "",
+        isPublicHoliday: false,
         publicHolidayWorked: false,
         unpaidBreaks: "",
+        currency: null,
+        employerId: null,
       },
-      isFormReady: false,
-    }),
 
-  setIsFormReady: (value) => set({ isFormReady: value }),
-  setDialogState: (value) => set({ dialog: value }),
-  setFormError: (value) => set({ formError: value }),
-}));
+      errors: {
+        startDate: false,
+        finishDate: false,
+        itemValue: false,
+        itemQuantity: false,
+        startTime: false,
+        finishTime: false,
+        unpaidBreaks: false,
+      },
+
+      focus: {
+        startDate: false,
+        finishDate: false,
+        itemValue: false,
+        itemQuantity: false,
+        startTime: false,
+        finishTime: false,
+        unpaidBreaks: false,
+      },
+
+      dialog: false,
+      formError: false,
+
+      setValues: (values) => set({ values: { ...get().values, ...values } }),
+      setError: (error, value) => set({ errors: { ...get().errors, [error]: value } }),
+      setFocus: (focus, value) => set({ focus: { ...get().focus, [focus]: value } }),
+      reset: () =>
+        set({
+          values: {
+            startDate: "",
+            finishDate: "",
+            name: "",
+            isPublicHoliday: false,
+            itemQuantity: "",
+            itemValue: "",
+            publicHolidayWorked: false,
+            unpaidBreaks: "",
+          },
+        }),
+
+      setDialogState: (value) => set({ dialog: value }),
+      setFormError: (value) => set({ formError: value }),
+    }),
+    {
+      name: DRAFT_KEYS.PRODUCTION,
+      storage: draftStorage<Pick<Production, "values">>(),
+      partialize: ({ values }) => ({ values }),
+    }
+  )
+);

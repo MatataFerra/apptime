@@ -1,6 +1,6 @@
 "use client";
 
-import { type PropsWithChildren, type ReactNode, useState } from "react";
+import { type PropsWithChildren, type ReactNode, useRef, useState } from "react";
 
 import type { Hourly, Production } from "@prisma/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,9 +10,6 @@ import { useTranslations } from "next-intl";
 
 import api from "@/services/Api/Shift";
 import Toast from "@/services/Toast";
-
-import type { UserType } from "@/types";
-import type { SuccessApiResponse } from "@/types/api_response";
 
 import TableDialogEditShift from "@/components/structures/Dashboard/Table/Dialog/Edit";
 import { useTaxesHandlerDelete } from "@/components/structures/Dashboard/Table/Dialog/store/taxesHandlerDelete";
@@ -38,19 +35,11 @@ type Props = PropsWithChildren<{
   shift: Hourly | Production;
   content: ReactNode;
   type: "hourly" | "production";
+  /** Takes the shift off the list, once the server confirms it's gone. */
   delete: (id: number) => void;
-  reset: () => void;
 }>;
 
-function TableDialog({
-  title,
-  content,
-  shift,
-  type,
-  children,
-  delete: deleteShift,
-  reset: resetShifts,
-}: Props) {
+function TableDialog({ title, content, shift, type, children, delete: deleteShift }: Props) {
   const { setStep, step } = useTableStore((state) => state);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { user } = useDashboard();
@@ -60,38 +49,48 @@ function TableDialog({
   const t = useTranslations("dashboard.dialog");
   const locale = useDateLocale();
 
-  const { mutate } = useMutation({
-    mutationFn: (type === "hourly"
-      ? api.deleteHourly.bind(api)
-      : api.deleteProduction.bind(api)) as unknown as (data: {
-      id: number;
-    }) => Promise<SuccessApiResponse<UserType>>,
+  // Closed while deleting: the answer goes in a toast instead.
+  const isOpen = useRef(false);
 
-    onMutate: () => {
-      Toast({
-        type: "loading",
-        message: t("deleting"),
-        duration: Infinity,
-      });
+  const {
+    mutate,
+    isPending,
+    isError,
+    reset: clearError,
+  } = useMutation({
+    // Offline it fails and says so, instead of waiting for a connection.
+    networkMode: "always",
+    mutationFn: async () => {
+      const result =
+        type === "hourly"
+          ? await api.deleteHourly({ id: shift.id })
+          : await api.deleteProduction({ id: shift.id });
+      // The API answers a refused delete with `response: false`; it doesn't throw.
+      if (!result?.response) throw new Error("Shift not deleted");
     },
 
     onSuccess: () => {
+      deleteShift(shift.id);
       Toast({
         type: "success",
         message: t("deleted"),
         duration: 2000,
       });
+      router.refresh();
     },
 
     onError: () => {
-      //! update({ shifts: user?.shifts });
-
-      resetShifts();
+      if (isOpen.current) return;
+      Toast({
+        type: "error",
+        message: t("delete_failed"),
+        description: t("delete_failed_description"),
+        duration: 6000,
+      });
     },
 
     onSettled: () => {
       invalidateShiftQueries(queryClient);
-      router.refresh();
     },
   });
 
@@ -99,8 +98,10 @@ function TableDialog({
     <>
       <Dialog
         onOpenChange={(open) => {
+          isOpen.current = open;
           if (!open) {
             reset();
+            if (isError) clearError();
             setConfirmDelete(false);
             setTimeout(() => {
               setStep("info");
@@ -119,6 +120,13 @@ function TableDialog({
                 </DialogDescription>
               </DialogHeader>
               {content}
+              {/* In the dialog, not in a toast: that one would cover the button to try again. */}
+              {isError ? (
+                <p role="alert" className="text-sm text-destructive">
+                  <span className="font-semibold">{t("delete_failed")}.</span>{" "}
+                  {t("delete_failed_description")}
+                </p>
+              ) : null}
               <DialogFooter className="grid grid-cols-2 gap-2.5 sm:space-x-0">
                 {confirmDelete ? (
                   <>
@@ -127,7 +135,11 @@ function TableDialog({
                       size="lg"
                       variant="outline"
                       classes="w-full"
-                      onClick={() => setConfirmDelete(false)}
+                      disabled={isPending}
+                      onClick={() => {
+                        clearError();
+                        setConfirmDelete(false);
+                      }}
                     >
                       {t("keep")}
                     </Button>
@@ -136,12 +148,10 @@ function TableDialog({
                       size="lg"
                       variant="danger"
                       classes="w-full"
-                      onClick={() => {
-                        deleteShift(shift.id);
-                        mutate({ id: shift.id });
-                      }}
+                      disabled={isPending}
+                      onClick={() => mutate()}
                     >
-                      {t("confirm_delete")}
+                      {isPending ? t("deleting") : t("confirm_delete")}
                     </Button>
                   </>
                 ) : (

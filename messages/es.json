@@ -76,6 +76,7 @@
   },
   "errors": {
     "generic": "Algo salió mal, por favor intenta de nuevo",
+    "no_connection": "No pudimos conectarnos. Revisa tu conexión e intenta de nuevo.",
     "too_many_attempts": "Demasiados intentos. Intenta de nuevo en un rato.",
     "email_not_sent": "No pudimos enviar el email. Intenta de nuevo.",
     "password_invalid": "La contraseña no es válida",
@@ -129,9 +130,11 @@
       "disposable_email": "No se pueden usar emails temporales. Regístrate con un email que vayas a conservar."
     },
     "forgot": {
+      "title": "Recupera tu cuenta",
+      "subtitle": "Te enviamos un enlace para elegir una contraseña nueva.",
       "email_label": "Ingresa tu email",
       "email_placeholder": "usuario@gmail.com",
-      "submit": "Enviar email para restablecer la contraseña",
+      "submit": "Enviar enlace",
       "email_sent": "Email enviado",
       "success": "Te enviamos el email, revisa tu bandeja de entrada."
     },
@@ -217,6 +220,8 @@
     "saved": "Turno guardado",
     "save_failed": "No se pudo guardar el turno",
     "try_again": "Por favor intenta de nuevo.",
+    "form_kept": "Tus datos siguen en el formulario.",
+    "form_kept_try_again": "Tus datos siguen en el formulario. Intenta de nuevo.",
     "your_shift": "Tu turno",
     "minutes": "{count} min",
     "fields": {
@@ -269,8 +274,10 @@
       "edit": "Editar",
       "save": "Guardar turno"
     },
-    "check_dates": "Revisa las fechas",
-    "check_dates_description": "No se pudo crear el turno con estas fechas.",
+    "draft": {
+      "restored": "Recuperamos lo que estabas cargando.",
+      "start_over": "Empezar de cero"
+    },
     "errors": {
       "finish_before_start": "La fecha de fin debe ser posterior a la de inicio",
       "finish_time_before_start": "La hora de fin debe ser posterior a la de inicio",
@@ -544,6 +551,8 @@
     "add": "Agregar contribución",
     "cancel": "Cancelar",
     "presets_title": "Comunes por país",
+    "presets_more": "Otros países ({count})",
+    "presets_all": "Ver opciones ({count})",
     "fields": {
       "name": "Nombre",
       "name_placeholder": "Pago de vacaciones",
@@ -718,6 +727,8 @@
     "dialog": {
       "deleting": "Borrando el turno...",
       "deleted": "Turno borrado",
+      "delete_failed": "No se pudo borrar el turno",
+      "delete_failed_description": "Sigue en tu historial. Intenta de nuevo.",
       "keep": "Conservarlo",
       "confirm_delete": "Borrar turno",
       "delete": "Borrar",

@@ -42,7 +42,9 @@ function ResetForm() {
   });
 
   async function onSubmit(data: ResetInputs) {
-    onSendEmailToResetPassword(data.email, locale).then((res) => {
+    const sending = onSendEmailToResetPassword(data.email, locale).catch(() => null);
+
+    sending.then((res) => {
       if (!res?.response) {
         Toast({
           type: "error",
@@ -71,6 +73,12 @@ function ResetForm() {
         onSubmit={handleSubmit(onSubmit)}
         id="emailReset"
       >
+        <header className="mb-2 flex flex-col gap-1">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
+            {t("title")}
+          </h1>
+          <p className="text-sm text-ink-muted">{t("subtitle")}</p>
+        </header>
         <Stack spacing={4} orientation="vertical">
           <Input
             basis="basis-0"
@@ -78,6 +86,7 @@ function ResetForm() {
             label={t("email_label")}
             placeholder={t("email_placeholder")}
             isError={!!errors["email"]?.message}
+            description={errors["email"]?.message}
             {...register("email")}
           />
         </Stack>

@@ -96,7 +96,7 @@ function RepeatFastCharge() {
       contributions,
       currency: last.currency,
       employerId: last.employerId ?? null,
-    });
+    }).catch(() => null);
 
     setSaving(false);
     setOpen(false);

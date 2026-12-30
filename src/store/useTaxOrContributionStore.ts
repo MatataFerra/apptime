@@ -1,8 +1,10 @@
 import type { Contribution, Tax } from "@prisma/client";
 import { create } from "zustand";
-import { devtools } from "zustand/middleware";
+import { devtools, persist } from "zustand/middleware";
 
 import type { SalaryItemInput } from "@/types";
+
+import { DRAFT_KEYS, draftStorage } from "@/store/draftStorage";
 
 export type ContributionElement = SalaryItemInput & { fromDb?: boolean };
 export type TaxElement = SalaryItemInput & { fromDb?: boolean };
@@ -121,27 +123,46 @@ function createModule(moduleName: keyof TaxOrContributionStore, type: TypeOfSala
   };
 }
 
-export const useProductionTaxesOrContributionsStore = create(
-  devtools<TaxOrContributionStore>(
-    (set, get) => ({
-      taxesModule: createModule("taxesModule", "taxes")(set, get),
-      contributionsModule: createModule("contributionsModule", "contributions")(set, get),
-    }),
-    {
-      name: "taxes-and-contributions-production",
-    }
-  )
+type SavedItems = { taxes: SalaryElement[]; contributions: SalaryElement[] };
+
+/** The picks of a form that keeps a draft: only the picks are saved, not the methods. */
+function createDraftItemsStore(key: string) {
+  return create<TaxOrContributionStore>()(
+    devtools(
+      persist(
+        (set, get) => ({
+          taxesModule: createModule("taxesModule", "taxes")(set as never, get),
+          contributionsModule: createModule("contributionsModule", "contributions")(
+            set as never,
+            get
+          ),
+        }),
+        {
+          name: key,
+          storage: draftStorage<SavedItems>(),
+          partialize: (state) => ({
+            taxes: state.taxesModule.salaryElement,
+            contributions: state.contributionsModule.salaryElement,
+          }),
+          merge: (saved, current) => {
+            const { taxes = [], contributions = [] } = (saved ?? {}) as Partial<SavedItems>;
+            return {
+              taxesModule: { ...current.taxesModule, salaryElement: taxes },
+              contributionsModule: { ...current.contributionsModule, salaryElement: contributions },
+            };
+          },
+        }
+      ),
+      { name: key }
+    )
+  );
+}
+
+export const useProductionTaxesOrContributionsStore = createDraftItemsStore(
+  DRAFT_KEYS.PRODUCTION_ITEMS
 );
-export const useHourlyTaxesOrContributionsStore = create(
-  devtools<TaxOrContributionStore>(
-    (set, get) => ({
-      taxesModule: createModule("taxesModule", "taxes")(set, get),
-      contributionsModule: createModule("contributionsModule", "contributions")(set, get),
-    }),
-    {
-      name: "taxes-and-contributions-production",
-    }
-  )
+export const useHourlyTaxesOrContributionsStore = createDraftItemsStore(
+  DRAFT_KEYS.FAST_CHARGE_ITEMS
 );
 
 export const useTrackTaxesOrContributionsStore = create(

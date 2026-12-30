@@ -72,10 +72,12 @@ function ResetForm() {
       return setFocus("confirmPassword");
     }
 
-    onResetPassword({
+    const saving = onResetPassword({
       password: data.password,
       token: token,
-    }).then((res) => {
+    }).catch(() => null);
+
+    saving.then((res) => {
       if (!res?.response) {
         Toast({
           type: "error",

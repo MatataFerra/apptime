@@ -5,72 +5,74 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { isBefore } from "date-fns";
 import { useTranslations } from "next-intl";
 
+import type { ProductionInputs } from "@/types/forms";
+
 import Dialog from "@/components/structures/Production/Dialog";
+import StickyAction from "@/components/structures/share/StickyAction";
 import Box from "@/components/ui/Box";
 import Button from "@/components/ui/Button";
 
+import { showField } from "@/utils/helpers/showField";
+
 import { useProductionForm } from "@/store/useProductionForm";
+
+/** In the order they're on screen. */
+const REQUIRED = ["start-date", "finish-date", "item-value", "item-quantity"] as const;
 
 function Submit() {
   const {
-    isFormReady,
     setDialogState,
     setFormError,
     values: { name },
   } = useProductionForm((state) => state);
-  const { setError, setFocus, control, clearErrors } = useFormContext();
+  const { setError, control, clearErrors } = useFormContext<ProductionInputs>();
   const t = useTranslations("shift");
+  const tv = useTranslations("validation");
   // useWatch, not watch(): the React Compiler would memoize watch() and freeze the value.
-  const startDateWatch = useWatch({ control, name: "start-date" });
-  const finishDateWatch = useWatch({ control, name: "finish-date" });
+  const required = useWatch({ control, name: REQUIRED });
+  const [startDate, finishDate] = required;
+
+  /** Says what's wrong next to the field, and takes the user there. */
+  function reject(field: keyof ProductionInputs, message: string) {
+    setError(field, { message });
+    setFormError(true);
+    showField(field);
+  }
 
   function onOpenDialogAndCheckInputs() {
-    if (isBefore(new Date(finishDateWatch), new Date(startDateWatch))) {
-      setDialogState(false);
-      setError("finish-date", {
-        message: t("errors.finish_before_start"),
-      });
+    clearErrors();
 
-      setFocus("finish-date");
+    // Last to first, so the first one missing ends up focused.
+    const missing = REQUIRED.filter((_, i) => !required[i]);
+    missing.toReversed().forEach((field) => reject(field, tv("required")));
+    if (missing.length > 0) return;
 
-      setFormError(true);
-
-      return;
+    if (isBefore(new Date(finishDate), new Date(startDate))) {
+      return reject("finish-date", t("errors.finish_before_start"));
     }
-
-    const regexNameHasWhiteSpacesAtStart = /^\s+/;
 
     // check if name field has white spaces at the beginning
-    if (name && regexNameHasWhiteSpacesAtStart.test(name)) {
-      setError("name", {
-        message: t("errors.name_invalid"),
-      });
-      setFocus("name");
+    if (name && /^\s+/.test(name)) return reject("name", t("errors.name_invalid"));
 
-      setFormError(true);
-
-      return;
-    }
-
-    clearErrors();
     setDialogState(true);
     setFormError(false);
   }
 
   return (
-    <Dialog>
-      <Box classes="w-full">
-        <Button
-          type="button"
-          variant="primary"
-          classes="h-14 w-full rounded-2xl text-base font-semibold"
-          disabled={!isFormReady}
-          onClick={() => onOpenDialogAndCheckInputs()}
-        >
-          {t("review_button")}
-        </Button>
-      </Box>
-    </Dialog>
+    <StickyAction>
+      <Dialog>
+        <Box classes="w-full">
+          <Button
+            type="button"
+            variant="primary"
+            classes="h-14 w-full rounded-2xl text-base font-semibold"
+            onClick={() => onOpenDialogAndCheckInputs()}
+          >
+            {t("review_button")}
+          </Button>
+        </Box>
+      </Dialog>
+    </StickyAction>
   );
 }
 

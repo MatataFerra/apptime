@@ -10,7 +10,8 @@ const ToastProvider = ToastPrimitives.Provider;
 
 /**
  * Toasts sit at the bottom, clear of the header: a long one ("Saving 9
- * shifts…") must not cover the menu and the way home.
+ * shifts…") must not cover the menu and the way home. On a form with a
+ * sticky button they sit above it: it's what "try again" asks to tap.
  */
 const ToastViewport = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Viewport>,
@@ -19,7 +20,7 @@ const ToastViewport = React.forwardRef<
   <ToastPrimitives.Viewport
     ref={ref}
     className={cn(
-      "fixed inset-x-0 bottom-0 z-100 mx-auto flex max-h-screen w-full max-w-md flex-col gap-2 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] outline-hidden",
+      "fixed inset-x-0 bottom-0 z-100 mx-auto flex max-h-screen w-full max-w-md flex-col gap-2 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] outline-hidden [body:has([data-sticky-action])_&]:bottom-20",
       className
     )}
     {...props}

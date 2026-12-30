@@ -76,6 +76,7 @@
   },
   "errors": {
     "generic": "Something went wrong, please try again",
+    "no_connection": "We couldn't connect. Check your connection and try again.",
     "too_many_attempts": "Too many attempts. Please try again in a while.",
     "email_not_sent": "We couldn't send the email. Please try again.",
     "password_invalid": "Password is not valid",
@@ -129,9 +130,11 @@
       "disposable_email": "Temporary email addresses can't be used. Sign up with an email you'll keep."
     },
     "forgot": {
+      "title": "Recover your account",
+      "subtitle": "We'll send you a link to choose a new password.",
       "email_label": "Please enter your email",
       "email_placeholder": "username@gmail.com",
-      "submit": "Send email to reset password",
+      "submit": "Send link",
       "email_sent": "Email sent",
       "success": "The email has been sent, please check your inbox."
     },
@@ -217,6 +220,8 @@
     "saved": "Shift saved",
     "save_failed": "Couldn't save the shift",
     "try_again": "Please try again.",
+    "form_kept": "What you entered is still in the form.",
+    "form_kept_try_again": "What you entered is still in the form. Please try again.",
     "your_shift": "Your shift",
     "minutes": "{count} min",
     "fields": {
@@ -269,8 +274,10 @@
       "edit": "Edit",
       "save": "Save shift"
     },
-    "check_dates": "Check the dates",
-    "check_dates_description": "The shift couldn't be created with these dates.",
+    "draft": {
+      "restored": "We kept what you were entering.",
+      "start_over": "Start over"
+    },
     "errors": {
       "finish_before_start": "Finish date must be after start date",
       "finish_time_before_start": "Finish time must be after start time",
@@ -544,6 +551,8 @@
     "add": "Add contribution",
     "cancel": "Cancel",
     "presets_title": "Common by country",
+    "presets_more": "Other countries ({count})",
+    "presets_all": "See options ({count})",
     "fields": {
       "name": "Name",
       "name_placeholder": "Holiday pay",
@@ -718,6 +727,8 @@
     "dialog": {
       "deleting": "Deleting shift...",
       "deleted": "Shift deleted successfully!",
+      "delete_failed": "Couldn't delete the shift",
+      "delete_failed_description": "It's still in your history. Please try again.",
       "keep": "Keep it",
       "confirm_delete": "Delete shift",
       "delete": "Delete",

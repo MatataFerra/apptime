@@ -130,7 +130,6 @@ function HistoryRow({ entry }: { entry: HistoryEntry }) {
       shift={entry.shift as Hourly | Production}
       type={entry.kind}
       delete={store.delete}
-      reset={store.reset}
       content={<Content shift={entry.shift as Hourly | Production} />}
     >
       <button

@@ -62,7 +62,9 @@ function useFinishShift() {
     updateShift({ ...closed });
     updateShiftStatus(false);
 
-    const response = await onUpdateTrackJob({ ...closed, taxes, contributions }, shift.id);
+    const response = await onUpdateTrackJob({ ...closed, taxes, contributions }, shift.id).catch(
+      () => null
+    );
 
     updateShiftsInfo();
     updateShiftUnclosed();
