@@ -405,7 +405,11 @@
       "too_short": "It started less than a minute ago.",
       "discard": "Discard shift",
       "finished_earlier": "I finished earlier",
-      "finish_future": "That time hasn't come yet."
+      "finish_future": "That time hasn't come yet.",
+      "left_running": "Did you forget to finish it? It's been running since {date}.",
+      "suggested_finish": "This is only a suggestion. Set the time you really finished.",
+      "worked_until_now": "I worked until now",
+      "fix_finish": "Set when you finished"
     },
     "repeat": {
       "label": "Repeat your last Fast charge",

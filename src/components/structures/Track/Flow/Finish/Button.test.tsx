@@ -1,6 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
-import { format } from "date-fns";
-import { beforeEach, expect, test, vi } from "vitest";
+import { addHours, format } from "date-fns";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const finish = vi.fn();
 const discard = vi.fn();
@@ -76,4 +76,39 @@ test.each([
   typeFinish(new Date(Date.now() + offset));
   expect(finish).not.toHaveBeenCalled();
   expect(screen.getByText(new RegExp(message))).toBeInTheDocument();
+});
+
+test("under a day there's no notice", () => {
+  shift.startDate = new Date(Date.now() - 23 * 3600_000).toString();
+  askToFinish();
+  expect(screen.queryByText(/Did you forget/)).toBeNull();
+  expect(screen.getByRole("button", { name: /^Finish at/ })).toBeInTheDocument();
+});
+
+describe("a shift running for over a day", () => {
+  beforeEach(() => {
+    const start = new Date(Date.now() - 49 * 3600_000);
+    start.setSeconds(0, 0);
+    shift.startDate = start.toString();
+  });
+
+  test("says so before anything is tapped", () => {
+    renderWithIntl(<FinishButton buttonStatus={{ disabled: false, apply_variant: false }} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Did you forget to finish it?");
+  });
+
+  test("asks for the time, suggesting 8 hours after it started", () => {
+    askToFinish();
+    const suggested = addHours(new Date(shift.startDate), 8);
+    expect(screen.getByLabelText("Finish")).toHaveValue(format(suggested, "yyyy-MM-dd'T'HH:mm"));
+    expect(finish).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Finish shift" }));
+    expect(finish).toHaveBeenCalledExactlyOnceWith(shift, suggested);
+  });
+
+  test("can still finish now, for who really worked it", () => {
+    askToFinish();
+    fireEvent.click(screen.getByRole("button", { name: "I worked until now" }));
+    expect(finish).toHaveBeenCalledExactlyOnceWith(shift);
+  });
 });

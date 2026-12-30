@@ -4,9 +4,12 @@ import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import { useInterval } from "usehooks-ts";
 
+import { usualShiftMinutes } from "@/services/Summary";
+
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
+import { leftRunning, likelyFinish } from "@/utils/helpers/leftRunning";
 import { underAMinute } from "@/utils/helpers/underAMinute";
 import useDateLocale from "@/hooks/useDateLocale";
 import useFinishShift from "@/hooks/useFinishShift";
@@ -23,7 +26,8 @@ type Props = {
 
 /**
  * Finishing closes the shift for good, so it asks first, like the home's live
- * card. Here it can also end earlier than now, for one left running.
+ * card. Here it can also end earlier than now, for one left running: after a
+ * day on the clock it says so and asks for the time from the start.
  */
 function FinishButton({ buttonStatus }: Props) {
   const { finish, discard, finishing } = useFinishShift();
@@ -31,6 +35,7 @@ function FinishButton({ buttonStatus }: Props) {
   const ts = useTranslations("shift");
   const locale = useDateLocale();
   const {
+    user,
     getShift,
     shiftUnclosed: { shift },
   } = useTrack();
@@ -39,6 +44,29 @@ function FinishButton({ buttonStatus }: Props) {
   /** The finish being typed; null finishes at `asked`. */
   const [typed, setTyped] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [now, setNow] = useState(() => new Date());
+  useInterval(() => setNow(new Date()), 60_000);
+
+  const current = getShift(shift?.id) ?? shift;
+  const forgotten = leftRunning(current?.startDate, asked ?? now);
+  const notice =
+    forgotten && current?.startDate ? (
+      <p role="status" className="rounded-xl bg-warning-soft px-3.5 py-2.5 text-sm text-ink">
+        {t("left_running", {
+          date: format(new Date(current.startDate), "EEEE d MMM, p", { locale }),
+        })}
+      </p>
+    ) : null;
+
+  function ask() {
+    const at = new Date();
+    setAsked(at);
+    if (current?.startDate && leftRunning(current.startDate, at)) {
+      const usual = usualShiftMinutes(user?.shifts?.hourly);
+      setTyped(format(likelyFinish(current.startDate, usual), FIELD));
+    }
+  }
 
   function close() {
     setAsked(null);
@@ -50,7 +78,6 @@ function FinishButton({ buttonStatus }: Props) {
   useInterval(close, asked && typed === null ? 6000 : null);
 
   if (asked) {
-    const current = getShift(shift?.id) ?? shift;
     const mistake = underAMinute(current?.startDate, asked);
 
     function confirm() {
@@ -72,6 +99,7 @@ function FinishButton({ buttonStatus }: Props) {
 
     return (
       <div className="flex w-full flex-col gap-2">
+        {notice}
         {mistake ? (
           <p role="status" className="text-center text-sm text-ink-muted">
             {t("too_short")}
@@ -84,7 +112,7 @@ function FinishButton({ buttonStatus }: Props) {
             max={format(asked, FIELD)}
             value={typed}
             isError={!!error}
-            description={error ?? undefined}
+            description={error ?? (forgotten ? t("suggested_finish") : undefined)}
             onChange={(e) => {
               setTyped(e.target.value);
               setError(null);
@@ -128,19 +156,36 @@ function FinishButton({ buttonStatus }: Props) {
             {t("finished_earlier")}
           </Button>
         )}
+        {forgotten ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="md"
+            classes="w-full text-accent"
+            onClick={() => {
+              close();
+              finish(current);
+            }}
+          >
+            {t("worked_until_now")}
+          </Button>
+        ) : null}
       </div>
     );
   }
 
   return (
-    <Button
-      variant="primary"
-      classes="h-14 w-full animate-fade-up rounded-lg text-base font-semibold"
-      disabled={buttonStatus.disabled || finishing}
-      onClick={() => setAsked(new Date())}
-    >
-      {t("finish")}
-    </Button>
+    <div className="flex w-full flex-col gap-2">
+      {notice}
+      <Button
+        variant="primary"
+        classes="h-14 w-full animate-fade-up rounded-lg text-base font-semibold"
+        disabled={buttonStatus.disabled || finishing}
+        onClick={ask}
+      >
+        {t("finish")}
+      </Button>
+    </div>
   );
 }
 

@@ -405,7 +405,11 @@
       "too_short": "Empezó hace menos de un minuto.",
       "discard": "Descartar turno",
       "finished_earlier": "Terminé antes",
-      "finish_future": "Esa hora todavía no llegó."
+      "finish_future": "Esa hora todavía no llegó.",
+      "left_running": "¿Olvidaste terminarlo? Está en curso desde el {date}.",
+      "suggested_finish": "Es solo una sugerencia. Pon la hora en que terminaste de verdad.",
+      "worked_until_now": "Trabajé hasta ahora",
+      "fix_finish": "Indicar cuándo terminaste"
     },
     "repeat": {
       "label": "Repetir tu última carga rápida",
