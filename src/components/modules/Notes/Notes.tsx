@@ -56,14 +56,14 @@ function Notes({ children }: PropsWithChildren) {
         className="mx-auto flex max-w-md flex-col gap-4 rounded-b-2xl border-none bg-fast-soft px-4 pt-[max(env(safe-area-inset-top),1.25rem)] pb-3 [&>button]:hidden"
       >
         <SheetHeader className="flex-row items-center gap-3 space-y-0 text-left">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-fast text-on-module">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-fast text-on-fast">
             <StickyNote className="size-5" strokeWidth={2} aria-hidden="true" />
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
             <SheetTitle className="text-[1.0625rem] font-semibold text-fast-ink">
               {t("title")}
             </SheetTitle>
-            <SheetDescription className="m-0! truncate text-[0.8125rem] text-fast-ink/75">
+            <SheetDescription className="m-0! truncate text-[0.8125rem] text-fast-ink/90">
               {started ? t("started_at", { time: started }) : t("empty_description")}
             </SheetDescription>
           </div>

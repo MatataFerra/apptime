@@ -72,11 +72,11 @@ function BatchPreview({ schedule, theme, summary, renderExtra, editTimes = false
             </>
           );
           return (
-            <li key={day.key} className="px-3 py-1.5 text-sm">
-              <div className="flex min-h-8 items-center gap-3">
+            <li key={day.key} className="px-3 text-sm">
+              <div className="flex min-h-11 items-center gap-3">
                 <label
                   className={cn(
-                    "flex flex-1 items-center gap-3 py-0.5",
+                    "flex min-h-11 flex-1 items-center gap-3",
                     clash ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                     !on && !clash && "text-ink-muted line-through"
                   )}
@@ -108,7 +108,7 @@ function BatchPreview({ schedule, theme, summary, renderExtra, editTimes = false
                     aria-label={tb("edit_hours", { day: dayName })}
                     onClick={() => setEditing(open ? null : day.key)}
                     className={cn(
-                      "-mr-1.5 flex items-center gap-1.5 rounded-md px-1.5 py-1 tabular-nums transition-colors hover:bg-surface-sunken",
+                      "hit-y relative -mr-1.5 flex items-center gap-1.5 rounded-md px-1.5 py-1 tabular-nums transition-colors hover:bg-surface-sunken",
                       own ? EDITED_TEXT[theme] : "text-ink-muted"
                     )}
                   >

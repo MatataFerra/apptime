@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useMemo, useState } from "react";
+import { type FormEvent, useId, useMemo, useState } from "react";
 
 import { format } from "date-fns";
 import { LoaderCircle } from "lucide-react";
@@ -74,6 +74,7 @@ function Batch() {
   const [review, setReview] = useState(false);
   const batch = useBatchSave("production");
   const schedule = useBatchSchedule();
+  const missingId = useId();
   const { chosen } = schedule;
 
   const { names } = useShiftNames({ hourly, production }, name);
@@ -241,11 +242,13 @@ function Batch() {
               disabled={!on}
               value={value}
               placeholder="0"
+              aria-invalid={empty || undefined}
+              aria-describedby={empty ? missingId : undefined}
               onChange={(e) =>
                 setQuantities((current) => ({ ...current, [day.key]: e.target.value }))
               }
               className={cn(
-                "h-9 w-20 rounded-md border bg-transparent px-2 text-right text-ink tabular-nums outline-hidden",
+                "h-11 w-20 rounded-md border bg-transparent px-2 text-right text-ink tabular-nums outline-hidden",
                 "focus:border-production disabled:opacity-40",
                 empty ? "border-destructive" : "border-border"
               )}
@@ -254,7 +257,7 @@ function Batch() {
         }}
       />
       {missing > 0 ? (
-        <p className="-mt-2 text-xs text-destructive">
+        <p id={missingId} className="-mt-2 text-xs text-destructive">
           {tb("quantity_missing", { count: missing })}
         </p>
       ) : null}

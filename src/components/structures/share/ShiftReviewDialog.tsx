@@ -181,7 +181,7 @@ function ShiftReviewDialog({
             type="submit"
             size="lg"
             form={formId}
-            classes={cn("w-full text-on-module hover:opacity-90", colors.strong)}
+            classes={cn("w-full hover:opacity-90", colors.strong, colors.on)}
           >
             {saveLabel ?? t("save")}
           </Button>

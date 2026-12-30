@@ -326,7 +326,7 @@ export function ReportEmployers({
 
 const DAY_STYLES = {
   confirmed: "bg-insight text-on-module",
-  assumed: "bg-destructive text-white",
+  assumed: "bg-destructive text-destructive-foreground",
   filled: "bg-insight-soft text-insight-ink",
   filledAssumed: "bg-destructive-soft text-destructive",
   not_eligible: "bg-warning-soft text-warning ring-1 ring-warning/40 ring-inset",
@@ -404,7 +404,7 @@ export function ReportCalendar({
                       key={date.valueOf()}
                       className={cn(
                         "flex aspect-square items-center justify-center rounded-md tabular-nums",
-                        day ? dayStyle(day) : outside ? "text-ink-subtle/50" : "text-ink-muted",
+                        day ? dayStyle(day) : outside ? "text-ink-subtle/75" : "text-ink-muted",
                         !day && isSameDay(date, new Date()) && "ring-1 ring-border-strong"
                       )}
                       aria-label={

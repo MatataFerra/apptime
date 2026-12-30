@@ -202,7 +202,9 @@ function MonthSection({ month }: { month: MonthGroup }) {
 
   return (
     <section aria-label={month.label} className="flex flex-col gap-2">
-      <header className="flex items-baseline justify-between px-1">
+      <header
+        className={cn("flex justify-between px-1", selecting ? "items-center" : "items-baseline")}
+      >
         {selecting ? (
           <button
             type="button"
@@ -210,7 +212,7 @@ function MonthSection({ month }: { month: MonthGroup }) {
             aria-checked={monthState === "all" ? true : monthState === "some" ? "mixed" : false}
             aria-label={ts("select_month", { month: month.label })}
             onClick={() => setMany(month.entries.map(keyOf), monthState !== "all")}
-            className="-ml-1 flex items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-ink"
+            className="-my-2.5 -ml-1 flex items-center gap-1.5 rounded-md px-1 py-2.5 text-sm font-semibold text-ink"
           >
             <CheckIcon state={monthState} />
             {month.label}
@@ -315,7 +317,7 @@ function ShiftHistory() {
               aria-checked={filter === f}
               onClick={() => setFilter(f)}
               className={cn(
-                "h-9 rounded-full border px-3.5 text-sm font-medium transition-colors",
+                "hit-y relative h-9 rounded-full border px-3.5 text-sm font-medium transition-colors",
                 filter === f
                   ? "border-transparent bg-primary text-primary-foreground"
                   : "border-border-strong bg-surface text-ink hover:bg-surface-sunken"

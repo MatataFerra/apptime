@@ -68,7 +68,7 @@ function Report() {
                 ? "text-production-bright"
                 : result.winner === "hourly"
                   ? "text-live"
-                  : "text-ink-inverse/40"
+                  : "text-ink-inverse/60"
             )}
           >
             {result.winner === "even"

@@ -71,17 +71,17 @@ function LiveShift() {
         </span>
 
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[0.8125rem] font-medium text-on-module/75">
+          <span className="text-[0.8125rem] font-medium text-on-module/90">
             {t("since", { time: startedAt })}
           </span>
           <span className="flex items-baseline gap-2.5">
             <span className="figure text-[1.75rem] leading-none">
               {hours}
-              <span className="mr-[0.15em] text-[0.6em] text-on-module/60">h</span>
+              <span className="mr-[0.15em] text-[0.6em] text-on-module/75">h</span>
               {String(mins).padStart(2, "0")}
-              <span className="text-[0.6em] text-on-module/60">m</span>
+              <span className="text-[0.6em] text-on-module/75">m</span>
             </span>
-            <span className="truncate text-sm text-on-module/80">
+            <span className="truncate text-sm text-on-module/90">
               {earned > 0
                 ? t("so_far", { amount: money(earned, { currency: running.currency }) })
                 : running.name || t("hourly_shift")}

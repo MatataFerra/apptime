@@ -1,4 +1,4 @@
-import { forwardRef, type Ref } from "react";
+import { forwardRef, type Ref, useId } from "react";
 
 import { EyeClosedIcon, EyeOpenIcon } from "@radix-ui/react-icons";
 
@@ -42,6 +42,8 @@ const input = forwardRef(function Input(
   }: InputProps,
   ref: Ref<HTMLInputElement>
 ) {
+  const descriptionId = useId();
+
   if (label && !props.name && process.env.NODE_ENV === "development") {
     // eslint-disable-next-line no-console
     console.log(
@@ -87,6 +89,8 @@ const input = forwardRef(function Input(
           ref={ref}
           type={type}
           autoComplete="off"
+          aria-invalid={isError || undefined}
+          aria-describedby={description ? descriptionId : undefined}
           className={cn(
             variant === "underline"
               ? "border-b-2 border-b-border transition-colors hover:border-b-border-strong focus:border-b-accent"
@@ -124,6 +128,7 @@ const input = forwardRef(function Input(
       </div>
       {description && (
         <small
+          id={descriptionId}
           className={cn(
             "mt-1 block text-xs",
             isError ? "text-destructive" : "text-ink-muted"

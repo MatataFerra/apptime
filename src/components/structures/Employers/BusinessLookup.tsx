@@ -189,7 +189,11 @@ function BusinessLookup({ initial, onUse }: { initial: RegistryId; onUse: UseBus
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="radiogroup" aria-label={t("register")} className="flex flex-wrap gap-1.5">
+      <div
+        role="radiogroup"
+        aria-label={t("register")}
+        className="flex flex-wrap gap-x-1.5 gap-y-3"
+      >
         {REGISTRY_ORDER.map((id) => (
           <button
             key={id}
@@ -198,7 +202,7 @@ function BusinessLookup({ initial, onUse }: { initial: RegistryId; onUse: UseBus
             aria-checked={registry === id}
             onClick={() => pick(id)}
             className={cn(
-              "h-8 rounded-full border px-3 text-[0.8125rem] font-semibold transition-colors",
+              "hit-y relative h-8 rounded-full border px-3 text-[0.8125rem] font-semibold transition-colors",
               registry === id
                 ? "border-ink bg-ink text-surface"
                 : "border-border-strong text-ink-muted hover:text-ink"
@@ -216,6 +220,8 @@ function BusinessLookup({ initial, onUse }: { initial: RegistryId; onUse: UseBus
             id={inputId}
             value={query}
             enterKeyHint="search"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${inputId}-error` : undefined}
             autoComplete="off"
             autoCapitalize={registry === "vies" ? "characters" : undefined}
             placeholder={info.placeholder}
@@ -243,7 +249,11 @@ function BusinessLookup({ initial, onUse }: { initial: RegistryId; onUse: UseBus
       </label>
 
       {busy ? <p className="text-[0.8125rem] text-ink-muted">{t("searching")}</p> : null}
-      {error ? <p className="text-[0.8125rem] text-destructive">{error}</p> : null}
+      {error ? (
+        <p id={`${inputId}-error`} role="alert" className="text-[0.8125rem] text-destructive">
+          {error}
+        </p>
+      ) : null}
 
       {details ? (
         <Details

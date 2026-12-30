@@ -57,7 +57,7 @@ export function DayDate({ initial, day, isToday }: Omit<CalendarDay, "key">) {
       <span
         className={cn(
           "text-[0.6875rem] leading-none font-medium",
-          isToday ? "text-ink-inverse" : "text-ink-inverse/50"
+          isToday ? "text-ink-inverse" : "text-ink-inverse/65"
         )}
       >
         {initial}

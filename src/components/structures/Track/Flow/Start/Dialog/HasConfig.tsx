@@ -84,7 +84,7 @@ function ShiftStartHasConfigStep() {
                 step="0.01"
                 value={rate}
                 onChange={(e) => onRateChange(e.target.value)}
-                className="h-9 w-28 rounded-full border border-border-strong bg-surface pr-3 pl-8 text-right text-sm font-semibold text-ink tabular-nums outline-none focus:border-accent focus:ring-3 focus:ring-accent/15"
+                className="h-10 w-28 rounded-full border border-border-strong bg-surface pr-3 pl-8 text-right text-sm font-semibold text-ink tabular-nums outline-none focus:border-accent focus:ring-3 focus:ring-accent/15"
               />
             </span>
             <CurrencySelect

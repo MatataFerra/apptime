@@ -31,7 +31,7 @@ function Segmented<T extends string>({
             aria-checked={checked}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-9 rounded-lg text-sm font-medium transition-colors",
+              "hit-y relative h-9 rounded-lg text-sm font-medium transition-colors",
               checked ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"
             )}
           >

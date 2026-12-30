@@ -111,7 +111,7 @@ function EmployerFilter({
           data-testid="history-employer-filter"
           aria-label={active ? `${t("employer_filter_label")}: ${label}` : undefined}
           className={cn(
-            "flex h-9 max-w-full min-w-0 items-center gap-1.5 rounded-full border pr-2.5 pl-3 text-sm font-medium transition-colors",
+            "hit-y relative flex h-9 max-w-full min-w-0 items-center gap-1.5 rounded-full border pr-2.5 pl-3 text-sm font-medium transition-colors",
             active
               ? "border-transparent bg-primary text-primary-foreground"
               : "border-border-strong bg-surface text-ink hover:bg-surface-sunken"

@@ -74,7 +74,7 @@ const ToastAction = React.forwardRef<
   <ToastPrimitives.Action
     ref={ref}
     className={cn(
-      "inline-flex h-8 shrink-0 items-center justify-center rounded-full bg-white/10 px-3 text-sm font-semibold text-ink-inverse transition-colors hover:bg-white/20 disabled:pointer-events-none disabled:opacity-50",
+      "hit-y relative inline-flex h-8 shrink-0 items-center justify-center rounded-full bg-white/10 px-3 text-sm font-semibold text-ink-inverse transition-colors hover:bg-white/20 disabled:pointer-events-none disabled:opacity-50",
       className
     )}
     {...props}
@@ -89,7 +89,7 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-inverse/50 transition-colors hover:bg-white/10 hover:text-ink-inverse focus-visible:outline-2 focus-visible:outline-live",
+      "hit-y absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-inverse/50 transition-colors hover:bg-white/10 hover:text-ink-inverse focus-visible:outline-2 focus-visible:outline-live",
       className
     )}
     toast-close=""

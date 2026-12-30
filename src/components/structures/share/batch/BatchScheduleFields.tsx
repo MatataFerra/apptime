@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 
 import { addDays, format } from "date-fns";
 import { useTranslations } from "next-intl";
@@ -27,6 +27,7 @@ function BatchScheduleFields({ schedule, theme }: Props) {
   const tb = useTranslations("shift.batch");
   const dateLocale = useDateLocale();
   const colors = MODULE_THEMES[theme];
+  const weekdaysErrorId = useId();
   const { start, finish, until, weekdays, error } = schedule;
   const thisYear = new Date().getFullYear();
 
@@ -83,7 +84,10 @@ function BatchScheduleFields({ schedule, theme }: Props) {
         onChange={(e) => schedule.setUntil(e.target.value)}
       />
 
-      <fieldset className="w-full">
+      <fieldset
+        className="w-full"
+        aria-describedby={error === "no_weekdays" ? weekdaysErrorId : undefined}
+      >
         <legend className="mb-1.5 block text-sm font-medium text-ink">{tb("weekdays")}</legend>
         <div className="grid grid-cols-7 gap-1.5">
           {weekdayChips.map(({ day, short, long }) => {
@@ -96,7 +100,7 @@ function BatchScheduleFields({ schedule, theme }: Props) {
                 aria-label={long}
                 onClick={() => schedule.toggleWeekday(day)}
                 className={cn(
-                  "h-10 rounded-md border text-sm font-medium capitalize transition-colors",
+                  "h-11 rounded-md border text-sm font-medium capitalize transition-colors",
                   on
                     ? cn("border-transparent", colors.soft, colors.ink)
                     : "border-border text-ink-muted hover:border-border-strong"
@@ -108,7 +112,9 @@ function BatchScheduleFields({ schedule, theme }: Props) {
           })}
         </div>
         {error === "no_weekdays" ? (
-          <small className="mt-1 block text-xs text-destructive">{tb("errors.no_weekdays")}</small>
+          <small id={weekdaysErrorId} role="alert" className="mt-1 block text-xs text-destructive">
+            {tb("errors.no_weekdays")}
+          </small>
         ) : null}
       </fieldset>
     </>

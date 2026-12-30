@@ -232,15 +232,13 @@ function TaxPicker({
                     className={cn(
                       "flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors",
                       on
-                        ? cn("border-transparent", colors.strong, "text-on-module")
+                        ? cn("border-transparent", colors.strong, colors.on)
                         : "border-border-strong bg-surface text-ink hover:bg-surface-sunken"
                     )}
                   >
                     {on ? <Check className="size-4" strokeWidth={2.5} aria-hidden="true" /> : null}
                     {tax.name}
-                    <span
-                      className={cn("tabular-nums", on ? "text-on-module/80" : "text-ink-muted")}
-                    >
+                    <span className={cn("tabular-nums", !on && "text-ink-muted")}>
                       {tax.value}%
                     </span>
                   </button>
@@ -270,12 +268,12 @@ function TaxPicker({
                 )}
               >
                 {tax.name}
-                <span className="tabular-nums opacity-80">{tax.value}%</span>
+                <span className="tabular-nums">{tax.value}%</span>
                 <button
                   type="button"
                   onClick={() => remove(tax)}
                   aria-label={t("remove", { name: tax.name })}
-                  className="flex size-8 items-center justify-center rounded-full hover:bg-black/5"
+                  className="hit-area relative flex size-8 items-center justify-center rounded-full hover:bg-black/5"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>

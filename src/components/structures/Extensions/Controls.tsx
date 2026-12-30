@@ -278,7 +278,7 @@ export function PeriodPicker({
           <button
             type="button"
             onClick={onReset}
-            className="flex h-8 items-center gap-1.5 rounded-full px-1 text-[0.8125rem] font-semibold text-accent"
+            className="hit-y relative flex h-8 items-center gap-1.5 rounded-full px-1 text-[0.8125rem] font-semibold text-accent"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             {t("period.from_first", { country: t(`countries.${country}`) })}

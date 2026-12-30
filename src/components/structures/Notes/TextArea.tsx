@@ -42,10 +42,10 @@ function NotesTextarea() {
         }}
       />
       <div id={hintId} className="flex justify-between gap-3 text-xs">
-        <span className={error ? "font-medium text-destructive" : "text-fast-ink/70"}>
+        <span className={error ? "font-medium text-destructive" : "text-fast-ink/90"}>
           {error ? t("too_short", { min: NOTE_MIN_LENGTH }) : t("private")}
         </span>
-        <span className="text-fast-ink/60 tabular-nums">
+        <span className="text-fast-ink/90 tabular-nums">
           {notes.length}/{NOTE_MAX_LENGTH}
         </span>
       </div>
